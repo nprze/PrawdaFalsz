@@ -12,6 +12,7 @@ namespace AreYouSure
         static readonly Color WikiVerifiedPaper = new(.867f,.935f,.882f);
         static readonly Color WikiVerifiedInk = new(.107f,.361f,.228f);
         static readonly Color WikiLink = new(.117f,.324f,.584f);
+        static readonly Texture2D[] WikiGlobeFrames = new Texture2D[11];
 
         void PcWikiPage(Rect view)
         {
@@ -42,9 +43,13 @@ namespace AreYouSure
             tab.wikiScroll = GUI.BeginScrollView(view,tab.wikiScroll,new Rect(0,0,width,Mathf.Max(view.height,contentHeight)));
             Fill(new Rect(0,0,width,58),WikiTeal);
             var logo = new Rect(x,12,34,34);
-            Shape(logo,WikiVerifiedPaper,9);
-            Glyph(Icon.Globe,new Rect(logo.x+6,logo.y+6,22,22),WikiTeal);
-            Text(new Rect(logo.xMax+10,0,contentWidth-44,58),wiki.brand,Face.Serif,26,WikiPaper,true,TextAnchor.MiddleLeft);
+            float brandWidth = Style(Face.Serif,26,WikiPaper,true,TextAnchor.MiddleLeft,false)
+                .CalcSize(new GUIContent(wiki.brand)).x;
+            var wordmark = new Rect(logo.xMax+10,0,Mathf.Min(contentWidth-44,brandWidth+6),58);
+            float hover = PcHover(PcBrandHover,Rect.MinMaxRect(logo.x,0,wordmark.xMax,58),3.7f);
+            Shape(logo,Color.Lerp(WikiVerifiedPaper,Color.white,hover),9);
+            PcWikiGlobe(new Rect(logo.x+6,logo.y+6,22,22),hover);
+            Text(wordmark,wiki.brand,Face.Serif,26,WikiPaper,true,TextAnchor.MiddleLeft);
 
             Text(new Rect(x,75,contentWidth,48),wiki.articleTitle,Face.Serif,35,WikiInk,true);
             Rule(x,126,contentWidth,WikiBorder);
@@ -96,6 +101,21 @@ namespace AreYouSure
                 y += linkHeight;
             }
             GUI.EndScrollView();
+        }
+
+        static void PcWikiGlobe(Rect icon,float hover)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            int frame = Mathf.RoundToInt(hover*WikiGlobeFrames.Length);
+            if (frame == 0)
+            {
+                Glyph(Icon.Globe,icon,WikiTeal);
+                return;
+            }
+
+            var texture = WikiGlobeFrames[frame-1];
+            if (!texture) texture = WikiGlobeFrames[frame-1] = MakeGlyph(Icon.Globe,35f*frame/WikiGlobeFrames.Length);
+            DrawGlyphTexture(texture,icon,WikiTeal);
         }
 
         void PcWikiReference(Rect row,string marker,AYSWikiReference reference,string suffix,int bodySize)

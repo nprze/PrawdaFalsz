@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a13bd8b5322340debca0b3c1971fdf52, type: 3}
+  m_Name: "Nowe trzydziestolecie w prognozach klimatycznych. Zmienia się punkt odniesienia"
+  m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSBrowserArticle
+  length: 0
+  summary: "Normy klimatyczne odnoszą aktualną pogodę do wieloletniego okresu. Aktualizacja tego okresu zmienia punkt odniesienia anomalii na mapie."
+  title: "Nowe trzydziestolecie w prognozach klimatycznych. Zmienia się punkt odniesienia"
+  address: atlasnieba.com/pogoda/normy-klimatyczne
+  credibility: 1
+  preview: "Zmiana norm klimatycznych wpływa na odczyt map temperatur."
+  lead: "Meteorolodzy korzystają z nowych norm klimatycznych. Zgodnie z międzynarodowymi zaleceniami co dekadę aktualizowany jest okres, który służy jako baza do określania, czy dana temperatura jest wyższa lub niższa od przeciętnej. W tym roku wiele instytucji rozpoczęło korzystanie z najnowszego zestawu danych obejmującego lata 1991–2020."
+  sections:
+  - heading: ""
+    body: "Zmiana okresu odniesienia ma na celu lepsze odzwierciedlenie obecnych warunków klimatycznych oraz uwzględnienie zmian zachodzących w ostatnich dziesięcioleciach. Nie oznacza jednak, że wcześniejsze pomiary tracą znaczenie — wpływa przede wszystkim na sposób ich interpretacji i prezentowania."
+  - heading: ""
+    body: "Aktualizacja jest szczególnie widoczna na mapach i wykresach przedstawiających anomalie temperatury. Te same wartości mogą wyglądać inaczej w zależności od tego, z jakim okresem porównawczym są zestawiane. W efekcie mapa przygotowana kilka lat temu oraz mapa wykonana według nowych norm mogą różnić się kolorystyką lub skalą, nawet jeśli pokazują podobne zjawisko."
+  - heading: ""
+    body: "Specjaliści przypominają, że podczas porównywania archiwalnych map temperatur warto zwracać uwagę na zastosowany okres odniesienia, skalę oraz opis wykorzystanych danych."

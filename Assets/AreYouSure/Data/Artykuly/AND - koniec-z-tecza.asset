@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a13bd8b5322340debca0b3c1971fdf52, type: 3}
+  m_Name: "Koniec z tęczą? Naukowcy zmieniają sposób pokazywania danych"
+  m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSBrowserArticle
+  length: 1
+  summary: "Tęczowe skale mogą utrudniać odczyt części użytkowników. Inicjatywy na rzecz dostępnej wizualizacji zachęcają do palet, które czytelniej pokazują różnice."
+  title: "Koniec z tęczą? Naukowcy zmieniają sposób pokazywania danych"
+  address: archiwumnauki.com/meteorologia/koniec-z-tecza
+  credibility: 1
+  lead: "Przez wiele lat charakterystyczne wielokolorowe skale były jednym z najczęściej wykorzystywanych sposobów prezentowania danych naukowych. Można je było znaleźć na mapach pogodowych, wykresach temperatury oraz w wielu publikacjach badawczych."
+  sections:
+  - heading: ""
+    body: "Z czasem specjaliści zaczęli jednak zwracać uwagę, że niektóre popularne rozwiązania nie zawsze są łatwe do odczytania. Problem dotyczył między innymi osób, które inaczej postrzegają część kolorów, ale również sytuacji, w których grafiki były drukowane lub wyświetlane na różnych urządzeniach."
+  - heading: ""
+    body: "W odpowiedzi na te wyzwania powstały inicjatywy zachęcające do projektowania bardziej czytelnych wizualizacji. Jedną z nich była kampania „End the Rainbow”, która zwracała uwagę na ograniczenia popularnych tęczowych palet kolorów."
+  - heading: ""
+    body: "W kolejnych latach część instytucji naukowych oraz meteorologicznych zaczęła korzystać z nowych zestawów barw. Zmiany nie zawsze były zauważalne dla wszystkich odbiorców, jednak dla części użytkowników poprawiały możliwość odczytywania informacji."
+  - heading: ""
+    body: "Projektanci podkreślają, że dobór kolorów nie jest jedynie kwestią wyglądu. Odpowiednia paleta może zdecydować o tym, czy odbiorca szybko zauważy najważniejsze informacje."

@@ -1,153 +1,242 @@
+using System;
 using UnityEngine;
 
 namespace AreYouSure
 {
     public sealed partial class AYSHud
     {
-        static readonly Color ResearchPaper = new(.976f,.966f,.934f);
-        static readonly Color ResearchMasthead = new(.195f,.15f,.23f);
-        static readonly Color ResearchPanel = new(.923f,.907f,.947f);
-        static readonly Color ResearchRule = new(.772f,.741f,.809f);
-        static readonly Color ResearchInk = new(.132f,.108f,.17f);
-        static readonly Color ResearchEntry = new(.222f,.312f,.456f);
-        static readonly Color ResearchLink = new(.096f,.247f,.57f);
+        const string ResearchQueryControl = "KronikiSearch";
+        static readonly Color ResearchPaper = Color32From(253,253,253);
+        static readonly Color ResearchLink = Color32From(0,69,166);
+        static readonly Color ResearchBorder = Color32From(117,117,117);
 
         void PcResearchPage(Rect view)
         {
-            var content = BrowserContent;
-            var research = content.research;
+            var research = BrowserContent.research;
+            float scale = Mathf.Clamp(view.width / 1920f, .5f, .85f);
+            float headerHeight = 78 * scale;
             Fill(view,ResearchPaper);
-            if(pcPage==PcPage.WeatherReport)
+            var masthead = PcResearchMasthead(new Rect(view.x,view.y,view.width,headerHeight),research,scale);
+            var body = Rect.MinMaxRect(view.x,view.y+headerHeight,view.xMax,view.yMax);
+            var tab = ActivePcTab;
+
+            if (pcPage == PcPage.WeatherReport)
             {
-                PcWeatherReport(view,research);
+                PcWeatherReport(body,research,scale);
+                if (masthead.home || masthead.search)
+                {
+                    if (masthead.home) ResetResearchSearch(tab);
+                    tab.researchScroll = Vector2.zero;
+                    tab.focusResearchQuery = masthead.search;
+                    GoPc(PcPage.ResearchArchive,game.Channel);
+                }
                 return;
             }
 
-            const float gutter = 32, sectionGap = 20;
-            float width = view.width-17;
-            float textWidth = Mathf.Min(width-2*gutter,1030);
-            int entrySize = ReaderSize(15);
-            float introHeight = Height(research.introduction,Mathf.Min(textWidth,790),Face.System,entrySize);
-            float sectionTop = 76+introHeight+24;
-            float reportHeight = ResearchRowHeight(research.reportTitle,textWidth,entrySize,true);
-            float contentHeight = sectionTop+12+38+reportHeight+sectionGap;
-            foreach(string entry in research.weatherEntries)
-                contentHeight += ResearchRowHeight(entry,textWidth,entrySize);
-            foreach(var section in research.catalogSections)
-            {
-                contentHeight += 38+sectionGap;
-                foreach(string entry in section.entries)
-                    contentHeight += ResearchRowHeight(entry,textWidth,entrySize);
-            }
-
-            var tab = ActivePcTab;
-            tab.researchScroll = GUI.BeginScrollView(view,tab.researchScroll,
-                new Rect(0,0,width,Mathf.Max(view.height,contentHeight)));
-            bool scrollToTop = PcResearchMasthead(new Rect(0,0,width,56),research.brand);
-            Text(new Rect(gutter,76,Mathf.Min(textWidth,790),introHeight),research.introduction,Face.System,entrySize,ResearchInk);
-            float y = ResearchSectionHeading(gutter,sectionTop,textWidth,research.weatherHeading);
-            Text(new Rect(gutter+4,y+2,16,23),content.bullet,Face.System,entrySize,ResearchEntry);
-            var label = new Rect(gutter+22,y+2,textWidth-42,reportHeight-2);
-            float titleWidth = Style(Face.System,entrySize,ResearchLink,true).CalcSize(new GUIContent(research.reportTitle)).x;
-            var link = new Rect(label.x-3,y,Mathf.Min(label.width,titleWidth+28),reportHeight-2);
-            if(link.Contains(Event.current.mousePosition))Shape(link,ResearchPanel,4);
-            Text(label,research.reportTitle,Face.System,entrySize,ResearchLink,true);
-            Glyph(Icon.Forward,new Rect(link.xMax-16,y+5,13,13),ResearchLink);
-            bool openReport = Hit(link);
-            y = ResearchRows(gutter,y+reportHeight,textWidth,entrySize,research.weatherEntries,content.bullet)+sectionGap;
-
-            foreach(var section in research.catalogSections)
-            {
-                y = ResearchSectionHeading(gutter,y,textWidth,section.heading);
-                y = ResearchRows(gutter,y,textWidth,entrySize,section.entries,content.bullet)+sectionGap;
-            }
-            GUI.EndScrollView();
-            if(scrollToTop)tab.researchScroll = Vector2.zero;
-            if(openReport)
-            {
-                tab.reportScroll = Vector2.zero;
-                GoPc(PcPage.WeatherReport,game.Channel);
-            }
-        }
-
-        void PcWeatherReport(Rect view,AYSResearchArchiveContent research)
-        {
-            const float titleTop = 107, sectionGap = 24;
-            float width = view.width-17;
-            float articleWidth = Mathf.Min(width-64,790);
-            float x = (width-articleWidth)*.5f;
-            int titleSize = ReaderSize(34), headingSize = ReaderSize(21), bodySize = ReaderSize(17);
-            float titleHeight = Height(research.reportTitle,articleWidth,Face.Serif,titleSize,true);
-            float headingHeight = headingSize+12;
-            float metadataY = titleTop+titleHeight+10;
-            float sectionsY = metadataY+81;
-            float contentHeight = sectionsY+10;
-            foreach(var section in research.reportSections)
-                contentHeight += headingHeight+Height(section.body,articleWidth,Face.Serif,bodySize)+sectionGap;
-
-            var tab = ActivePcTab;
-            tab.reportScroll = GUI.BeginScrollView(view,tab.reportScroll,
-                new Rect(0,0,width,Mathf.Max(view.height,contentHeight)));
-            bool openArchive = PcResearchMasthead(new Rect(0,0,width,56),research.brand);
-            Text(new Rect(x,78,articleWidth,24),research.weatherHeading,Face.System,14,ResearchEntry,true);
-            Text(new Rect(x,titleTop,articleWidth,titleHeight),research.reportTitle,Face.Serif,titleSize,ResearchInk,true);
-            Text(new Rect(x,metadataY,articleWidth,22),research.reportAuthor,
-                Face.System,15,ResearchInk,true);
-            Text(new Rect(x,metadataY+25,articleWidth,22),research.reportMetadata,
-                Face.System,14,ResearchEntry);
-            Rule(x,metadataY+58,articleWidth,ResearchRule);
-
-            float y = sectionsY;
-            foreach(var section in research.reportSections)
-            {
-                float bodyHeight = Height(section.body,articleWidth,Face.Serif,bodySize);
-                Text(new Rect(x,y,articleWidth,headingHeight),section.heading,Face.Serif,headingSize,ResearchInk,true);
-                y += headingHeight;
-                Text(new Rect(x,y,articleWidth,bodyHeight),section.body,Face.Serif,bodySize,ResearchInk);
-                y += bodyHeight+sectionGap;
-            }
-            GUI.EndScrollView();
-            if(openArchive)
+            if (masthead.home) ResetResearchSearch(tab);
+            if (masthead.search)
             {
                 tab.researchScroll = Vector2.zero;
-                GoPc(PcPage.ResearchArchive,game.Channel);
+                tab.focusResearchQuery = true;
             }
+            PcResearchResults(body,research,scale);
         }
 
-        float ResearchRowHeight(string text,float width,int size,bool emphasized=false) =>
-            Mathf.Max(25,Height(text,width-42,Face.System,size,emphasized)+4);
-
-        float ResearchSectionHeading(float x,float y,float width,string heading)
+        static void ResetResearchSearch(PcBrowserTab tab)
         {
-            Text(new Rect(x,y,width,33),heading,Face.Serif,24,ResearchInk,true);
-            Rule(x,y+32,width,ResearchRule);
-            return y+38;
+            tab.researchQuery = null;
+            tab.researchFilter = null;
+            tab.researchScroll = Vector2.zero;
         }
 
-        float ResearchRows(float x,float y,float width,int size,string[] entries,string bullet)
+        void PcResearchResults(Rect view,AYSResearchArchiveContent research,float scale)
         {
-            foreach(string entry in entries)
+            var tab = ActivePcTab;
+            float width = view.width-17, x = 108*scale;
+            float contentWidth = width-x-138*scale, rowsY = 382*scale;
+            float rowHeight = 59*scale;
+            int rowSize = ReaderSize(Mathf.RoundToInt(33*scale));
+            string query = tab.researchFilter;
+            bool showAll = string.IsNullOrEmpty(query) || string.Equals(query,research.defaultQuery,StringComparison.OrdinalIgnoreCase);
+            bool showFallback = research.results.Length == 0 && research.fallbackReport;
+            int matchCount = showFallback ? 1 : 0;
+            foreach (var result in research.results)
+                if (ResearchResultMatches(result,query,showAll)) matchCount++;
+
+            float height = rowsY+rowHeight*Mathf.Max(matchCount,1)+95*scale;
+            tab.researchScroll = GUI.BeginScrollView(view,tab.researchScroll,
+                new Rect(0,0,width,Mathf.Max(view.height,height)));
+            Text(new Rect(x,115*scale,contentWidth,70*scale),research.resultsHeading,Face.Sans,
+                ReaderSize(Mathf.RoundToInt(50*scale)),Color.black,true);
+
+            var form = new Rect(x,237*scale,contentWidth,81*scale);
+            bool search = ResearchSearchForm(form,research,tab,scale);
+            float y = rowsY, textX = x+54*scale;
+            AYSBrowserArticle opened = null;
+            if (showFallback && ResearchResultRow(0,textX,y,contentWidth,rowHeight,rowSize,scale,
+                research.fallbackReport.title,null,true))
+                opened = research.fallbackReport;
+
+            for (int i=0;i<research.results.Length;i++)
             {
-                float height = ResearchRowHeight(entry,width,size);
-                Text(new Rect(x+4,y+2,16,23),bullet,Face.System,size,ResearchEntry);
-                Text(new Rect(x+22,y+2,width-42,height-2),entry,Face.System,size,ResearchEntry);
-                y += height;
+                var result = research.results[i];
+                if (!ResearchResultMatches(result,query,showAll)) continue;
+                if (ResearchResultRow(i,textX,y,contentWidth,rowHeight,rowSize,scale,result.label,result.qualifier,result.article))
+                    opened = result.article;
+                y += rowHeight;
             }
-            return y;
+            if (matchCount == 0)
+                Text(new Rect(textX,y,contentWidth,rowHeight),research.noResults,Face.Sans,rowSize,Color.black);
+            GUI.EndScrollView();
+
+            if (search)
+            {
+                tab.researchFilter = tab.researchQuery?.Trim();
+                tab.researchScroll = Vector2.zero;
+                GUI.FocusControl(null);
+            }
+            if (opened)
+                GoPc(PcPage.WeatherReport,game.Channel,article:showFallback ? null : opened);
         }
 
-        bool PcResearchMasthead(Rect view,string title)
+        static bool ResearchResultMatches(AYSResearchResult result,string query,bool showAll) =>
+            showAll ||
+            (result.label?.IndexOf(query,StringComparison.OrdinalIgnoreCase) ?? -1) >= 0 ||
+            (result.qualifier?.IndexOf(query,StringComparison.OrdinalIgnoreCase) ?? -1) >= 0;
+
+        bool ResearchSearchForm(Rect form,AYSResearchArchiveContent research,PcBrowserTab tab,float scale)
         {
-            Fill(new Rect(view.x,view.y,view.width,56),ResearchMasthead);
-            var icon = new Rect(view.x+30,view.y+13,30,30);
-            Shape(icon,new Color(.36f,.28f,.42f),6);
-            Glyph(Icon.Archive,new Rect(icon.x+6,icon.y+6,18,18),Cream);
-            float titleWidth = Style(Face.Serif,24,ResearchPaper,true,TextAnchor.MiddleLeft,false)
-                .CalcSize(new GUIContent(title)).x;
-            var link = new Rect(icon.xMax+11,view.y+13,Mathf.Min(view.width-90,Mathf.Ceil(titleWidth)),30);
-            bool hovered = link.Contains(Event.current.mousePosition);
-            Text(new Rect(link.x,view.y,view.width-90,56),title,Face.Serif,24,hovered?ResearchRule:ResearchPaper,true,TextAnchor.MiddleLeft);
-            return Hit(link);
+            var queryField = new Rect(form.x,form.y,form.width*.585f,form.height);
+            var category = new Rect(queryField.xMax,form.y,form.width*.27f,form.height);
+            var button = Rect.MinMaxRect(category.xMax,form.y,form.xMax,form.yMax);
+            int size = ReaderSize(Mathf.RoundToInt(38*scale));
+            float border = 4*scale;
+            var input = new Rect(queryField.x+31*scale,form.y+border,queryField.width-55*scale,form.height-2*border);
+            var categoryLabel = new Rect(category.x+35*scale,form.y,category.width-116*scale,form.height);
+            float hover = PcHover(-3,button);
+            Fill(button,Color.Lerp(ResearchPaper,new Color(.90f,.93f,.97f),hover));
+            Stroke(form,ResearchBorder,border);
+            Fill(new Rect(queryField.xMax,form.y,border,form.height),ResearchBorder);
+            Stroke(button,Color.black,border);
+            Text(categoryLabel,research.categoryLabel,Face.Sans,size,Color.black,false,TextAnchor.MiddleLeft);
+            var arrow = new Rect(category.xMax-87*scale,category.center.y-15.5f*scale,58*scale,31*scale);
+            if (research.categoryIcon) DrawGlyphTexture(research.categoryIcon,arrow,Color.white);
+
+            tab.researchQuery ??= research.defaultQuery ?? string.Empty;
+            bool submit = Event.current.type == EventType.KeyDown && GUI.GetNameOfFocusedControl() == ResearchQueryControl &&
+                Event.current.keyCode is KeyCode.Return or KeyCode.KeypadEnter;
+            if (submit) Event.current.Use();
+            GUI.SetNextControlName(ResearchQueryControl);
+            tab.researchQuery = GUI.TextField(input,tab.researchQuery,Style(Face.Sans,size,Color.black,false,TextAnchor.MiddleLeft,false));
+            if (tab.focusResearchQuery && Event.current.type == EventType.Repaint)
+            {
+                GUI.FocusControl(ResearchQueryControl);
+                tab.focusResearchQuery = false;
+            }
+            Text(button,research.searchButton,Face.Sans,size,Color.black,true,TextAnchor.MiddleCenter);
+            return Hit(button) || submit;
+        }
+
+        bool ResearchResultRow(int index,float x,float y,float width,float height,int size,float scale,
+            string label,string qualifier,bool isLink)
+        {
+            float bulletWidth = 31*scale;
+            Text(new Rect(x,y,bulletWidth,height),BrowserContent.bullet,Face.Sans,size,Color.black,false,TextAnchor.MiddleLeft);
+            x += bulletWidth;
+            width -= 85*scale;
+            float labelWidth = Mathf.Min(width,Style(Face.Sans,size,Color.black,false,TextAnchor.MiddleLeft,false)
+                .CalcSize(new GUIContent(label)).x);
+            var link = new Rect(x,y,labelWidth,height);
+            float hover = isLink ? PcHover(index,link,7f) : 0;
+            var color = isLink ? ResearchLink : Color.black;
+            Text(link,label,Face.Sans,size,color,false,TextAnchor.MiddleLeft);
+            Fill(new Rect(link.x,link.center.y+size*.6f,link.width*hover,scale*2),ResearchLink);
+            if (!string.IsNullOrEmpty(qualifier))
+                Text(new Rect(link.xMax+10*scale,y,width-labelWidth-10*scale,height),qualifier,
+                    Face.Sans,size,Color.black,false,TextAnchor.MiddleLeft);
+            return isLink && Hit(link);
+        }
+
+        void PcWeatherReport(Rect view,AYSResearchArchiveContent research,float scale)
+        {
+            var tab = ActivePcTab;
+            var publication = tab.article ? tab.article : research.fallbackReport;
+            if (!publication) return;
+
+            float width = view.width-17, x = 108*scale, titleY = 59*scale;
+            float titleWidth = Mathf.Min(width-2*x,1200*scale);
+            float bodyX = x+44*scale, bulletWidth = 31*scale;
+            float bodyWidth = width-bodyX-bulletWidth-140*scale;
+            int titleSize = ReaderSize(Mathf.RoundToInt(56*scale));
+            int dateSize = ReaderSize(Mathf.RoundToInt(38*scale));
+            int bodySize = ReaderSize(Mathf.RoundToInt(29*scale));
+            float titleHeight = Height(publication.title,titleWidth,Face.Sans,titleSize,true);
+            float dateY = titleY+titleHeight+35*scale;
+            string date = tab.article ? Array.Find(research.results,result=>result.article==publication)?.date : research.reportMetadata;
+            float dateHeight = string.IsNullOrEmpty(date) ? 0 : Height(date,width-2*x,Face.Sans,dateSize);
+            float authorHeight = tab.article || string.IsNullOrEmpty(research.reportAuthor) ? 0 : 44*scale;
+            float bodyY = dateY+dateHeight+authorHeight+32*scale;
+            float gap = 5*scale;
+            float height = bodyY+70*scale;
+            if (!string.IsNullOrEmpty(publication.lead))
+                height += Height(publication.lead,bodyWidth,Face.Sans,bodySize)+gap;
+            foreach (var section in publication.sections)
+            {
+                if (!string.IsNullOrEmpty(section.heading))
+                    height += Height(section.heading,bodyWidth,Face.Sans,bodySize,true)+gap;
+                if (!string.IsNullOrEmpty(section.body))
+                    height += Height(section.body,bodyWidth,Face.Sans,bodySize)+gap;
+            }
+
+            var scroll = GUI.BeginScrollView(view,tab.articleScroll,new Rect(0,0,width,Mathf.Max(view.height,height)));
+            tab.articleScroll = scroll;
+            Text(new Rect(x,titleY,titleWidth,titleHeight),publication.title,Face.Sans,titleSize,Color.black,true);
+            if (authorHeight > 0)
+                Text(new Rect(x,dateY,width-2*x,authorHeight),research.reportAuthor,Face.Sans,bodySize,Color.black,true);
+            if (dateHeight > 0)
+                Text(new Rect(x,dateY+authorHeight,width-2*x,dateHeight),date,Face.Sans,dateSize,Color.black);
+
+            float y = bodyY;
+            if (!string.IsNullOrEmpty(publication.lead))
+                y = ResearchBullet(bodyX,y,bulletWidth,bodyWidth,bodySize,gap,publication.lead);
+            foreach (var section in publication.sections)
+            {
+                if (!string.IsNullOrEmpty(section.heading))
+                {
+                    float headingHeight = Height(section.heading,bodyWidth,Face.Sans,bodySize,true);
+                    Text(new Rect(bodyX+bulletWidth,y,bodyWidth,headingHeight),section.heading,Face.Sans,bodySize,Color.black,true);
+                    y += headingHeight+gap;
+                }
+                if (!string.IsNullOrEmpty(section.body))
+                    y = ResearchBullet(bodyX,y,bulletWidth,bodyWidth,bodySize,gap,section.body);
+            }
+            GUI.EndScrollView();
+        }
+
+        float ResearchBullet(float x,float y,float bulletWidth,float width,int size,float gap,string body)
+        {
+            float height = Height(body,width,Face.Sans,size);
+            Text(new Rect(x,y,bulletWidth,height),BrowserContent.bullet,Face.Sans,size,Color.black);
+            Text(new Rect(x+bulletWidth,y,width,height),body,Face.Sans,size,Color.black);
+            return y+height+gap;
+        }
+
+        (bool home,bool search) PcResearchMasthead(Rect view,AYSResearchArchiveContent research,float scale)
+        {
+            Fill(view,Color.black);
+            var logo = new Rect(view.x+78*scale,view.center.y-35.5f*scale,521*scale,71*scale);
+            var home = new Rect(logo.x,view.y,405*scale,view.height);
+            float hover = PcHover(PcBrandHover,home,5f);
+            var tint = Color.Lerp(Color.white,new Color(.74f,.85f,1),hover);
+            if (research.logo) DrawGlyphTexture(research.logo,logo,tint);
+            else Text(home,research.brand,Face.Sans,Mathf.RoundToInt(45*scale),tint,true,TextAnchor.MiddleLeft);
+
+            var search = new Rect(view.xMax-122*scale,view.center.y-24*scale,48*scale,48*scale);
+            float searchHover = PcHover(-2,search);
+            var iconTint = Color.Lerp(Color.white,new Color(.74f,.85f,1),searchHover);
+            if (research.searchIcon) DrawGlyphTexture(research.searchIcon,search,iconTint);
+            else Glyph(Icon.Search,search,iconTint);
+            return (Hit(home),Hit(search));
         }
     }
 }

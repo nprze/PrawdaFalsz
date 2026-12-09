@@ -9,7 +9,7 @@ namespace AreYouSure
         [Header("Winieta i adres")]
         [Tooltip("Nazwa serwisu na karcie Przesmyku i w winiecie, gdy nie przypisano logo.")]
         public string brand;
-        [Tooltip("Adres artykułu widoczny w Latarni i na pasku przeglądarki.")]
+        [Tooltip("Adres Onatu widoczny w Latarni oraz w pasku strony głównej.")]
         public string address;
         [Tooltip("Logo wyświetlane po lewej stronie winiety.")]
         public Texture2D logo;
@@ -22,12 +22,15 @@ namespace AreYouSure
         [Tooltip("Statyczna ikona profilu w prawym górnym rogu.")]
         public Texture2D profileIcon;
 
-        [Header("Artykuł")]
+        [Header("Strona główna")]
+        [Tooltip("Artykuły na stronie głównej w kolejności wyświetlania. Pusta lista otwiera starszy pojedynczy artykuł.")]
+        public AYSBrowserArticle[] articles = Array.Empty<AYSBrowserArticle>();
+
+        [Header("Starszy artykuł")]
+        [Tooltip("Artykuł otwierany bezpośrednio, gdy lista strony głównej jest pusta.")]
+        public AYSBrowserArticle fallbackArticle;
         [Tooltip("Opcjonalna nazwa działu redakcyjnego nad tytułem artykułu.")]
         public string category;
-        [TextArea(2, 4)]
-        [Tooltip("Duży tytuł artykułu. Znak nowego wiersza rozpoczyna kolejną linię.")]
-        public string title;
         [Tooltip("Nazwa autora wyświetlana pod tytułem.")]
         public string author;
         [Tooltip("Grafika tła i awatar obok nazwy autora.")]
@@ -40,11 +43,6 @@ namespace AreYouSure
         public string viewCount;
         [Tooltip("Liczba widoczna przy ikonie kciuka.")]
         public string likeCount;
-        [TextArea(3, 6)]
-        [Tooltip("Akapit wprowadzający widoczny pod datą publikacji.")]
-        public string lead;
-        [Tooltip("Akapity i opcjonalne śródtytuły w kolejności czytania.")]
-        public AYSBrowserTextSection[] sections = Array.Empty<AYSBrowserTextSection>();
 
         [Header("Banery")]
         [Tooltip("Grafika poziomego banera nad tytułem. Brak grafiki ukrywa baner.")]

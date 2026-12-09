@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a13bd8b5322340debca0b3c1971fdf52, type: 3}
+  m_Name: "Nowe technologie zmieniają prognozy pogody. Tak powstają współczesne wizualizacje"
+  m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSBrowserArticle
+  length: 1
+  summary: "Rozwój narzędzi graficznych pozwolił łączyć na mapach temperaturę, ruch chmur i inne dane. Nadawcy dobierają sposób prezentacji do swoich odbiorców."
+  title: "Nowe technologie zmieniają prognozy pogody. Tak powstają współczesne wizualizacje"
+  address: atlasnieba.com/pogoda/nowoczesne-wizualizacje
+  credibility: 1
+  preview: "Jak prognozy przeszły od prostych tablic do animacji."
+  lead: "Prognoza pogody jeszcze kilkadziesiąt lat temu wyglądała zupełnie inaczej niż obecnie. Proste plansze z symbolami zostały zastąpione przez animacje, szczegółowe mapy oraz modele wykorzystujące ogromne ilości danych."
+  sections:
+  - heading: ""
+    body: "Rozwój technologii pozwolił meteorologom przedstawiać coraz więcej informacji. Współczesne wizualizacje mogą pokazywać nie tylko temperaturę, ale również ruch powietrza, zmiany ciśnienia czy przewidywane zjawiska atmosferyczne."
+  - heading: ""
+    body: "Większa ilość danych oznacza jednak nowe wyzwania. Twórcy map muszą wybierać, które elementy powinny być najbardziej widoczne dla odbiorcy. Nie każda informacja może zostać przedstawiona jednocześnie w taki sam sposób."
+  - heading: ""
+    body: "Dlatego wygląd prognoz może różnić się między poszczególnymi serwisami i stacjami telewizyjnymi. Każdy nadawca wykorzystuje dostępne narzędzia oraz rozwiązania najlepiej odpowiadające jego odbiorcom."
+  - heading: ""
+    body: "Zdaniem specjalistów zmiany wyglądu map są naturalną częścią rozwoju technologii. Podobnie jak zmieniają się aplikacje, strony internetowe czy programy komputerowe, zmieniają się również sposoby przedstawiania danych pogodowych."

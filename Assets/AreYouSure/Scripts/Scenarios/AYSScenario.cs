@@ -17,6 +17,9 @@ namespace AreYouSure
     [Serializable] public sealed class Story
     {
         public string id, title, source, date;
+        public AYSPublicationCredibility credibility;
+        public AYSArticleLength length;
+        public string summary;
         public Source[] compatible;
         public Fragment[] fragments;
     }
@@ -42,6 +45,12 @@ namespace AreYouSure
         public string id, scenarioId, sourceId, materialId, fragment, type, factId, asset;
         public float seconds;
     }
+    [Serializable] public sealed class ArticleReadingSummary
+    {
+        public string title, summary;
+        public double seconds;
+    }
+
     [Serializable] public sealed class RoundReport
     {
         public string scenarioId, dateUtc, technique, recommendation, outcome, response, cause;
@@ -50,6 +59,7 @@ namespace AreYouSure
         public string[] visited, opened, omitted;
         public StorySlot[] placement;
         public EvidenceRecord[] evidence;
+        public ArticleReadingSummary[] readArticles = Array.Empty<ArticleReadingSummary>();
     }
     public sealed class ScenarioRound
     {

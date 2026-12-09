@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a13bd8b5322340debca0b3c1971fdf52, type: 3}
+  m_Name: "Mapa to nie tylko obraz. Co znajduje się za kolorami prognozy?"
+  m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSBrowserArticle
+  length: 0
+  summary: "Mapy pogodowe powstają z przetworzonych pomiarów. Te same dane można pokazać jako mapę, animację, wykres lub zestaw liczb zależnie od pytania odbiorcy."
+  title: "Mapa to nie tylko obraz. Co znajduje się za kolorami prognozy?"
+  address: atlasnieba.com/pogoda/za-kolorami-prognozy
+  credibility: 1
+  preview: "Jak pomiary zamieniają się w kolorowe mapy pogody."
+  lead: "Kolorowe obszary na mapach pogodowych mogą wyglądać jak prosta ilustracja, jednak za każdą grafiką stoją tysiące pomiarów i obliczeń."
+  sections:
+  - heading: ""
+    body: "Zanim dane zostaną przedstawione odbiorcom, muszą zostać odpowiednio przetworzone i dobrane do konkretnego sposobu prezentacji."
+  - heading: ""
+    body: "Ta sama baza danych może zostać pokazana na kilka sposobów — jako liczby, wykres, animacja lub mapa kolorystyczna."
+  - heading: ""
+    body: "Każda forma ma swoje zalety i ograniczenia, dlatego sposób prezentacji zależy od tego, jakie pytania ma pomóc odbiorcy odpowiedzieć."

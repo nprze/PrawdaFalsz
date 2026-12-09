@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a13bd8b5322340debca0b3c1971fdf52, type: 3}
+  m_Name: "Kto wybiera kolory prognozy pogody? Brak zasad otwiera drogę do dowolności"
+  m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSBrowserArticle
+  length: 1
+  summary: "Tekst wskazuje dowolność palet jako powód, by uznać prognozy za nieporównywalne. Skala i legenda pozwalają zestawić dane nawet przy innych kolorach."
+  title: "Kto wybiera kolory prognozy pogody? Brak zasad otwiera drogę do dowolności"
+  address: archiwumnauki.com/meteorologia/kolory-prognozy
+  credibility: 2
+  lead: "Większość osób oglądających prognozę pogody zakłada, że kolory na mapach mają jasno określone znaczenie. Okazuje się jednak, że sposób ich wykorzystania może różnić się w zależności od miejsca przygotowania grafiki."
+  sections:
+  - heading: ""
+    body: "Jedna stacja może oznaczyć wysoką temperaturę kolorem pomarańczowym, podczas gdy inna wykorzysta intensywną czerwień. Podobnie wygląda sytuacja w przypadku temperatur niższych."
+  - heading: ""
+    body: "Według krytyków brak jednolitych zasad oznacza, że odbiorca nie zawsze otrzymuje porównywalną informację."
+  - heading: ""
+    body: "„Jeżeli mapa zmienia wygląd, trudno powiedzieć, czy zmieniła się pogoda, czy tylko sposób jej pokazania” – argumentują."
+  - heading: ""
+    body: "Niektórzy specjaliści twierdzą, że wprowadzenie jednej obowiązkowej palety kolorów dla wszystkich nadawców rozwiązałoby problem."
+  - heading: ""
+    body: "Dzięki temu odbiorcy mogliby łatwiej porównywać prognozy z różnych źródeł oraz sprawdzać, czy zmiany dotyczą rzeczywistych danych, czy jedynie sposobu ich przedstawienia."
+  - heading: ""
+    body: "Obecnie jednak każdy producent map może stosować własne rozwiązania graficzne, co zdaniem krytyków daje zbyt dużą swobodę."
+  - heading: ""
+    body: "W świecie, w którym obraz często zastępuje tekst, kontrola nad sposobem prezentacji informacji staje się coraz ważniejszym tematem."

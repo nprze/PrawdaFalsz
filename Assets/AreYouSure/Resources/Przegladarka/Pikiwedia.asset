@@ -13,8 +13,11 @@ MonoBehaviour:
   m_Name: Pikiwedia
   m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSPikiwediaContent
   brand: Pikiwedia
-  address: pikiwedia.dolina.local/wiki/meteorologia
+  address: pikiwedia.com/wiki/meteorologia
   articleTitle: Meteorologia
+  credibility: 1
+  length: 1
+  summary: "Meteorologia bada atmosferę i pogodę. Dane ze stacji, radarów, satelitów i radiosond trafiają do modeli, z których synoptycy układają prognozy."
   verificationTitle: Informacje zweryfikowane i wiarygodne
   verificationDescription: "Has\u0142o opracowano na podstawie materia\u0142\xF3w
     wymienionych w przypisach."

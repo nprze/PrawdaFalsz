@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a13bd8b5322340debca0b3c1971fdf52, type: 3}
+  m_Name: "Mapa mówi więcej niż liczby? Nowa era manipulacji pogodą w telewizji"
+  m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSBrowserArticle
+  length: 1
+  summary: "Tekst przedstawia kontrast map telewizyjnych jako próbę manipulacji odbiorem pogody. Wniosek opiera na wyglądzie grafik oraz opiniach krytyków."
+  title: "Mapa mówi więcej niż liczby? Nowa era manipulacji pogodą w telewizji"
+  address: onat.com/pogoda/mapa-mowi-wiecej
+  credibility: 2
+  lead: "Jeszcze kilkanaście lat temu prognoza pogody była prosta: kilka symboli, liczby oznaczające temperaturę i krótki komentarz synoptyka. Dziś coraz większą rolę odgrywają kolorowe mapy, które często zastępują tradycyjny sposób przedstawiania informacji."
+  sections:
+  - heading: ""
+    body: "Zdaniem wielu obserwatorów właśnie ta zmiana może wpływać na sposób, w jaki ludzie odbierają pogodę. Kolorowe pola zajmujące większość ekranu sprawiają, że odbiorca najpierw reaguje emocjonalnie, a dopiero później zwraca uwagę na szczegóły."
+  - heading: ""
+    body: "Największe kontrowersje wzbudzają mapy temperatur. Obszary oznaczone czerwienią i ciemnymi kolorami coraz częściej pojawiają się nawet przy temperaturach, które jeszcze kilka lat temu były przedstawiane w spokojniejszy sposób."
+  - heading: ""
+    body: "Twórcy takich grafik tłumaczą swoje decyzje nowoczesnym wyglądem oraz potrzebą szybkiego przekazywania informacji. Jednak krytycy wskazują, że wybór kolorów nigdy nie jest całkowicie neutralny."
+  - heading: ""
+    body: "Według nich człowiek inaczej reaguje na mapę w odcieniach niebieskiego, a inaczej na tę samą mapę pokrytą czerwienią. W rezultacie forma przekazu może wpływać na ocenę samego zjawiska."
+  - heading: ""
+    body: "Brak jednej oficjalnej skali kolorystycznej powoduje, że różne stacje mogą prezentować tę samą sytuację pogodową w zupełnie inny sposób."
+  - heading: ""
+    body: "Czy przyszłość prognoz będzie polegać na jeszcze bardziej zaawansowanej grafice, czy powrócimy do prostszych metod prezentacji danych?"

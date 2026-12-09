@@ -15,6 +15,8 @@ namespace AreYouSure
         public AYSPikiwediaContent wiki;
         [Tooltip("Asset z winietą, artykułem i ilustracją Kroniki Doliny.")]
         public AYSKronikaContent news;
+        [Tooltip("Asset z kartami i pełnymi tekstami Atlasa Nieba.")]
+        public AYSAtlasContent atlas;
 
         [Header("Pulpit i okno przeglądarki")]
         [Tooltip("Nazwa pulpitu widoczna po prawej stronie ikon aplikacji.")]
@@ -99,7 +101,7 @@ namespace AreYouSure
         public string clickKey;
         [Tooltip("Podpis symbolu kółka myszy.")]
         public string scrollKey;
-        [Tooltip("Podpis klawisza cofania w przeglądarce.")]
+        [Tooltip("Podpis klawisza Escape w podpowiedziach komputera.")]
         public string backKey;
         [Tooltip("Opis kliknięcia podczas przeglądania wyników wyszukiwania.")]
         public string openResultHint;
@@ -109,6 +111,8 @@ namespace AreYouSure
         public string scrollHint;
         [Tooltip("Opis cofania na ekranach, na których jest dostępne.")]
         public string backHint;
+        [Tooltip("Opis działania Escape podczas korzystania z przeglądarki.")]
+        public string pauseHint;
         [Tooltip("Podpis przycisku wyjścia z komputera przy wyłączonych podpowiedziach.")]
         public string exitLabel;
 

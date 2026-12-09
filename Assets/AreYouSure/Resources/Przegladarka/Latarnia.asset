@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Latarnia
   m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSBrowserSearchContent
   brand: Latarnia
-  address: latarnia.dolina.local/szukaj
+  address: latarnia.com/szukaj
   query: meteorologia
   topicTitle: Meteorologia
   topicDescription: "Meteorologia bada atmosfer\u0119 i zjawiska pogodowe, takie
@@ -26,14 +26,14 @@ MonoBehaviour:
     description: "Lornetki i statywy na wieczorne obserwacje. Odbi\xF3r sprz\u0119tu
       w centrum Doliny."
     destination: 0
-    address: optyka-polnoc.dolina.local/wypozyczalnia
+    address: optykapolnoc.com/wypozyczalnia
     icon: 12
   - site: Dom pod Gwiazdami
     title: Nocny spacer z przewodnikiem
     description: "Zarezerwuj miejsce na wsp\xF3lne ogl\u0105danie nieba ze Wzg\xF3rza
       Wiatru."
     destination: 0
-    address: dom-pod-gwiazdami.dolina.local/spacery
+    address: dompodgwiazdami.com/spacery
     icon: 21
   resultsHeading: Wyniki wyszukiwania
   results:
@@ -44,16 +44,15 @@ MonoBehaviour:
     destination: 2
     address: 
     icon: 12
-  - site: Archiwum Nauki Doliny
-    title: "Archiwum Nauki Doliny \u2013 Meteorologia"
-    description: "Katalog prac naukowych i raport\xF3w z obserwacji atmosfery nad
-      Dolin\u0105."
+  - site: Kroniki Doliny
+    title: "Kroniki Doliny – mapy pogodowe"
+    description: "Artykuły o tworzeniu map pogodowych i interpretacji ich kolorów."
     destination: 1
     address: 
     icon: 8
   - site: Onat
-    title: "Afera o zmiany kolorów mapach. Czy to rządowy spisek!?"
-    description: "Zmiana kolorów na mapach pogodowych wywołała dyskusję wśród internautów."
+    title: "Onat – artykuły o pogodzie"
+    description: "Artykuły o mapach pogodowych, ich kolorach i interpretacji prognoz."
     destination: 3
     address:
     icon: 5
@@ -61,67 +60,67 @@ MonoBehaviour:
     title: "Zapis z kamery p\xF3\u0142nocnej"
     description: "Podgl\u0105d nagrania z kamery skierowanej na horyzont."
     destination: 0
-    address: stacja-polnoc.dolina.local/niebo
+    address: stacjapolnoc.com/niebo
     icon: 13
   - site: Atlas Nieba
-    title: "Rozb\u0142yski na nocnym niebie"
-    description: "Kr\xF3tki przewodnik po zjawiskach widocznych po zmroku."
-    destination: 0
-    address: atlas-nieba.dolina.local/migawki
+    title: "Atlas Nieba – artykuły o pogodzie"
+    description: "Sześć artykułów o mapach pogodowych, prognozach i sposobach pokazywania danych."
+    destination: 4
+    address: atlasnieba.com
     icon: 12
   - site: Forum Doliny
     title: "Czy kto\u015B jeszcze widzia\u0142 ten b\u0142ysk?"
     description: "Mieszka\u0144cy por\xF3wnuj\u0105 godziny i miejsca obserwacji."
     destination: 0
-    address: forum.dolina.local/watek/rozblysk
+    address: forumdoliny.com/watek/rozblysk
     icon: 18
   - site: Mapa Doliny
     title: "Punkty widokowe nad Dolin\u0105"
     description: "Mapa wzg\xF3rz, polan i miejsc z otwartym widokiem na horyzont."
     destination: 0
-    address: mapa.dolina.local/punkty-widokowe
+    address: mapadoliny.com/punkty-widokowe
     icon: 12
   - site: "Pogoda nad Dolin\u0105"
     title: Zachmurzenie 5 grudnia
     description: "Wieczorne pomiary zachmurzenia i widoczno\u015Bci w poszczeg\xF3lnych
       dzielnicach."
     destination: 0
-    address: pogoda.dolina.local/archiwum
+    address: pogodanaddolina.com/archiwum
     icon: 8
   - site: Radio Brzeg
     title: "Wieczorna audycja o rozb\u0142ysku"
     description: "Prowadz\u0105cy rozmawiaj\u0105 ze s\u0142uchaczami o tym, co widzieli
       po zmroku."
     destination: 0
-    address: radio-brzeg.dolina.local/audycje
+    address: radiobrzeg.com/audycje
     icon: 11
   - site: Nocne Kadry
     title: Grudniowe niebo w obiektywie
     description: "Galeria zdj\u0119\u0107 nades\u0142anych przez lokalnych fotograf\xF3w."
     destination: 0
-    address: nocne-kadry.dolina.local/galeria
+    address: nocnekadry.com/galeria
     icon: 13
   - site: Biblioteka Doliny
     title: "Jak rozpozna\u0107 meteor?"
     description: "Materia\u0142y w czytelni o meteorach, bolidach i sztucznych satelitach."
     destination: 0
-    address: biblioteka.dolina.local/czytelnia
+    address: bibliotekadoliny.com/czytelnia
     icon: 9
   - site: "G\u0142os Osiedla"
     title: "Co widzieli mieszka\u0144cy z blok\xF3w?"
     description: "Kr\xF3tkie relacje z balkon\xF3w, podw\xF3rek i przystank\xF3w."
     destination: 0
-    address: glos-osiedla.dolina.local/relacje
+    address: glososiedla.com/relacje
     icon: 5
   - site: "Szlak P\xF3\u0142nocny"
     title: "Nocny spacer na Wzg\xF3rze Wiatru"
     description: "Opis trasy prowadz\u0105cej na punkt obserwacyjny nad miastem."
     destination: 0
-    address: szlak-polnocny.dolina.local/nocny-spacer
+    address: szlakpolnocny.com/nocny-spacer
     icon: 12
   - site: Klub Kometka
     title: Dziennik obserwacji nocnego nieba
     description: "Notatki cz\u0142onk\xF3w klubu i terminy wsp\xF3lnych obserwacji."
     destination: 0
-    address: kometka.dolina.local/obserwacje
+    address: klubkometka.com/obserwacje
     icon: 8

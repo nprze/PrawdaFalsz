@@ -43,6 +43,7 @@ namespace AreYouSure
         void OnDestroy()
         {
             SetUiCursor(false);
+            ResetPcPageTimes();
             if(fonts!=null)foreach(var font in fonts)if(font)Destroy(font);
         }
 
@@ -55,7 +56,8 @@ namespace AreYouSure
             if(scale<.01f)return;
             float w=Screen.width/scale,h=Screen.height/scale;
             GUI.matrix=Matrix4x4.TRS(Vector3.zero,Quaternion.identity,new Vector3(scale,scale,1));
-            SetUiCursor(game.Round.Phase==RoundPhase.Search && game.Station && game.Station.source==Source.Computer && !game.player.Busy && !game.Notebook);
+            SetUiCursor(game.Round.Phase==RoundPhase.Search && game.Station && game.Station.source==Source.Computer &&
+                !game.player.Busy && !game.Notebook && !game.Paused);
             try
             {
                 switch(game.Round.Phase)
@@ -63,20 +65,46 @@ namespace AreYouSure
                     case RoundPhase.Briefing: RoundBriefing(w,h); break;
                     case RoundPhase.Message: DecisionMessage(w,h); break;
                     case RoundPhase.Feedback: DecisionReview(w,h); break;
-                    default:
-                        if(!game.Station)deviceOpen=null;
-                        if(!game.Paused)accessOpen=false;
-                        RoundHud(w,h);
-                        if(game.Paused&&accessOpen)Accessibility(w,h);
-                        else if(game.Paused&&graphicsPage!=0)GraphicsPanel(w,h);
-                        else if(game.Paused)Pause(w,h);
-                        else if(game.Notebook)Notebook(w,h);
-                        else if(game.Station && !game.player.Busy)ShowDevice(w,h);
-                        if(!game.Paused)EvidenceNotice(w,h);
-                        break;
+                    default: SearchHud(w,h); break;
                 }
             }
             finally { GUI.matrix=transform; }
+        }
+
+        void SearchHud(float w,float h)
+        {
+            if(!game.Station)deviceOpen=null;
+            bool paused=game.Paused, wasEnabled=GUI.enabled;
+            var input=Event.current;
+            var eventType=input.type;
+            // Scroll views and custom device controls can read events directly.
+            bool blockInput=paused && eventType!=EventType.Layout && eventType!=EventType.Repaint;
+            if(paused)GUI.enabled=false;
+            if(blockInput)input.type=EventType.Ignore;
+            try
+            {
+                RoundHud(w,h);
+                if(game.Notebook)Notebook(w,h);
+                else if(game.Station && !game.player.Busy)ShowDevice(w,h);
+            }
+            finally
+            {
+                GUI.enabled=wasEnabled;
+                if(blockInput)input.type=eventType;
+            }
+
+            if(paused)
+            {
+                Fill(new Rect(0,0,w,h),WithAlpha(Night,.38f));
+                if(accessOpen)Accessibility(w,h);
+                else if(graphicsPage!=0)GraphicsPanel(w,h);
+                else Pause(w,h);
+            }
+            else
+            {
+                accessOpen=false;
+                EvidenceNotice(w,h);
+            }
         }
 
         static void Fill(Rect area,Color color)

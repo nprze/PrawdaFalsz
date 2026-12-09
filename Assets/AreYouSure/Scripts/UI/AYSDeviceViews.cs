@@ -8,7 +8,7 @@ namespace AreYouSure
     public sealed partial class AYSHud
     {
         enum PhonePage { Lock, Home, Notifications, Sms, Feed, Profile, Incoming, Comments }
-        enum PcPage { Desktop, Results, Article, Document, Search, SearchPlaceholder, ResearchArchive, WeatherReport, WikiArticle, NewsArticle, Sotial }
+        enum PcPage { Desktop, Results, Article, Document, Search, SearchPlaceholder, ResearchArchive, WeatherReport, WikiArticle, NewsArticle, Sotial, NewsIndex, AtlasIndex, AtlasArticle }
         PhonePage phonePage;
         AYSStation deviceOpen;
         Vector2 readerScroll;
@@ -65,6 +65,8 @@ namespace AreYouSure
                 tab.page=preview;
                 tab.channel=game.Channel;
                 tab.result=null;
+                tab.article=null;
+                tab.articleScroll=Vector2.zero;
             }
             else AddPcTab(preview,game.Channel);
         }

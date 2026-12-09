@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a13bd8b5322340debca0b3c1971fdf52, type: 3}
+  m_Name: "Od spokojnych map do czerwonych alarmów. Jak zmienił się wygląd pogody?"
+  m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSBrowserArticle
+  length: 0
+  summary: "Tekst przedstawia przejście od spokojnych barw do intensywnej czerwieni jako zamianę prognoz w emocjonalne alarmy. Intensywność barwy zależy od zastosowanej skali."
+  title: "Od spokojnych map do czerwonych alarmów. Jak zmienił się wygląd pogody?"
+  address: atlasnieba.com/pogoda/czerwone-alarmy
+  credibility: 2
+  preview: "Skąd mocne barwy na nowych mapach pogodowych?"
+  lead: "Archiwalne prognozy pogody często wyglądały zupełnie inaczej niż współczesne mapy. Dawniej dominowały prostsze grafiki i mniej intensywne kolory."
+  sections:
+  - heading: ""
+    body: "Dzisiaj nawet standardowe temperatury mogą być przedstawiane za pomocą mocnych kontrastów i wyraźnych przejść kolorystycznych."
+  - heading: ""
+    body: "Według części analityków zmiana wyglądu map wpływa również na sposób, w jaki ludzie oceniają sytuację pogodową."
+  - heading: ""
+    body: "Jeżeli ten sam dzień wygląda inaczej tylko dlatego, że zmieniła się grafika, trudno stwierdzić, gdzie kończy się informacja, a zaczyna interpretacja."

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a13bd8b5322340debca0b3c1971fdf52, type: 3}
+  m_Name: "Ta sama temperatura, różne kolory na mapach pogody? Eksperci wyjaśniają, skąd biorą się różnice"
+  m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSBrowserArticle
+  length: 0
+  summary: "Ta sama temperatura może mieć różny kolor, gdy mapy pokazują jej odchylenie od różnych norm. Porównanie wymaga odczytania legendy i okresu odniesienia."
+  title: "Ta sama temperatura, różne kolory na mapach pogody? Eksperci wyjaśniają, skąd biorą się różnice"
+  address: onat.com/pogoda/ta-sama-temperatura
+  credibility: 1
+  lead: "12°C oznaczone na jednej mapie kolorem niebieskim, a na innej czerwonym? Choć na pierwszy rzut oka może wydawać się to błędem, specjaliści zwracają uwagę, że kolor na mapach pogodowych nie zawsze odnosi się wyłącznie do samej wartości temperatury."
+  sections:
+  - heading: ""
+    body: "W wielu przypadkach barwy wykorzystywane na mapach pokazują nie tylko aktualny odczyt, ale również jego odniesienie do innych danych – na przykład średnich wartości charakterystycznych dla danego miejsca i okresu."
+  - heading: ""
+    body: "Oznacza to, że identyczna temperatura może zostać przedstawiona różnymi kolorami w zależności od kontekstu. Temperatura 12°C latem może być uznana za wyjątkowo niską, natomiast zimą może oznaczać wyjątkowo ciepły dzień."
+  - heading: ""
+    body: "Jak podkreślają eksperci, interpretując mapy pogodowe warto zwracać uwagę nie tylko na kolor, ale również na legendę oraz informacje opisujące, jakie dane przedstawia dana wizualizacja."

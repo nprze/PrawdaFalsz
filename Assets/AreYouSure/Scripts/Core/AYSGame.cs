@@ -56,6 +56,7 @@ namespace AreYouSure
             Station=null; Notebook=Paused=false; Channel=0; ReportPath=null; LastEvidenceAction=null;
             lastChannel=new int[6];
             Round=new ScenarioRound(database,seed,seconds);
+            if(hud)hud.ResetPcPageTimes();
             if(spawn && player)player.PlaceForReview(spawn.position,spawn.forward);
             UpdateInputMode();
         }
@@ -78,11 +79,18 @@ namespace AreYouSure
             {
                 if(k.escapeKey.wasPressedThisFrame)
                 {
+                    if(hud)hud.LogPcPageTimes();
                     if(AYSDisplaySettings.Instance && AYSDisplaySettings.Instance.Pending)AYSDisplaySettings.Instance.Revert();
+                    else if(Paused)
+                    {
+                        if(!hud || !hud.CloseAccess())SetPause(false);
+                    }
                     else if(Notebook)ToggleNotebook();
-                    else if(Station) { if(!hud || !hud.DeviceBack())ExitStation(); }
-                    else if(Paused && hud && hud.CloseAccess()) { }
-                    else SetPause(!Paused);
+                    else if(Station && (Station.source!=Source.Computer || !hud || !hud.PcBrowserVisible))
+                    {
+                        if(!hud || !hud.DeviceBack())ExitStation();
+                    }
+                    else SetPause(true);
                 }
                 if(k.tabKey.wasPressedThisFrame && !Paused)ToggleNotebook();
                 if(k.eKey.wasPressedThisFrame && !Notebook && !Paused && !Station && !player.Busy)
@@ -95,12 +103,17 @@ namespace AreYouSure
                     float scroll=Mouse.current.scroll.ReadValue().y;
                     if(Mathf.Abs(scroll)>.1f)SetFrequency(Frequency+Mathf.Sign(scroll)*.2f);
                 }
-                if(Station && !Notebook && !player.Busy)
+                if(Station && !Notebook && !Paused && !player.Busy)
                 {
                     if(k.leftArrowKey.wasPressedThisFrame)ChangeStationBy(-1);
                     if(k.rightArrowKey.wasPressedThisFrame)ChangeStationBy(1);
                 }
             }
+        }
+
+        void LateUpdate()
+        {
+            if(hud)hud.UpdatePcPageTiming();
         }
 
         public void ChangeStationBy(int delta)
@@ -117,6 +130,7 @@ namespace AreYouSure
             Round.Tick(dt);
             if(searching && Round.Phase==RoundPhase.Message)
             {
+                if(hud)hud.UpdatePcPageTiming();
                 Station=null; Notebook=Paused=false;
                 player.Return(true);
                 audioRig.Tune(0); audioRig.Sms();
@@ -133,7 +147,12 @@ namespace AreYouSure
             Cursor.visible=!walking;
         }
 
-        public void SetPause(bool value) { Paused=value; UpdateInputMode(); }
+        public void SetPause(bool value)
+        {
+            if(Paused!=value)GUIUtility.hotControl=0;
+            Paused=value;
+            UpdateInputMode();
+        }
         public void ToggleNotebook() { Notebook=!Notebook; UpdateInputMode(); }
         public bool TryStation(AYSStation target)
         {
@@ -209,6 +228,7 @@ namespace AreYouSure
         {
             var report=Round.Answer(index);
             if(report==null)return;
+            if(hud)report.readArticles=hud.GetReadArticleSummaries();
             try
             {
                 var folder=Path.Combine(Application.persistentDataPath,"Reports");

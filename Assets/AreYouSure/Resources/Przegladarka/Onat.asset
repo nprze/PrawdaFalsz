@@ -13,26 +13,24 @@ MonoBehaviour:
   m_Name: Onat
   m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSKronikaContent
   brand: "Onat"
-  address: "onat.dolina.local/kolory-map"
+  address: "onat.com"
   logo: {fileID: 2800000, guid: f2033f779c4f4deda7a7fb342ef2682e, type: 3}
   tagline: "Najlepsze źródło informacyjne"
   taglineFrame: {fileID: 2800000, guid: 092833b432ef45d3bc1e1bee4dcde965, type: 3}
   searchIcon: {fileID: 2800000, guid: 9095810959894c8187c5a270138b22f8, type: 3}
   profileIcon: {fileID: 2800000, guid: 4c9ce1dad316476e91d03e639fc50733, type: 3}
+  articles:
+  - {fileID: 11400000, guid: 9843cc717b4f40dcacb6c62535cfee9e, type: 2}
+  - {fileID: 11400000, guid: 5dfda81b1e1849e2aa7b155d9f11c729, type: 2}
+  - {fileID: 11400000, guid: b930e4c4cbba4668907dcee4954deb81, type: 2}
+  fallbackArticle: {fileID: 11400000, guid: 15390d27b67c49aa93f77923aa72b4be, type: 2}
   category: ""
-  title: "Afera o zmiany kolorów mapach\nCzy to rządowy spisek!?"
   author: "Profesor XXX"
   authorBackground: {fileID: 2800000, guid: c3418be6b862467cb5dda73b32979fb9, type: 3}
   publicationDate: "9 grudnia 2025"
   metricsBackground: {fileID: 2800000, guid: bd8f7834123a4067829e74af8ff90836, type: 3}
   viewCount: "279"
   likeCount: "210"
-  lead: "Mapy pogodowe wywołały niemałe zamieszanie wśród internautów. Wszystko za sprawą zmian w kolorystyce prezentowanych zjawisk atmosferycznych."
-  sections:
-  - heading: ""
-    body: "Dla wielu osób kolory na mapach to nie tylko kwestia estetyki, ale przede wszystkim sposób szybkiego odczytywania prognoz. Dlatego każda zmiana budzi pytania i emocje.\nCzy nowa kolorystyka rzeczywiście ułatwia interpretację pogody, czy wręcz przeciwnie – może wprowadzać odbiorców w błąd?"
-  - heading: ""
-    body: "Jedno jest pewne: temat wywołał dyskusję, a opinie są podzielone."
   topAd: {fileID: 2800000, guid: 271093a933f0499a9a89948ed069ecea, type: 3}
   topAdFrame: {fileID: 2800000, guid: e0a409429cb144a687de2353a988abaf, type: 3}
   topAdText: "WYPRZEDAŻ TYLKO DZISIAJ!!"

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a13bd8b5322340debca0b3c1971fdf52, type: 3}
+  m_Name: "Brak wspólnych zasad dla map pogodowych. Media mają pełną dowolność"
+  m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSBrowserArticle
+  length: 0
+  summary: "Tekst łączy brak wspólnej palety z pełną dowolnością przedstawiania danych. Znaczenie kolorów opisują legendy poszczególnych map."
+  title: "Brak wspólnych zasad dla map pogodowych. Media mają pełną dowolność"
+  address: atlasnieba.com/pogoda/zasady-map-pogodowych
+  credibility: 2
+  preview: "Różne skale utrudniają porównywanie prognoz."
+  lead: "W przeciwieństwie do wielu innych dziedzin, prognozy pogody nie posiadają jednego obowiązkowego systemu kolorów używanego przez wszystkie media."
+  sections:
+  - heading: ""
+    body: "Oznacza to, że każda stacja telewizyjna i każdy serwis internetowy może samodzielnie zdecydować, jak będzie wyglądać ich mapa."
+  - heading: ""
+    body: "Krytycy tego rozwiązania twierdzą, że taka sytuacja pozwala dowolnie kształtować sposób odbioru informacji."
+  - heading: ""
+    body: "Według nich różne kolory mogą sprawić, że ta sama sytuacja pogodowa będzie wyglądać zupełnie inaczej w zależności od miejsca publikacji."

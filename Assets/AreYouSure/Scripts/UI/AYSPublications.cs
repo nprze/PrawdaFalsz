@@ -12,6 +12,7 @@ namespace AreYouSure
         bool pcBrowserMinimized,pcSocialOpen;
         PcPage PcVisiblePage=>pcSocialOpen?PcPage.Sotial:pcBrowserMinimized?PcPage.Desktop:pcPage;
         bool PcDesktopVisible=>PcVisiblePage==PcPage.Desktop;
+        internal bool PcBrowserVisible=>PcVisiblePage is not (PcPage.Desktop or PcPage.Sotial);
         AYSBrowserContent browserContent;
         AYSBrowserContent BrowserContent => browserContent ? browserContent :
             browserContent=Resources.Load<AYSBrowserContent>("Przegladarka/Przeglądarka");
@@ -130,7 +131,7 @@ namespace AreYouSure
             float y=r.y+33;
             if(QuietButton(new Rect(r.x+5,y,31,28),"",Icon.Back,DesktopInk,new Color(.64f,.70f,.66f),CanPcGoBack))PcHistory(-1);
             if(QuietButton(new Rect(r.x+37,y,31,28),"",Icon.Forward,DesktopInk,new Color(.64f,.70f,.66f),ActivePcTab.forward.Count>0))PcHistory(1);
-            if(QuietButton(new Rect(r.x+69,y,31,28),"",Icon.Search,DesktopInk,new Color(.64f,.70f,.66f)))GoPc(PcPage.Search,game.Channel);
+            if(QuietButton(new Rect(r.x+69,y,31,28),"",Icon.Home,DesktopInk,new Color(.64f,.70f,.66f)))OpenPcHome();
             PcTabStrip(new Rect(r.x+8,r.y+66,r.width-16,27),content);
             if(PcDesktopVisible)return;
 
@@ -138,20 +139,10 @@ namespace AreYouSure
             var address=new Rect(r.x+108,y+2,r.width-119,24);
             Fill(address,DesktopPaper);
             Stroke(address,WithAlpha(DesktopInk,.25f));
-            string url=pcPage switch
-            {
-                PcPage.Search=>content.search.address,
-                PcPage.SearchPlaceholder=>ActivePcTab.result?.address,
-                PcPage.ResearchArchive=>content.research.address,
-                PcPage.WeatherReport=>content.research.reportAddress,
-                PcPage.WikiArticle=>content.wiki.address,
-                PcPage.NewsArticle=>content.news?.address,
-                PcPage.Results=>content.localIndexAddress,
-                PcPage.Document=>content.documentAddressPrefix+story?.id,
-                _=>(story?.id=="archive"?content.archiveAddressPrefix:content.newsAddressPrefix)+story?.id
-            };
+            string url=PcPageAddress(content,story);
             Text(new Rect(address.x+8,address.y+4,address.width-16,16),url,Face.Mono,12,DesktopInk,false,TextAnchor.UpperLeft);
             var paper=new Rect(r.x+4,r.y+94,r.width-8,r.height-99);
+            BeginPcHover(paper);
             if(pcPage is PcPage.ResearchArchive or PcPage.WeatherReport)
             {
                 PcResearchPage(paper);
@@ -167,6 +158,16 @@ namespace AreYouSure
                 PcNewsPage(paper);
                 return;
             }
+            if(pcPage==PcPage.NewsIndex)
+            {
+                PcNewsIndex(paper);
+                return;
+            }
+            if(pcPage is PcPage.AtlasIndex or PcPage.AtlasArticle)
+            {
+                PcAtlas(paper);
+                return;
+            }
             if(pcPage==PcPage.Search||pcPage==PcPage.SearchPlaceholder)
             {
                 PcSearch(paper);
@@ -178,17 +179,43 @@ namespace AreYouSure
             if(pcPage==PcPage.Document&&story!=null)PcDocument(paper,story);
         }
 
+        void OpenPcHome()
+        {
+            ActivePcTab.searchScroll=Vector2.zero;
+            GoPc(PcPage.Search,game.Channel);
+        }
+
+        string PcPageAddress(AYSBrowserContent content,Story story) => pcPage switch
+        {
+            PcPage.Search=>content.search.address,
+            PcPage.SearchPlaceholder=>ActivePcTab.result?.address,
+            PcPage.ResearchArchive=>content.research.address,
+            PcPage.WeatherReport=>ActivePcTab.article?.address??content.research.fallbackReport?.address,
+            PcPage.WikiArticle=>content.wiki.address,
+            PcPage.NewsIndex=>content.news?.address,
+            PcPage.NewsArticle=>ActivePcTab.article?.address??content.news?.fallbackArticle?.address,
+            PcPage.AtlasIndex=>content.atlas?.address,
+            PcPage.AtlasArticle=>ActivePcTab.article?.address,
+            PcPage.Results=>content.localIndexAddress,
+            PcPage.Document=>content.documentAddressPrefix+story?.id,
+            PcPage.Article=>(story?.id=="archive"?content.archiveAddressPrefix:content.newsAddressPrefix)+story?.id,
+            _=>null
+        };
+
         void PcResults(Rect r)
         {
             var content=BrowserContent;
-            Text(new Rect(r.x+23,r.y+17,r.width-46,45),content.localIndexTitle,Face.Serif,32,WebInk,true);
+            var heading=new Rect(r.x+23,r.y+17,r.width-46,45);
+            float headingHover=PcHover(PcBrandHover,heading,4.8f);
+            Text(heading,content.localIndexTitle,Face.Serif,32,Color.Lerp(WebInk,WebLink,headingHover),true);
             Text(new Rect(r.x+24,r.y+66,r.width-48,24),content.localIndexDescription,Face.System,15,WebInk);
             Rule(r.x+24,r.y+99,r.width-48,WithAlpha(WebInk,.29f));
+            Fill(new Rect(r.x+24,r.y+98,(r.width-48)*headingHover,2),WithAlpha(WebLink,headingHover*.65f));
             for(int i=0;i<3;i++)
             {
                 var item=game.Round.Get(Source.Computer,i);
                 var row=new Rect(r.x+19,r.y+109+i*77,r.width-38,71);
-                if(row.Contains(Event.current.mousePosition))Fill(row,new Color(.84f,.89f,.85f));
+                Fill(row,WithAlpha(new Color(.84f,.89f,.85f),PcHover(i,row)));
                 Text(new Rect(row.x+7,row.y+5,row.width-42,31),item.title,Face.Serif,ReaderSize(19),WebLink,true);
                 Text(new Rect(row.x+8,row.y+38,row.width-40,25),$"{Byline(item).publisher}   {content.bylineSeparator}   {item.date}",Face.System,13,WebInk);
                 Glyph(Icon.Forward,new Rect(row.xMax-28,row.y+25,17,17),WebLink);
@@ -204,7 +231,12 @@ namespace AreYouSure
             bool archive=story.id=="archive";
             var tint=archive?NewsRed:new Color(.15f,.32f,.30f);
             Fill(new Rect(r.x,r.y,r.width,archive?53:42),tint);
-            Text(new Rect(r.x+21,r.y+5,r.width-43,archive?45:33),publisher,archive?Face.Serif:Face.System,archive?24:20,Cream,true,TextAnchor.MiddleLeft);
+            var masthead=new Rect(r.x+21,r.y+5,r.width-43,archive?45:33);
+            float mastheadHover=PcHover(PcBrandHover,masthead);
+            float markerHeight=26*mastheadHover;
+            Fill(new Rect(r.x+12,masthead.center.y+13-markerHeight,3,markerHeight),WithAlpha(Brass,mastheadHover));
+            Text(masthead,publisher,archive?Face.Serif:Face.System,archive?24:20,
+                Color.Lerp(Cream,Brass,mastheadHover),true,TextAnchor.MiddleLeft);
             float y=r.y+(archive?64:53);
             string category=archive?content.archivedArticleCategory:story.id=="observatory"?content.observatoryArticleCategory:content.newsArticleCategory;
             Text(new Rect(r.x+23,y,r.width-45,24),category,Face.System,13,tint,true);
@@ -227,7 +259,7 @@ namespace AreYouSure
                 if(i==game.Channel)continue;
                 var other=game.Round.Get(Source.Computer,i);
                 var link=new Rect(x+2,y,column-4,56);
-                if(link.Contains(Event.current.mousePosition))Fill(link,new Color(.86f,.89f,.83f));
+                Fill(link,WithAlpha(new Color(.86f,.89f,.83f),PcHover(i,link)));
                 Text(new Rect(link.x+4,link.y+4,link.width-8,49),other.title,Face.System,ReaderSize(14),WebLink,true);
                 if(Hit(link))GoPc(PcPage.Article,i);
                 y+=58;
@@ -249,7 +281,12 @@ namespace AreYouSure
             var tab=ActivePcTab;
             tab.readerScroll=GUI.BeginScrollView(view,tab.readerScroll,new Rect(0,0,ww,Mathf.Max(total,view.height-2)));
             Rule(2,y,ww-4,tint);y+=10;
-            Text(new Rect(6,y,ww-12,31),who.publisher,Face.System,18,tint,true);y+=34;
+            var publisherArea=new Rect(6,y,ww-12,31);
+            float publisherHover=PcHover(PcBrandHover,publisherArea);
+            float publisherWidth=Style(Face.System,18,tint,true,TextAnchor.UpperLeft,false).CalcSize(new GUIContent(who.publisher)).x;
+            Shape(new Rect(publisherArea.x-3,publisherArea.y-3,Mathf.Min(publisherWidth+10,publisherArea.width),27),
+                WithAlpha(WebLink,.14f*publisherHover),3);
+            Text(publisherArea,who.publisher,Face.System,18,Color.Lerp(tint,WebLink,publisherHover),true);y+=34;
             Text(new Rect(6,y,ww-12,23),(report?content.reportDocumentLabel:content.recordDocumentLabel)+$"   {content.documentIdSeparator}   "+story.id.ToUpperInvariant(),Face.Mono,13,tint);y+=28;
             Text(new Rect(6,y,ww-12,hTitle),story.title,Face.Serif,ReaderSize(27),WebInk,true);y+=hTitle+11;
             Fill(new Rect(4,y,ww-8,29),new Color(.87f,.90f,.88f));

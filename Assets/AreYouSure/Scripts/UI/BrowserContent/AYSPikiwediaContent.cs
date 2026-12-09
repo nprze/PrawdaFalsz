@@ -4,7 +4,7 @@ using UnityEngine;
 namespace AreYouSure
 {
     [CreateAssetMenu(fileName = "Pikiwedia", menuName = "ARE YOU SURE/Przeglądarka/Pikiwedia")]
-    public sealed class AYSPikiwediaContent : ScriptableObject
+    public sealed class AYSPikiwediaContent : AYSReviewedArticle
     {
         [Header("Nagłówek i artykuł")]
         [Tooltip("Nazwa encyklopedii widoczna obok logo w nagłówku.")]
@@ -45,6 +45,9 @@ namespace AreYouSure
         public AYSWikiReference[] externalLinks = Array.Empty<AYSWikiReference>();
         [Tooltip("Znak dopisywany za nazwą odnośnika, na przykład strzałka w górę i w prawo.")]
         public string linkSuffix;
+
+        public override string Title => articleTitle;
+        protected override string Introduction => introduction;
     }
 
     [Serializable]

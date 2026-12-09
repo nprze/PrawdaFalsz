@@ -56,19 +56,26 @@ namespace AreYouSure
             if(Event.current.type!=EventType.Repaint)return;
             var texture=glyphs[(int)icon];
             if(!texture)texture=glyphs[(int)icon]=MakeGlyph(icon);
+            DrawGlyphTexture(texture,r,c);
+        }
+
+        static void DrawGlyphTexture(Texture2D texture,Rect r,Color c)
+        {
             var previous=GUI.color;
             GUI.color=c;
             GUI.DrawTexture(r,texture);
             GUI.color=previous;
         }
 
-        static Texture2D MakeGlyph(Icon icon)
+        static Texture2D MakeGlyph(Icon icon,float rotationDegrees=0)
         {
             // Bake the normalized line artwork once so nested scrolling and GUI scaling stay independent.
             const int size=48;
             const float edge=1f/size;
             var pixels=new Color32[size*size];
             Array.Fill(pixels,new Color32(255,255,255,0));
+            var rotation=Quaternion.Euler(0,0,rotationDegrees);
+            var center=new Vector2(.5f,.5f);
             void StrokeLine(Vector2 start,Vector2 end,float radius)
             {
                 Vector2 line=end-start;
@@ -88,6 +95,11 @@ namespace AreYouSure
             {
                 var start=new Vector2(x,y);
                 var end=new Vector2(z,k);
+                if(rotationDegrees!=0)
+                {
+                    start=center+(Vector2)(rotation*(start-center));
+                    end=center+(Vector2)(rotation*(end-center));
+                }
                 var mid=(start+end)*.5f+new Vector2(.009f,-.008f);
                 StrokeLine(start,mid,.037f);
                 StrokeLine(mid,end,.031f);
@@ -205,9 +217,9 @@ namespace AreYouSure
             switch(source)
             {
                 case Source.Phone: keys=new[]{"LPM","Scroll","Esc"};labels=new[]{"Otwórz / zaznacz","Przewiń","Wróć"};break;
-                case Source.Computer when PcVisiblePage==PcPage.Search:
-                    keys=new[]{browser.clickKey,browser.scrollKey};
-                    labels=new[]{browser.openResultHint,browser.scrollHint};break;
+                case Source.Computer when PcBrowserVisible:
+                    keys=new[]{browser.clickKey,browser.scrollKey,browser.backKey};
+                    labels=new[]{pcPage==PcPage.Search?browser.openResultHint:browser.openItemHint,browser.scrollHint,browser.pauseHint};break;
                 case Source.Computer when PcVisiblePage==PcPage.Sotial:
                     keys=new[]{browser.backKey};
                     labels=new[]{browser.backHint};break;

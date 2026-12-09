@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -243,29 +244,75 @@ namespace AreYouSure
             Rule(r.x+29,r.y+116,r.width-58,DeskGreen);
             var viewport=new Rect(r.x+26,r.y+129,r.width-52,r.height-189);
             float ww=viewport.width-16,col=(ww-30)*.5f;
-            int reportSize=ReaderSize(17);
-            float content=489;
-            foreach(var item in result.evidence)content+=Height(item.fragment,col-23,Face.Serif,reportSize)+43;
-            reviewScroll=GUI.BeginScrollView(viewport,reviewScroll,new Rect(0,0,ww,Mathf.Max(content,viewport.height)));
-            float left=3,right=3;
-            ReviewSection(7,ref left,col,"Otrzymana informacja",game.Round.data.opening.title,true);
-            ReviewSection(7,ref left,col,"Twoja odpowiedź",result.response,false);
-            ReviewSection(7,ref left,col,"Technika dezinformacji",result.technique,false);
+            var decision=new List<(string heading,string body,bool emphasized)>
+            {
+                ("Otrzymana informacja",game.Round.data.opening.title,true),
+                ("Twoja odpowiedź",result.response,false),
+                ("Technika dezinformacji",result.technique,false)
+            };
             if(result.omitted.Length>0)
             {
                 var missed=Array.Find(game.Round.data.keyEvidence,s=>Array.Exists(s.fragments,f=>result.omitted.Contains(f.fact)));
-                if(missed!=null)ReviewSection(7,ref left,col,"Najważniejszy pominięty materiał",missed.title+" • "+missed.source,false);
+                if(missed!=null)decision.Add(("Najważniejszy pominięty materiał",missed.title+" • "+missed.source,false));
             }
-            ReviewSection(7,ref left,col,"Na przyszłość",result.recommendation,true);
-            ReviewSection(col+29,ref right,col,"Co się wydarzyło",result.outcome,true);
-            ReviewSection(col+29,ref right,col,"Weryfikacja i reakcja",result.cause,false);
+            decision.Add(("Na przyszłość",result.recommendation,true));
+            var evidence=new List<(string heading,string body,bool emphasized)>
+            {
+                ("Co się wydarzyło",result.outcome,true),
+                ("Weryfikacja i reakcja",result.cause,false)
+            };
             foreach(var item in result.evidence)
-                ReviewSection(col+29,ref right,col,TypeOf(item),item.fragment,false);
+                evidence.Add((TypeOf(item),item.fragment,false));
             if(result.evidence.Length==0)
-                ReviewSection(col+29,ref right,col,"Zebrane materiały","W tej rundzie nie zapisano fragmentów.",false);
+                evidence.Add(("Zebrane materiały","W tej rundzie nie zapisano fragmentów.",false));
+
+            var articles=result.readArticles??Array.Empty<ArticleReadingSummary>();
+            int reportSize=ReaderSize(17), articleTitleSize=ReaderSize(20), articleBodySize=ReaderSize(16);
+            float articleWidth=ww-14, articleTextWidth=articleWidth-32;
+            float leftHeight=decision.Sum(item=>43+Height(item.body,col-23,Face.Serif,reportSize,item.emphasized));
+            float rightHeight=evidence.Sum(item=>43+Height(item.body,col-23,Face.Serif,reportSize,item.emphasized));
+            float articlesStart=3+Mathf.Max(leftHeight,rightHeight)+12;
+            float content=articlesStart;
+            if(articles.Length>0)
+            {
+                content+=43;
+                foreach(var article in articles)
+                    content+=Height(article.title,articleTextWidth,Face.Serif,articleTitleSize,true)
+                        +Height(article.summary,articleTextWidth,Face.Sans,articleBodySize)+52;
+            }
+
+            reviewScroll=GUI.BeginScrollView(viewport,reviewScroll,new Rect(0,0,ww,Mathf.Max(content,viewport.height)));
+            float left=3,right=3;
+            foreach(var item in decision)ReviewSection(7,ref left,col,item.heading,item.body,item.emphasized);
+            foreach(var item in evidence)ReviewSection(col+29,ref right,col,item.heading,item.body,item.emphasized);
+            if(articles.Length>0)
+            {
+                float y=articlesStart;
+                Rule(7,y,articleWidth,DeskGreen);
+                Text(new Rect(7,y+9,articleWidth,30),"Przeczytane artykuły",Face.Serif,23,DeskGreen,true);
+                y+=43;
+                foreach(var article in articles)
+                {
+                    float titleHeight=Height(article.title,articleTextWidth,Face.Serif,articleTitleSize,true);
+                    float bodyHeight=Height(article.summary,articleTextWidth,Face.Sans,articleBodySize);
+                    float cardHeight=titleHeight+bodyHeight+42;
+                    var card=new Rect(7,y,articleWidth,cardHeight);
+                    Shape(card,new Color(.884f,.866f,.783f),4);
+                    Text(new Rect(card.x+16,y+10,articleTextWidth,titleHeight),
+                        article.title,Face.Serif,articleTitleSize,DeskText,true);
+                    Text(new Rect(card.x+16,y+12+titleHeight,articleTextWidth,18),
+                        $"Czas czytania — {article.seconds:F2} s",Face.System,13,DeskGreen);
+                    Text(new Rect(card.x+16,y+30+titleHeight,articleTextWidth,bodyHeight),
+                        article.summary,Face.Sans,articleBodySize,DeskText);
+                    y+=cardHeight+10;
+                }
+            }
             GUI.EndScrollView();
             if(QuietButton(new Rect(r.x+29,r.yMax-47,164,34),"Powtórz próbę",Icon.Forward,DeskText,new Color(.81f,.81f,.71f)))
                 game.ResetRound(Environment.TickCount,game.timerSeconds);
+            if(articles.Length>0&&QuietButton(new Rect(r.x+205,r.yMax-47,212,34),"Przeczytane artykuły",
+                Icon.Feed,DeskText,new Color(.81f,.81f,.71f)))
+                reviewScroll.y=articlesStart;
             if(QuietButton(new Rect(r.xMax-136,r.yMax-47,107,34),"Zakończ",Icon.Close,DeskText,new Color(.81f,.81f,.71f)))Application.Quit();
         }
 

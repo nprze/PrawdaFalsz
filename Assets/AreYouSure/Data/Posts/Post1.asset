@@ -14,5 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AYSSotialPost
   Content: "Prezenter pogody ma sie\u0107 hoteli w gda\u0144sku. Mo\u017Ce te 'Pomy\u0142ki'
     w prognozie pogody wcale takimi 'pomy\u0142kami' nie by\u0142y..."
+  credibility: 2
   LikesNumber: 2000000
   Creator: {fileID: 11400000, guid: 65855904e2df4a341bdbb390aac652e2, type: 2}

@@ -3,43 +3,54 @@ using UnityEngine;
 
 namespace AreYouSure
 {
-    [CreateAssetMenu(fileName = "Archiwum Nauki Doliny", menuName = "ARE YOU SURE/Przeglądarka/Archiwum Nauki Doliny")]
+    [CreateAssetMenu(fileName = "Kroniki Doliny", menuName = "ARE YOU SURE/Przeglądarka/Kroniki Doliny")]
     public sealed class AYSResearchArchiveContent : ScriptableObject
     {
-        [Header("Nagłówek i katalog")]
-        [Tooltip("Klikalna nazwa serwisu. Kliknięcie prowadzi na początek katalogu.")]
+        [Header("Nagłówek")]
+        [Tooltip("Nazwa serwisu na karcie przeglądarki i w zapasowym nagłówku.")]
         public string brand;
-        [Tooltip("Adres strony głównej Archiwum Nauki Doliny.")]
+        [Tooltip("Adres strony głównej Kronik Doliny.")]
         public string address;
-        [TextArea(2, 5)]
-        [Tooltip("Opis katalogu pod paskiem z nazwą Archiwum.")]
-        public string introduction;
-        [Tooltip("Nazwa pierwszego działu w katalogu oraz kategoria wyświetlana nad tytułem raportu.")]
-        public string weatherHeading;
-        [Tooltip("Nieaktywne pozycje wyświetlane pod linkiem do raportu meteorologicznego.")]
-        public string[] weatherEntries = Array.Empty<string>();
-        [Tooltip("Kolejne działy katalogu. Pozycje w tych działach są tekstem informacyjnym.")]
-        public AYSResearchArchiveGroup[] catalogSections = Array.Empty<AYSResearchArchiveGroup>();
+        [Tooltip("Białe logo Kronik Doliny wyświetlane na czarnym pasku.")]
+        public Texture2D logo;
+        [Tooltip("Ikona otwierająca wyszukiwanie Kronik Doliny.")]
+        public Texture2D searchIcon;
+        [Tooltip("Strzałka wyświetlana obok kategorii wyszukiwania.")]
+        public Texture2D categoryIcon;
 
-        [Header("Raport z Meteorologii")]
-        [Tooltip("Tytuł artykułu i tekst jedynego linku do raportu w katalogu.")]
-        public string reportTitle;
-        [Tooltip("Adres raportu widoczny na pasku przeglądarki.")]
-        public string reportAddress;
-        [Tooltip("Podpis autora lub zespołu widoczny pod tytułem raportu.")]
+        [Header("Wyszukiwanie")]
+        [Tooltip("Tytuł nad formularzem wyszukiwania.")]
+        public string resultsHeading;
+        [Tooltip("Zapytanie wypełnione przy pierwszym otwarciu strony. Pokazuje wszystkie przygotowane wyniki.")]
+        public string defaultQuery;
+        [Tooltip("Nazwa kategorii obejmującej wszystkie wyniki.")]
+        public string categoryLabel;
+        [Tooltip("Napis na przycisku uruchamiającym wyszukiwanie.")]
+        public string searchButton;
+        [Tooltip("Komunikat wyświetlany, gdy żaden wynik nie pasuje do zapytania.")]
+        public string noResults;
+        [Tooltip("Wyniki w kolejności wyświetlania. Wypełnij pole Artykuł w pozycjach, które mają się otwierać.")]
+        public AYSResearchResult[] results = Array.Empty<AYSResearchResult>();
+
+        [Header("Starszy raport")]
+        [Tooltip("Raport wyświetlany, gdy katalog nie ma skonfigurowanych wyników.")]
+        public AYSBrowserArticle fallbackReport;
+        [Tooltip("Podpis autora lub zespołu widoczny pod tytułem starszego raportu.")]
         public string reportAuthor;
-        [Tooltip("Opis rodzaju publikacji i jej daty, wyświetlany pod autorem.")]
+        [Tooltip("Opis publikacji i data widoczne pod autorem starszego raportu.")]
         public string reportMetadata;
-        [Tooltip("Nagłówki i treść sekcji raportu w kolejności czytania.")]
-        public AYSBrowserTextSection[] reportSections = Array.Empty<AYSBrowserTextSection>();
     }
 
     [Serializable]
-    public sealed class AYSResearchArchiveGroup
+    public sealed class AYSResearchResult
     {
-        [Tooltip("Nagłówek działu katalogu.")]
-        public string heading;
-        [Tooltip("Tekst pozycji należących do tego działu. Pozycje są wyświetlane z wypunktowaniem.")]
-        public string[] entries = Array.Empty<string>();
+        [Tooltip("Tekst widoczny w nawigacji. Jeśli pozycja ma artykuł, ten tekst otwiera publikację.")]
+        public string label;
+        [Tooltip("Dopisek wyświetlany po tytule wyniku, poza obszarem linku.")]
+        public string qualifier;
+        [Tooltip("Data widoczna pod tytułem artykułu po otwarciu wyniku.")]
+        public string date;
+        [Tooltip("Pełny artykuł otwierany po kliknięciu wyniku. Puste pole oznacza nieaktywną pozycję.")]
+        public AYSBrowserArticle article;
     }
 }

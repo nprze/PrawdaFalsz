@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a13bd8b5322340debca0b3c1971fdf52, type: 3}
+  m_Name: "Zmienili kolory, zmieniła się narracja. Co naprawdę pokazują nowe mapy temperatur?"
+  m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSBrowserArticle
+  length: 1
+  summary: "Tekst sugeruje, że nowe palety celowo nadają prognozom bardziej dramatyczny wydźwięk. Pokazuje, jak na odbiór tej samej wartości wpływa oprawa graficzna."
+  title: "Zmienili kolory, zmieniła się narracja. Co naprawdę pokazują nowe mapy temperatur?"
+  address: atlasnieba.com/pogoda/kolory-i-narracja
+  credibility: 2
+  preview: "Jak barwy zmieniają odbiór tych samych temperatur."
+  lead: "Wizualizacja danych nigdy nie była przypadkowa. Każdy kolor, każda linia i każdy symbol mają wpływ na to, jak odbiorca interpretuje przedstawioną informację."
+  sections:
+  - heading: ""
+    body: "W ostatnich latach mapy pogodowe przeszły ogromną przemianę. Proste grafiki zostały zastąpione przez szczegółowe wizualizacje wykorzystujące wiele odcieni oraz dynamiczne przejścia kolorystyczne."
+  - heading: ""
+    body: "Największą zmianę można zauważyć przy przedstawianiu wysokich temperatur. Dawniej wartości były często oznaczane łagodniejszymi barwami, natomiast obecnie dominują intensywne kolory kojarzone z alarmem."
+  - heading: ""
+    body: "Według niektórych badaczy komunikacji wizualnej zmiana koloru może wpływać na ocenę skali wydarzenia bardziej niż sama liczba."
+  - heading: ""
+    body: "„Człowiek nie zapamiętuje wszystkich wartości z mapy. Zapamiętuje obraz” – twierdzą autorzy analiz publikowanych w internecie."
+  - heading: ""
+    body: "Wprowadzenie nowych systemów graficznych miało poprawić czytelność map, jednak zdaniem krytyków może również prowadzić do nadmiernego eksponowania określonych informacji."
+  - heading: ""
+    body: "Jeżeli dwie mapy pokazują tę samą temperaturę, ale jedna wygląda znacznie bardziej dramatycznie, odbiorca może dojść do zupełnie innych wniosków."
+  - heading: ""
+    body: "Dlatego coraz częściej pojawia się pytanie, kto i według jakich zasad decyduje o wyglądzie map, które codziennie oglądają miliony osób."

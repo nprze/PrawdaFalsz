@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a13bd8b5322340debca0b3c1971fdf52, type: 3}
+  m_Name: "Nowe mapy pogodowe pokazują upały jako większe niż dawniej"
+  m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSBrowserArticle
+  length: 1
+  summary: "Tekst sugeruje, że intensywniejsze barwy wyolbrzymiają upały. Przy porównywaniu map rozstrzygają podane wartości temperatur i legenda."
+  title: "Nowe mapy pogodowe pokazują upały jako większe niż dawniej"
+  address: onat.com/pogoda/nowe-mapy-upalow
+  credibility: 2
+  lead: "Przez dziesięciolecia prognozy pogody miały prosty wygląd. Temperaturę przedstawiano za pomocą niewielkiej liczby kolorów, dzięki czemu odbiorcy mogli szybko sprawdzić, jaka będzie pogoda następnego dnia."
+  sections:
+  - heading: ""
+    body: "Obecnie sytuacja wygląda zupełnie inaczej. Nowoczesne mapy wykorzystują szeroką gamę intensywnych barw, a wysokie temperatury często zaznaczane są mocnymi odcieniami czerwieni."
+  - heading: ""
+    body: "Zmiana wyglądu map sprawia, że te same wartości temperatur mogą być odbierane jako bardziej ekstremalne niż wcześniej. Przykładowo temperatura 30°C, która dawniej była oznaczana jasnym kolorem, dziś może pojawić się na mapie jako głęboka czerwień."
+  - heading: ""
+    body: "Zdaniem części analityków nie jest to wyłącznie efekt rozwoju technologii. Kolor jest jednym z najważniejszych narzędzi wpływania na uwagę odbiorcy. Im bardziej intensywna grafika, tym większe zainteresowanie komunikatem."
+  - heading: ""
+    body: "Firmy przygotowujące prognozy doskonale wiedzą, że widzowie często nie analizują szczegółowo liczb i legend. Większość osób zapamiętuje przede wszystkim obraz, który widzi na ekranie."
+  - heading: ""
+    body: "Wprowadzenie coraz bardziej kontrastowych map może więc prowadzić do sytuacji, w której odbiorcy oceniają pogodę nie na podstawie danych, ale na podstawie wyglądu grafiki."
+  - heading: ""
+    body: "Zdaniem ekspertów konieczne jest stworzenie jednolitych zasad dotyczących kolorów wykorzystywanych w prognozach. Tylko wtedy możliwe będzie obiektywne porównywanie temperatur przedstawianych w różnych latach."

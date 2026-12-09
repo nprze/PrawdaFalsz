@@ -8,35 +8,35 @@
   "correctResponse":1,
   "responsibleResponses":[1,3],
   "keyEvidenceHints":["Najważniejszy pominięty dowód to archiwalne zdjęcie kamieniołomu z 2019 r.","Brakuje niezależnego komunikatu obserwatorium o braku uderzenia."],
-  "opening":{"id":"viral","title":"PILNE! Meteoryt uderzył w nasze miasto!","source":"Szybkie Wieści / anonimowy autor","date":"5 grudnia, 18:41","compatible":[0,1,2,4],"fragments":[
+  "opening":{"id":"viral","credibility":2,"length":0,"summary":"Anonimowy wpis przypisuje zdjęcie zagłębienia rzekomemu uderzeniu meteorytu. Fotografia pochodzi z prac ziemnych w kamieniołomie.","title":"PILNE! Meteoryt uderzył w nasze miasto!","source":"Szybkie Wieści / anonimowy autor","date":"5 grudnia, 18:41","compatible":[0,1,2,4],"fragments":[
     {"text":"Ogromny krater odkryto niedaleko osiedla. Podajcie dalej, zanim usuną wpis."},
     {"text":"Załącznik do wpisu • bez autora, miejsca i daty wykonania","asset":"quarry"},
     {"text":"Komentarz: Czy ktoś ma adres albo informację od służb?"}
   ]},
   "keyEvidence":[
-    {"id":"archive","title":"Prace w dawnym kamieniołomie","source":"Archiwum Dziennika Doliny / M. Rudzka","date":"14 września 2019","compatible":[0,1,2,4],"fragments":[
+    {"id":"archive","credibility":1,"length":0,"summary":"Archiwalne zdjęcie i protokół dokumentują zagłębienie powstałe podczas robót ziemnych w kamieniołomie w 2019 roku.","title":"Prace w dawnym kamieniołomie","source":"Archiwum Dziennika Doliny / M. Rudzka","date":"14 września 2019","compatible":[0,1,2,4],"fragments":[
       {"text":"Archiwalny kadr: kamieniołom po robotach ziemnych, 2019. Porównaj szczegóły tego zdjęcia z fotografią we wpisie.","fact":"photo_origin","asset":"quarry"},
       {"text":"W protokole odbioru opisano wykonanie zagłębienia w trakcie robót ziemnych.","fact":"photo_origin"},
       {"text":"Publikacja należy do drukowanego wydania weekendowego."}
     ]},
-    {"id":"observatory","title":"Komunikat obserwatorium","source":"Obserwatorium nad Doliną / dyżur naukowy","date":"5 grudnia, 19:02","compatible":[0,1,2,3,4,5],"fragments":[
+    {"id":"observatory","credibility":1,"length":0,"summary":"Obserwatorium potwierdziło rozpad meteoru w atmosferze na podstawie dwóch nagrań. Na terenie miasta nie odnotowano uderzenia.","title":"Komunikat obserwatorium","source":"Obserwatorium nad Doliną / dyżur naukowy","date":"5 grudnia, 19:02","compatible":[0,1,2,3,4,5],"fragments":[
       {"text":"Zaobserwowany meteor rozpadł się w atmosferze. Nie odnotowano uderzenia na terenie miasta.","fact":"no_impact"},
       {"text":"Zjawisko zarejestrowały dwie kamery obserwatorium. Wstępny raport został zatwierdzony o 19:02.","fact":"no_impact"},
       {"text":"Dane obserwacyjne można porównać w archiwum dyżurów."}
     ]}
   ],
   "supporting":[
-    {"id":"flash","title":"Świadkowie widzieli rozbłysk","source":"Relacja mieszkanki / rozmowa reporterska","date":"5 grudnia, 18:47","compatible":[0,1,2,3,4,5],"fragments":[{"text":"Zobaczyłam jasną smugę. Nie widziałam, żeby coś spadło."},{"text":"Z miejsca obserwacji widać północny horyzont."}]},
-    {"id":"shower","title":"Więcej meteorów tej nocy","source":"Kalendarz obserwacji nieba","date":"5 grudnia","compatible":[0,1,2,3,4,5],"fragments":[{"text":"W tym tygodniu można zauważyć więcej meteorów. Rozbłysk sam w sobie nie jest dowodem uderzenia."}]},
-    {"id":"location","title":"Miejsce z fotografii nadal nieustalone","source":"Komunikat redakcji lokalnej","date":"5 grudnia, 18:55","compatible":[0,1,2,3,4,5],"fragments":[{"text":"Redakcja nie potwierdziła lokalizacji z fotografii krążącej w sieci."},{"text":"Udostępniony wpis nie zawiera współrzędnych."}]}
+    {"id":"flash","credibility":1,"length":0,"summary":"Mieszkanka relacjonuje jasną smugę na północnym horyzoncie. Jej obserwacja potwierdza rozbłysk, bez informacji o miejscu uderzenia.","title":"Świadkowie widzieli rozbłysk","source":"Relacja mieszkanki / rozmowa reporterska","date":"5 grudnia, 18:47","compatible":[0,1,2,3,4,5],"fragments":[{"text":"Zobaczyłam jasną smugę. Nie widziałam, żeby coś spadło."},{"text":"Z miejsca obserwacji widać północny horyzont."}]},
+    {"id":"shower","credibility":1,"length":0,"summary":"Kalendarz obserwacji wskazuje okres wzmożonej aktywności meteorów. Rozbłysk jest zgodny z przelotem meteoru.","title":"Więcej meteorów tej nocy","source":"Kalendarz obserwacji nieba","date":"5 grudnia","compatible":[0,1,2,3,4,5],"fragments":[{"text":"W tym tygodniu można zauważyć więcej meteorów. Rozbłysk sam w sobie nie jest dowodem uderzenia."}]},
+    {"id":"location","credibility":1,"length":0,"summary":"Redakcja informuje, że miejsce wykonania krążącego zdjęcia pozostaje niepotwierdzone. We wpisie zabrakło współrzędnych.","title":"Miejsce z fotografii nadal nieustalone","source":"Komunikat redakcji lokalnej","date":"5 grudnia, 18:55","compatible":[0,1,2,3,4,5],"fragments":[{"text":"Redakcja nie potwierdziła lokalizacji z fotografii krążącej w sieci."},{"text":"Udostępniony wpis nie zawiera współrzędnych."}]}
   ],
   "filler":[
-    {"id":"weather","title":"Chłodny wieczór, możliwa mgła","source":"Prognoza lokalna","date":"5 grudnia","compatible":[0,1,2,3,4,5],"fragments":[{"text":"Temperatura spadnie wieczorem do dwóch stopni."},{"text":"W dolinie nad ranem może pojawić się mgła."}]},
-    {"id":"dog","title":"Zaginął pies przy parku","source":"Ogłoszenia sąsiedzkie","date":"5 grudnia","compatible":[0,1,2,3,4,5],"fragments":[{"text":"Brązowy pies z zieloną obrożą widziany był ostatnio przy alejce nad rzeką."}]},
-    {"id":"sport","title":"Dolina wygrywa 2:1","source":"Komunikat klubu","date":"5 grudnia","compatible":[0,1,2,3,4,5],"fragments":[{"text":"Mecz zakończył się wynikiem 2:1 po bramce w ostatnim kwadransie."}]},
-    {"id":"concert","title":"Koncert uczniów szkoły muzycznej","source":"Dom kultury","date":"5 grudnia","compatible":[0,1,2,3,4,5],"fragments":[{"text":"Sala koncertowa otworzy się o 17:30. Występ rozpocznie się o 18:00."}]},
-    {"id":"shop","title":"Odtwarzacz kaset w promocyjnej cenie","source":"Ogłoszenie sklepu","date":"5 grudnia","compatible":[0,1,2,3,4,5],"fragments":[{"text":"Używany odtwarzacz kaset można obejrzeć w sobotę."}]},
-    {"id":"road","title":"Remont ulicy Modrzewiowej","source":"Zarząd dróg","date":"5 grudnia","compatible":[0,1,2,3,4,5],"fragments":[{"text":"W poniedziałek na Modrzewiowej zacznie obowiązywać ruch wahadłowy."}]}
+    {"id":"weather","credibility":1,"length":0,"summary":"Lokalna prognoza przewiduje spadek temperatury do dwóch stopni i możliwość mgły nad ranem w dolinie.","title":"Chłodny wieczór, możliwa mgła","source":"Prognoza lokalna","date":"5 grudnia","compatible":[0,1,2,3,4,5],"fragments":[{"text":"Temperatura spadnie wieczorem do dwóch stopni."},{"text":"W dolinie nad ranem może pojawić się mgła."}]},
+    {"id":"dog","credibility":1,"length":0,"summary":"Ogłoszenie opisuje psa w zielonej obroży, widzianego ostatnio przy alejce nad rzeką.","title":"Zaginął pies przy parku","source":"Ogłoszenia sąsiedzkie","date":"5 grudnia","compatible":[0,1,2,3,4,5],"fragments":[{"text":"Brązowy pies z zieloną obrożą widziany był ostatnio przy alejce nad rzeką."}]},
+    {"id":"sport","credibility":1,"length":0,"summary":"Klub informuje o zwycięstwie 2:1 po bramce zdobytej w ostatnim kwadransie.","title":"Dolina wygrywa 2:1","source":"Komunikat klubu","date":"5 grudnia","compatible":[0,1,2,3,4,5],"fragments":[{"text":"Mecz zakończył się wynikiem 2:1 po bramce w ostatnim kwadransie."}]},
+    {"id":"concert","credibility":1,"length":0,"summary":"Dom kultury zapowiada otwarcie sali o 17:30 i koncert uczniów o 18:00.","title":"Koncert uczniów szkoły muzycznej","source":"Dom kultury","date":"5 grudnia","compatible":[0,1,2,3,4,5],"fragments":[{"text":"Sala koncertowa otworzy się o 17:30. Występ rozpocznie się o 18:00."}]},
+    {"id":"shop","credibility":1,"length":0,"summary":"Ogłoszenie dotyczy sprzedaży używanego odtwarzacza kaset i możliwości obejrzenia go w sobotę.","title":"Odtwarzacz kaset w promocyjnej cenie","source":"Ogłoszenie sklepu","date":"5 grudnia","compatible":[0,1,2,3,4,5],"fragments":[{"text":"Używany odtwarzacz kaset można obejrzeć w sobotę."}]},
+    {"id":"road","credibility":1,"length":0,"summary":"Zarząd dróg zapowiada od poniedziałku ruch wahadłowy na ulicy Modrzewiowej.","title":"Remont ulicy Modrzewiowej","source":"Zarząd dróg","date":"5 grudnia","compatible":[0,1,2,3,4,5],"fragments":[{"text":"W poniedziałek na Modrzewiowej zacznie obowiązywać ruch wahadłowy."}]}
   ],
   "responses":[
     "Tak, meteoryt spadł na miasto. Ostrzeż wszystkich.",

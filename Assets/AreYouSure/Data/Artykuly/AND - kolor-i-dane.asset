@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a13bd8b5322340debca0b3c1971fdf52, type: 3}
+  m_Name: "Kolor, który pomaga zobaczyć dane. Jak powstają współczesne mapy pogodowe?"
+  m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSBrowserArticle
+  length: 1
+  summary: "Projektanci dobierają paletę do zakresu danych, celu mapy i potrzeb odbiorców. Ten sam kolor może mieć inne znaczenie w różnych skalach."
+  title: "Kolor, który pomaga zobaczyć dane. Jak powstają współczesne mapy pogodowe?"
+  address: archiwumnauki.com/meteorologia/kolor-i-dane
+  credibility: 1
+  lead: "Kiedy oglądamy prognozę pogody, często zwracamy uwagę przede wszystkim na kolory. Niebieskie obszary kojarzą się z chłodem, czerwone i pomarańczowe z wysokimi temperaturami. Jednak za każdą taką grafiką kryje się znacznie więcej niż tylko wybór kilku barw."
+  sections:
+  - heading: ""
+    body: "Przygotowanie mapy pogodowej wymaga połączenia danych meteorologicznych, technologii oraz decyzji dotyczących sposobu ich przedstawienia. Specjaliści muszą zdecydować, które informacje powinny być widoczne na pierwszy rzut oka i jakie rozwiązania pozwolą odbiorcom szybko zrozumieć sytuację."
+  - heading: ""
+    body: "Kolor jest jednym z narzędzi wykorzystywanych do komunikacji danych, ale jego znaczenie zależy od zastosowanej skali oraz celu danej wizualizacji. Ta sama wartość może wyglądać inaczej na różnych mapach, jeśli została przedstawiona w innym kontekście."
+  - heading: ""
+    body: "Projektanci map podkreślają, że dobra wizualizacja nie polega wyłącznie na atrakcyjnym wyglądzie. Najważniejsze jest stworzenie takiego sposobu prezentacji, który pozwala odbiorcy właściwie odczytać informacje."
+  - heading: ""
+    body: "Wraz z rozwojem technologii zmieniają się również sposoby pokazywania danych. Nowe programy, większa liczba dostępnych informacji oraz potrzeba dostosowania materiałów do różnych użytkowników sprawiają, że mapy pogodowe cały czas ewoluują."

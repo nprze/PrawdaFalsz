@@ -59,6 +59,7 @@ namespace AreYouSure
         [InspectorName("Strona w przygotowaniu")] Placeholder,
         [InspectorName("Archiwum Nauki Doliny")] ResearchArchive,
         [InspectorName("Pikiwedia")] Pikiwedia,
-        [InspectorName("Onat")] LocalNews
+        [InspectorName("Onat")] LocalNews,
+        [InspectorName("Atlas Nieba")] Atlas
     }
 }

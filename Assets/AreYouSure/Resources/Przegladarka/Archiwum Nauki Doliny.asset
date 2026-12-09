@@ -12,100 +12,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ba27f21a266bea34c8617c3345b800ff, type: 3}
   m_Name: Archiwum Nauki Doliny
   m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSResearchArchiveContent
-  brand: Archiwum Nauki Doliny
-  address: nauka.dolina.local/katalog
-  introduction: "Archiwum Nauki Doliny udost\u0119pnia prace z meteorologii, fizyki,
-    matematyki i informatyki. Katalog zawiera publikacje i raporty z obserwacji."
-  weatherHeading: Meteorologia
-  weatherEntries:
-  - "Obserwacje atmosfery (met-obs) \xB7 Zachmurzenie, widoczno\u015B\u0107 i zjawiska
-    \u015Bwietlne"
-  - "Klimatologia (met-klim) \xB7 Pomiary i dane historyczne"
-  catalogSections:
-  - heading: Fizyka
-    entries:
-    - "Astrofizyka (astro-ph) \xB7 Galaktyki, kosmologia i astrofizyka pozagalaktyczna,
-      Ziemia i planety, zjawiska wysokoenergetyczne, instrumenty i metody obserwacji,
-      S\u0142o\u0144ce i gwiazdy"
-    - "Fizyka materii skondensowanej (cond-mat) \xB7 Uk\u0142ady nieuporz\u0105dkowane
-      i sieci neuronowe, nauka o materia\u0142ach, fizyka mezoskopowa i nanoskopowa,
-      gazy kwantowe, materia mi\u0119kka, mechanika statystyczna, silnie skorelowane
-      elektrony i nadprzewodnictwo"
-    - "Og\xF3lna teoria wzgl\u0119dno\u015Bci i kosmologia kwantowa (gr-qc)"
-    - "Fizyka wysokich energii \u2013 eksperyment (hep-ex)"
-    - "Fizyka wysokich energii \u2013 metody sieciowe (hep-lat)"
-    - "Fizyka wysokich energii \u2013 fenomenologia (hep-ph)"
-    - "Fizyka wysokich energii \u2013 teoria (hep-th)"
-    - Fizyka matematyczna (math-ph)
-    - "Nauki nieliniowe (nlin) \xB7 Adaptacja i samoorganizacja, automaty kom\xF3rkowe
-      i gazy sieciowe, dynamika chaotyczna, uk\u0142ady ca\u0142kowalne, formowanie
-      wzorc\xF3w i solitony"
-    - "Fizyka j\u0105drowa \u2013 eksperyment (nucl-ex)"
-    - "Fizyka j\u0105drowa \u2013 teoria (nucl-th)"
-    - "Fizyka og\xF3lna i stosowana (physics) \xB7 Akceleratory, atmosfera i oceany,
-      atomy i cz\u0105steczki, biofizyka, chemia, fizyka klasyczna i obliczeniowa,
-      analiza danych, dynamika p\u0142yn\xF3w, geofizyka, historia i filozofia fizyki,
-      aparatura i detektory, fizyka medyczna, optyka, fizyka i spo\u0142ecze\u0144stwo,
-      edukacja, plazma, popularyzacja i przestrze\u0144 kosmiczna"
-    - Fizyka kwantowa (quant-ph)
-  - heading: Matematyka
-    entries:
-    - "Matematyka (math) \xB7 Geometria algebraiczna, topologia algebraiczna, analiza
-      r\xF3wna\u0144 r\xF3\u017Cniczkowych cz\u0105stkowych, teoria kategorii, analiza
-      klasyczna i r\xF3wnania r\xF3\u017Cniczkowe zwyczajne, kombinatoryka, algebra
-      przemienna, analiza zespolona, geometria r\xF3\u017Cniczkowa, uk\u0142ady dynamiczne,
-      analiza funkcjonalna, matematyka og\xF3lna, topologia og\xF3lna i geometryczna"
-    - "Teoria grup, historia matematyki, teoria informacji, K-teoria i homologia,
-      logika, fizyka matematyczna, geometria metryczna, teoria liczb, analiza numeryczna,
-      algebry operatorowe, optymalizacja i sterowanie, probabilistyka, algebra kwantowa,
-      teoria reprezentacji, pier\u015Bcienie i algebry, teoria spektralna, teoria
-      statystyki i geometria symplektyczna"
-  - heading: Informatyka
-    entries:
-    - "Repozytorium bada\u0144 informatycznych (CoRR) \xB7 Sztuczna inteligencja,
-      j\u0119zyk i obliczenia, z\u0142o\u017Cono\u015B\u0107 obliczeniowa, obliczenia
-      w in\u017Cynierii, finansach i nauce, geometria obliczeniowa, teoria gier,
-      widzenie komputerowe i rozpoznawanie wzorc\xF3w, informatyka i spo\u0142ecze\u0144stwo,
-      kryptografia i bezpiecze\u0144stwo, struktury danych i algorytmy, bazy danych,
-      biblioteki cyfrowe, matematyka dyskretna"
-    - "Obliczenia rozproszone, r\xF3wnoleg\u0142e i klastrowe, nowe technologie,
-      j\u0119zyki formalne i automaty, literatura og\xF3lna, grafika, architektura
-      sprz\u0119tu, interakcja cz\u0142owiek\u2013komputer, wyszukiwanie i teoria
-      informacji, logika w informatyce, uczenie maszynowe, oprogramowanie matematyczne,
-      multimedia, sieci, analiza numeryczna, systemy operacyjne, wydajno\u015B\u0107,
-      j\u0119zyki programowania, robotyka, sieci spo\u0142eczne, in\u017Cynieria
-      oprogramowania, d\u017Awi\u0119k, obliczenia symboliczne oraz systemy i sterowanie"
-  reportTitle: "Raport o rozb\u0142ysku nad Dolin\u0105"
-  reportAddress: nauka.dolina.local/meteorologia/rozblysk
+  brand: Kroniki Doliny
+  address: archiwumnauki.com/katalog
+  logo: {fileID: 2800000, guid: 137ac2ed40e44917a28aff988fd5cc08, type: 3}
+  searchIcon: {fileID: 2800000, guid: 40436960c4744d54aca5946e9502898f, type: 3}
+  categoryIcon: {fileID: 2800000, guid: 6dabe8522e2e4de597498357d77ceba7, type: 3}
+  resultsHeading: Wyszukiwania
+  defaultQuery: Mapy Pogodowe
+  categoryLabel: Wszystko
+  searchButton: Szukaj
+  noResults: Brak wyników
+  results:
+  - label: Współczesne mapy pogodowe
+    qualifier: (proces tworzenia)
+    date: (Kwiecień 2021)
+    article: {fileID: 11400000, guid: 09e13880be5141cab62bf9a8631cc8df, type: 2}
+  - label: Zmiany prognozy pogody
+    qualifier: (współczesne wizualizacje)
+    date:
+    article: {fileID: 11400000, guid: 6cce89d074fd4e8781c8224a9c2b09d2, type: 2}
+  - label: Zmiany kolorów map
+    qualifier: (Zagrożenia)
+    date:
+    article: {fileID: 11400000, guid: bea94214b1cd46f79656260b2541a31f, type: 2}
+  - label: Rodzaje współczesnych map pogodowych
+  - label: Historia i ewolucja map meteorologicznych
+  - label: Interpretacja kolorów na mapach pogodowych
+  - label: Systemy oznaczania zagrożeń atmosferycznych
+  - label: Wizualizacja opadów i temperatury na mapach
+  fallbackReport: {fileID: 11400000, guid: 397d2d41d2fc447985b737422e179bd5, type: 2}
   reportAuthor: "Zesp\xF3\u0142 dy\u017Curny Obserwatorium nad Dolin\u0105"
   reportMetadata: "Raport obserwacyjny \xB7 5 grudnia, godz. 19:02"
-  reportSections:
-  - heading: Abstrakt
-    body: "W pracy opisano wieczorny rozb\u0142ysk zaobserwowany 5 grudnia nad Dolin\u0105.
-      Zestawiono zapisy Obserwatorium nad Dolin\u0105 z relacj\u0105 \u015Bwiadka
-      i okre\u015Blono, jakie dane pozwoli\u0142yby oceni\u0107 doniesienie o uderzeniu."
-  - heading: "Materia\u0142 i metody"
-    body: "Podstaw\u0119 analizy stanowi\u0142y nagrania z dw\xF3ch kamer obserwatorium.
-      Relacj\u0119 mieszkanki, opublikowan\u0105 o 18:47, uwzgl\u0119dniono jako
-      obserwacj\u0119 pomocnicz\u0105. Mieszkanka opisa\u0142a jasn\u0105 smug\u0119
-      widoczn\u0105 od strony p\xF3\u0142nocnego horyzontu. Godzina 18:47 odnosi
-      si\u0119 do publikacji relacji."
-  - heading: Wyniki
-    body: "Obie kamery zarejestrowa\u0142y zjawisko. Zesp\xF3\u0142 obserwatorium
-      rozpozna\u0142 meteor, kt\xF3ry rozpad\u0142 si\u0119 w atmosferze. Wed\u0142ug
-      komunikatu zatwierdzonego o 19:02 doniesienie o uderzeniu na terenie miasta
-      pozostaje niepotwierdzone."
-  - heading: Ograniczenia
-    body: "Oszacowanie wysoko\u015Bci rozpadu i pr\u0119dko\u015Bci meteoru wymaga\u0142oby
-      zsynchronizowanych nagra\u0144 oraz znajomo\u015Bci po\u0142o\u017Cenia i orientacji
-      kamer. Pochodzenie fotografii kr\u0105\u017C\u0105cej w sieci pozostaje odr\u0119bnym
-      pytaniem. Do jego rozstrzygni\u0119cia potrzebne s\u0105 data, miejsce i pierwotne
-      \u017Ar\xF3d\u0142o zdj\u0119cia."
-  - heading: Wnioski
-    body: "Zapisy obserwatorium stanowi\u0105 podstaw\u0119 do opisania zdarzenia
-      atmosferycznego. Doniesienie o uderzeniu wymaga w\u0142asnej dokumentacji terenowej,
-      powi\u0105zanej z konkretnym miejscem i czasem."
-  - heading: "Materia\u0142y \u017Ar\xF3d\u0142owe"
-    body: "Obserwatorium nad Dolin\u0105. \u201EKomunikat obserwatorium\u201D, 5
-      grudnia, godz. 19:02.\nRelacja mieszkanki. \u201E\u015Awiadkowie widzieli rozb\u0142ysk\u201D,
-      5 grudnia, godz. 18:47."

@@ -58,7 +58,7 @@ namespace AreYouSure
             var camera=game.player.eye;
             if(!camera)return;
             float amount=AYSSketchSettings.Current.focus;
-            float target=station && !game.Notebook && !game.Paused?amount:0;
+            float target=station && !game.Notebook?amount:0;
             volume.weight=Mathf.MoveTowards(volume.weight,target,Time.unscaledDeltaTime*3.0f);
             focus.active=volume.weight>.002f;
             if(station)
@@ -80,7 +80,7 @@ namespace AreYouSure
                 focus.gaussianMaxRadius.value=Mathf.Lerp(.54f,1.48f,amount);
             }
             if(!newspaper)return;
-            bool held=station && station.source==Source.Newspaper && !game.Paused && !game.Notebook;
+            bool held=station && station.source==Source.Newspaper && !game.Notebook;
             page=Mathf.MoveTowards(page,held?1:0,Time.unscaledDeltaTime*3.8f);
             bool visible=page>.01f;
             tabletop.enabled=!visible;

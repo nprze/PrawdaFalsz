@@ -50,16 +50,23 @@ namespace AreYouSure
 
             const float headerY = 15, headerHeight = 40;
             var logo = new Rect(22,headerY+3,34,34);
-            Shape(logo,SearchMint,8);
-            Glyph(Icon.Search,new Rect(logo.x+7,logo.y+7,20,20),SearchBackground);
-
             var brand = new GUIContent(search.brand);
             var brandStyle = Style(Face.Sans,29,SearchText,true,TextAnchor.MiddleLeft,false);
             float brandWidth = Mathf.Min(Mathf.Ceil(brandStyle.CalcSize(brand).x)+2,pageWidth*.3f);
             var wordmark = new Rect(logo.xMax+11,headerY,brandWidth,headerHeight);
-            GUI.Label(wordmark,brand,brandStyle);
-
             float queryX = wordmark.xMax+24;
+            float brandHover = PcHover(PcBrandHover,Rect.MinMaxRect(logo.x,headerY,wordmark.xMax,wordmark.yMax),4f);
+            if (brandHover > 0)
+            {
+                float diameter = logo.width + 20 * brandHover;
+                var ring = new Rect(logo.center.x - diameter * .5f, logo.center.y - diameter * .5f, diameter, diameter);
+                Shape(ring,WithAlpha(SearchMint,.72f*brandHover),diameter*.5f);
+                Shape(new Rect(ring.x+1.5f,ring.y+1.5f,diameter-3,diameter-3),SearchBackground,(diameter-3)*.5f);
+            }
+            Shape(logo,Color.Lerp(SearchMint,Color.white,.25f*brandHover),8);
+            Glyph(Icon.Search,new Rect(logo.x+7,logo.y+7,20,20),SearchBackground);
+            GUI.Label(wordmark,brand,Style(Face.Sans,29,Color.Lerp(SearchText,SearchMint,brandHover),true,TextAnchor.MiddleLeft,false));
+
             var query = new Rect(queryX,headerY+1,pageWidth-queryX-22,headerHeight-2);
             Shape(query,SearchBorder,12);
             Shape(new Rect(query.x+1,query.y+1,query.width-2,query.height-2),SearchPanel,11);
@@ -98,6 +105,7 @@ namespace AreYouSure
                     AYSBrowserSearchDestination.Pikiwedia => content.wiki.address,
                     AYSBrowserSearchDestination.ResearchArchive => content.research.address,
                     AYSBrowserSearchDestination.LocalNews when content.news => content.news.address,
+                    AYSBrowserSearchDestination.Atlas when content.atlas => content.atlas.address,
                     _ => result.address
                 };
                 float titleHeight = Height(title,textWidth,Face.System,titleSize,true);
@@ -114,8 +122,10 @@ namespace AreYouSure
                     .CalcSize(new GUIContent(title));
                 var titleLink = new Rect(textX,titleY,Mathf.Min(textWidth,titleSizeOnPage.x),
                     Mathf.Min(titleHeight,titleSizeOnPage.y));
-                bool hovered = titleLink.Contains(Event.current.mousePosition);
-                Text(new Rect(textX,titleY,textWidth,titleHeight),title,Face.System,titleSize,hovered?SearchMint:SearchLink,true);
+                float hover = PcHover(i,titleLink,8f);
+                Text(new Rect(textX,titleY,textWidth,titleHeight),title,Face.System,titleSize,
+                    Color.Lerp(SearchLink,SearchMint,hover),true);
+                Fill(new Rect(textX,titleLink.yMax,titleLink.width*hover,1),WithAlpha(SearchMint,hover));
                 Text(new Rect(textX,titleY+titleHeight,textWidth,descriptionHeight),description,Face.System,descriptionSize,SearchMuted);
                 float rowEnd = titleY+titleHeight+descriptionHeight+2;
                 Rule(textX,rowEnd,textWidth,SearchBorder);
@@ -129,7 +139,9 @@ namespace AreYouSure
                 {
                     AYSBrowserSearchDestination.Pikiwedia => PcPage.WikiArticle,
                     AYSBrowserSearchDestination.ResearchArchive => PcPage.ResearchArchive,
+                    AYSBrowserSearchDestination.LocalNews when content.news && content.news.articles.Length>0 => PcPage.NewsIndex,
                     AYSBrowserSearchDestination.LocalNews when content.news => PcPage.NewsArticle,
+                    AYSBrowserSearchDestination.Atlas when content.atlas => PcPage.AtlasIndex,
                     _ => PcPage.SearchPlaceholder
                 };
                 if(target==PcPage.NewsArticle)tab.newsScroll = Vector2.zero;
@@ -145,15 +157,17 @@ namespace AreYouSure
             var card = new Rect(r.center.x-207,r.center.y-114,414,228);
             Shape(card,SearchPanel,14);
             var tile = new Rect(card.x+24,card.y+22,35,35);
-            Shape(tile,SearchBackground,8);
-            Glyph(result.icon,new Rect(tile.x+9,tile.y+9,17,17),SearchMint);
-            Text(new Rect(card.x+70,card.y+21,card.width-94,21),result.site,Face.System,16,SearchText,true);
+            var brand = new Rect(card.x+70,card.y+21,card.width-94,21);
+            float brandHover = PcHover(PcBrandHover,Rect.MinMaxRect(tile.x,tile.y,brand.xMax,tile.yMax));
+            Shape(tile,Color.Lerp(SearchBackground,SearchMint,brandHover),8);
+            Glyph(result.icon,new Rect(tile.x+9,tile.y+9,17,17),Color.Lerp(SearchMint,SearchBackground,brandHover));
+            Text(brand,result.site,Face.System,16,Color.Lerp(SearchText,SearchMint,brandHover),true);
             Text(new Rect(card.x+70,card.y+42,card.width-94,18),result.address,Face.Mono,11,SearchMuted);
             Rule(card.x+24,card.y+75,card.width-48,SearchBorder);
             Text(new Rect(card.x+24,card.y+91,card.width-48,34),content.unavailableTitle,Face.System,24,SearchText,true);
             Text(new Rect(card.x+24,card.y+128,card.width-48,43),result.title,Face.System,15,SearchMuted);
             var back = new Rect(card.x+24,card.yMax-51,155,32);
-            Shape(back,SearchBackground,5);
+            Shape(back,Color.Lerp(SearchBackground,SearchBorder,PcHover(0,back)*.75f),5);
             if(QuietButton(back,content.returnToResults,Icon.Back,SearchMint,SearchBorder))PcHistory(-1);
         }
     }

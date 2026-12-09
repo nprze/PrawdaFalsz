@@ -10,9 +10,12 @@ namespace AreYouSure
             public PcPage page;
             public int channel;
             public AYSBrowserSearchResult result;
-            public readonly Stack<(PcPage page,int channel,AYSBrowserSearchResult result)> back=new();
-            public readonly Stack<(PcPage page,int channel,AYSBrowserSearchResult result)> forward=new();
-            public Vector2 readerScroll, searchScroll, researchScroll, reportScroll, wikiScroll, newsScroll;
+            public AYSBrowserArticle article;
+            public readonly Stack<(PcPage page,int channel,AYSBrowserSearchResult result,AYSBrowserArticle article,Vector2 articleScroll)> back=new();
+            public readonly Stack<(PcPage page,int channel,AYSBrowserSearchResult result,AYSBrowserArticle article,Vector2 articleScroll)> forward=new();
+            public Vector2 readerScroll, searchScroll, researchScroll, wikiScroll, newsScroll, newsIndexScroll, articleScroll, atlasScroll;
+            public string researchQuery, researchFilter;
+            public bool focusResearchQuery;
         }
 
         readonly List<PcBrowserTab> pcTabs=new();
@@ -29,9 +32,9 @@ namespace AreYouSure
             pcBrowserMinimized=false;
         }
 
-        void AddPcTab(PcPage page,int channel,AYSBrowserSearchResult result=null)
+        void AddPcTab(PcPage page,int channel,AYSBrowserSearchResult result=null,AYSBrowserArticle article=null)
         {
-            pcTabs.Add(new PcBrowserTab { page=page,channel=channel,result=result });
+            pcTabs.Add(new PcBrowserTab { page=page,channel=channel,result=result,article=article });
             pcFirstVisibleTab=pcTabs.Count-1;
             SelectPcTab(pcTabs.Count-1);
         }
@@ -63,7 +66,7 @@ namespace AreYouSure
             if(index<pcFirstVisibleTab)pcFirstVisibleTab--;
         }
 
-        void GoPc(PcPage page,int channel,AYSBrowserSearchResult result=null)
+        void GoPc(PcPage page,int channel,AYSBrowserSearchResult result=null,AYSBrowserArticle article=null)
         {
             if(page==PcPage.Desktop)
             {
@@ -73,17 +76,19 @@ namespace AreYouSure
             }
             if(ActivePcTab is not { } tab)
             {
-                AddPcTab(page,channel,result);
+                AddPcTab(page,channel,result,article);
                 return;
             }
             pcBrowserMinimized=false;
-            if(page==tab.page&&channel==game.Channel&&result==tab.result)return;
-            tab.back.Push((tab.page,game.Channel,tab.result));
+            if(page==tab.page&&channel==game.Channel&&result==tab.result&&article==tab.article)return;
+            tab.back.Push((tab.page,game.Channel,tab.result,tab.article,tab.articleScroll));
             tab.forward.Clear();
             if(game.Channel!=channel)game.SelectChannel(channel);
             tab.page=page;
             tab.channel=channel;
             tab.result=result;
+            tab.article=article;
+            tab.articleScroll=Vector2.zero;
             ChangedView();
         }
 
@@ -94,12 +99,14 @@ namespace AreYouSure
             var from=direction<0?tab.back:tab.forward;
             var to=direction<0?tab.forward:tab.back;
             if(from.Count==0||(direction<0&&!CanPcGoBack))return false;
-            to.Push((tab.page,game.Channel,tab.result));
+            to.Push((tab.page,game.Channel,tab.result,tab.article,tab.articleScroll));
             var target=from.Pop();
             if(game.Channel!=target.channel)game.SelectChannel(target.channel);
             tab.page=target.page;
             tab.channel=target.channel;
             tab.result=target.result;
+            tab.article=target.article;
+            tab.articleScroll=target.articleScroll;
             ChangedView();
             return true;
         }
@@ -159,7 +166,8 @@ namespace AreYouSure
             PcPage.SearchPlaceholder => (tab.result?.site,tab.result?.icon??Icon.Globe),
             PcPage.ResearchArchive or PcPage.WeatherReport => (content.research.brand,Icon.Archive),
             PcPage.WikiArticle => (content.wiki.brand,Icon.Globe),
-            PcPage.NewsArticle => (content.news?.brand,Icon.Feed),
+            PcPage.NewsIndex or PcPage.NewsArticle => (content.news?.brand,Icon.Feed),
+            PcPage.AtlasIndex or PcPage.AtlasArticle => (content.atlas?.brand,Icon.Globe),
             PcPage.Results => (content.archiveButton,Icon.Archive),
             PcPage.Article => (content.articleTab,Icon.Feed),
             PcPage.Document => (content.documentTab,Icon.Paper),
