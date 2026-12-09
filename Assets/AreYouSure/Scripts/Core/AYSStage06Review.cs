@@ -31,7 +31,6 @@ namespace AreYouSure
             {
                 AYSGraphics.ResetAll();
                 game.ResetRound(742,180);
-                game.StartRound();
                 game.style.Apply(1);
                 game.style.SetSchool(false);
                 QualitySettings.vSyncCount=0;
@@ -205,7 +204,6 @@ namespace AreYouSure
             game.Round.Answer(1);
             yield return review.Capture("UI_Analiza_Mocny");
             game.ResetRound(742,180);
-            game.StartRound();
         }
 
         IEnumerator VerifyControls()

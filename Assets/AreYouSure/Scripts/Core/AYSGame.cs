@@ -16,6 +16,7 @@ namespace AreYouSure
         public AYSStation[] stations;
         public Transform spawn;
         public int configuredSeed, timerSeconds=180;
+        public AYSSocialFeed CurrentFeed;
         public ScenarioRound Round { get; private set; }
         public AYSStation Station { get; private set; }
         public bool Notebook { get; private set; }
@@ -58,12 +59,6 @@ namespace AreYouSure
             Round=new ScenarioRound(database,seed,seconds);
             if(hud)hud.ResetPcPageTimes();
             if(spawn && player)player.PlaceForReview(spawn.position,spawn.forward);
-            UpdateInputMode();
-        }
-
-        public void StartRound()
-        {
-            Round.Start();
             UpdateInputMode();
         }
 

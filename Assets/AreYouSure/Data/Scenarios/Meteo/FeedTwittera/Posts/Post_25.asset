@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a98a82a4788dace49838ed32d5978d0c, type: 3}
+  m_Name: Post_25
+  m_EditorClassIdentifier: Assembly-CSharp::PostSO
+  Id: 175bfc8b8ab631541bd532a2eb8c1bcb
+  Account: {fileID: 11400000, guid: 1b5cf42d85b3cf5468253f1b8211a93c, type: 2}
+  text: "Czy mog\u0119 jako\u015B ustawi\u0107 w aplikacji w\u0142asne kolory? Chc\u0119,
+    \u017Ceby 20\xB0C by\u0142o zielone, a nie \u017C\xF3\u0142te."
+  timeAgo: 58 min
+  likes: 26
+  Comments: []

@@ -8225,6 +8225,7 @@ MonoBehaviour:
   spawn: {fileID: 8871274042164914976}
   configuredSeed: 0
   timerSeconds: 180
+  CurrentFeed: {fileID: 11400000, guid: 8d00fa4598571854ab0b61e5cad35f6b, type: 2}
 --- !u!114 &1087286689
 MonoBehaviour:
   m_ObjectHideFlags: 0

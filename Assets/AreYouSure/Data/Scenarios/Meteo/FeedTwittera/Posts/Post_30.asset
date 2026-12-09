@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a98a82a4788dace49838ed32d5978d0c, type: 3}
+  m_Name: Post_30
+  m_EditorClassIdentifier: Assembly-CSharp::PostSO
+  Id: 9718bd80ea97c6644ac8614b09e47196
+  Account: {fileID: 11400000, guid: 3157d1cc9b6542542937199cbd0c2006, type: 2}
+  text: "W zwi\u0105zku z licznymi pytaniami mieszka\u0144c\xF3w zwr\xF3c\u0119 si\u0119
+    do operatora map z pro\u015Bb\u0105 o czytelniejsz\u0105 palet\u0119 i legend\u0119.
+    Dzi\u0119kuj\u0119 za sygna\u0142y."
+  timeAgo: 5 min
+  likes: 1120
+  Comments: []

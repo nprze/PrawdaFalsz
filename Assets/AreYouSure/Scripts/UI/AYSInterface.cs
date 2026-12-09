@@ -218,9 +218,9 @@ namespace AreYouSure
             {
                 case Source.Phone: keys=new[]{"LPM","Scroll","Esc"};labels=new[]{"Otwórz / zaznacz","Przewiń","Wróć"};break;
                 case Source.Computer when PcBrowserVisible:
-                    keys=new[]{browser.clickKey,browser.scrollKey,browser.backKey};
-                    labels=new[]{pcPage==PcPage.Search?browser.openResultHint:browser.openItemHint,browser.scrollHint,browser.pauseHint};break;
-                case Source.Computer when PcVisiblePage==PcPage.Sotial:
+                    keys=new[]{browser.clickKey,browser.scrollKey};
+                    labels=new[]{pcPage==PcPage.Search?browser.openResultHint:browser.openItemHint,browser.scrollHint};break;
+                case Source.Computer when PcVisiblePage==PcPage.Social:
                     keys=new[]{browser.backKey};
                     labels=new[]{browser.backHint};break;
                 case Source.Computer:

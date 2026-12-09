@@ -62,7 +62,6 @@ namespace AreYouSure
             {
                 switch(game.Round.Phase)
                 {
-                    case RoundPhase.Briefing: RoundBriefing(w,h); break;
                     case RoundPhase.Message: DecisionMessage(w,h); break;
                     case RoundPhase.Feedback: DecisionReview(w,h); break;
                     default: SearchHud(w,h); break;

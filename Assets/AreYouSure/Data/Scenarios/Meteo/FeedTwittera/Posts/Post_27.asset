@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a98a82a4788dace49838ed32d5978d0c, type: 3}
+  m_Name: Post_27
+  m_EditorClassIdentifier: Assembly-CSharp::PostSO
+  Id: 918e55c4d14521247aeff4116a58997f
+  Account: {fileID: 11400000, guid: 6dd9dc267c9ba744d91981c5cf697332, type: 2}
+  text: "Pogodynka w telewizji ma czerwie\u0144 jak nasz klub. Mecz jutro w 30 stopniach,
+    kibice grzej\u0105! \U0001F525"
+  timeAgo: 35 min
+  likes: 61
+  Comments: []

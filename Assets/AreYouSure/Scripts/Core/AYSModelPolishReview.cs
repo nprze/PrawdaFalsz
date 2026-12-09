@@ -20,7 +20,6 @@ namespace AreYouSure
         internal IEnumerator Run()
         {
             game.ResetRound(742,180);
-            game.StartRound();
             game.HideGui=true;
             AYSGraphics.Bypass=true;
             Physics.SyncTransforms();

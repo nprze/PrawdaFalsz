@@ -69,39 +69,6 @@ namespace AreYouSure
             }
         }
 
-        void RoundBriefing(float w,float h)
-        {
-            Fill(new Rect(0,0,w,h),WithAlpha(Night,.54f));
-            var r=Center(w,h,890,550);
-            Fill(r,DeskPaper);
-            Rule(r.x+26,r.y+26,r.width-52,DeskText);
-            Text(new Rect(r.x+29,r.y+39,r.width-58,23),"Informacja do sprawdzenia",Face.System,15,DeskGreen,true);
-            Text(new Rect(r.x+27,r.y+71,449,127),game.Round.data.opening.title,Face.Serif,39,DeskText,true);
-            Text(new Rect(r.x+30,r.y+207,439,84),game.Round.data.opening.fragments[0].text,Face.Sans,ReaderSize(18),DeskText);
-            var photo=new Rect(r.x+495,r.y+56,r.width-522,246);
-            if(game.quarry)GUI.DrawTexture(photo,game.quarry,ScaleMode.ScaleAndCrop);
-            Text(new Rect(photo.x,photo.yMax+9,photo.width,39),game.Round.data.opening.source,Face.System,14,DeskGreen);
-            Rule(r.x+27,r.y+331,r.width-54,DeskRule);
-            Text(new Rect(r.x+29,r.y+350,760,40),"Masz "+Mathf.RoundToInt(game.Round.Duration/60)+" minuty na sprawdzenie wiadomości.",Face.Serif,22,DeskText,true);
-            Regroup(r.x+29,r.y+400,"E","Użyj narzędzia",DeskText);
-            Regroup(r.x+285,r.y+400,"LPM","Zapisz fragment lub kadr",DeskText);
-            Regroup(r.x+592,r.y+400,"Tab","Przejrzyj materiały",DeskText);
-            var start=new Rect(r.x+28,r.yMax-69,264,40);
-            Shape(start,DeskGreen,4);
-            if(QuietButton(start,"Rozpocznij sprawdzanie",Icon.Forward,Cream,Petrol))
-            {
-                game.StartRound();
-                game.audioRig?.UiTick();
-            }
-        }
-
-        void Regroup(float x,float y,string key,string title,Color ink)
-        {
-            float width=14+key.Length*9;
-            Key(new Rect(x,y,width,27),key,ink,true);
-            Text(new Rect(x+width+10,y,239,27),title,Face.Sans,15,ink,false,TextAnchor.MiddleLeft);
-        }
-
         void Notebook(float w,float h)
         {
             var r=Center(w,h,Mathf.Min(997,w-86),Mathf.Min(594,h-70));

@@ -27,7 +27,6 @@ namespace AreYouSure
             var eye=game.player.eye;
             bool dither=game.style.worldDither;
             game.ResetRound(742,180);
-            game.StartRound();
             game.HideGui=true;
             if(review.SetShot("CAM_Hall_Eye_Level"))
             {

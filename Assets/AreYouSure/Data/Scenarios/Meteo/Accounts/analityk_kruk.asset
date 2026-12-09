@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1af57073b28fe5640ae3637400ca18cf, type: 3}
+  m_Name: analityk_kruk
+  m_EditorClassIdentifier: Assembly-CSharp::AccountSO
+  fullName: "Rados\u0142aw Kruk"
+  nick: analityk_kruk
+  created: 2021-02-22
+  postCount: 5640
+  followers: 18300
+  verified: 1
+  description: "Niezale\u017Cny ekspert od geopolityki, ekonomii i bezpiecze\u0144stwa.
+    Wiem wi\u0119cej, ni\u017C m\xF3wi\u0105 w telewizji."

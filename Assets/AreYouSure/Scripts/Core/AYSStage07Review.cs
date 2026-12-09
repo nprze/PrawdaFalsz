@@ -31,8 +31,6 @@ namespace AreYouSure
                 AYSGraphics.Bypass=true;
                 int seed=SampleSeed();
                 game.ResetRound(seed,180);
-                yield return review.Capture("Briefing");
-                game.StartRound();
                 game.HideGui=false;
                 yield return ReviewPoses();
                 foreach(var source in Enum.GetValues(typeof(Source)).Cast<Source>())
@@ -77,7 +75,6 @@ namespace AreYouSure
             }
             if(seed==0)yield break;
             game.ResetRound(seed,180);
-            game.StartRound();
             var station=At(Source.Newspaper);
             Approach(station);
             if(!game.TryStation(station))yield break;
@@ -335,7 +332,7 @@ namespace AreYouSure
 
         IEnumerator EffectsAndSizes()
         {
-            game.ResetRound(742,180);game.StartRound();
+            game.ResetRound(742,180);
             if(!Application.isEditor)
             {
                 foreach(var size in new[]{new Vector2Int(1280,720),new Vector2Int(1366,768),new Vector2Int(1920,1080),new Vector2Int(1457,817)})
