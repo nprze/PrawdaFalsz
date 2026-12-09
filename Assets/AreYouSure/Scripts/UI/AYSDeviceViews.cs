@@ -8,7 +8,7 @@ namespace AreYouSure
     public sealed partial class AYSHud
     {
         enum PhonePage { Lock, Home, Notifications, Sms, Feed, Profile, Incoming, Comments }
-        enum PcPage { Desktop, Results, Article, Document }
+        enum PcPage { Desktop, Sotial, Results, Article, Document }
         PhonePage phonePage;
         PcPage pcPage;
         AYSStation deviceOpen;

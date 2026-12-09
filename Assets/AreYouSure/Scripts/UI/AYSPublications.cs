@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 
 namespace AreYouSure
@@ -52,19 +53,35 @@ namespace AreYouSure
                 GoPc(PcPage.Results,game.Channel);
             Text(new Rect(r.xMax-84,r.yMax-31,67,23),"18:53",Face.Mono,13,DesktopInk,false,TextAnchor.MiddleRight);
             if(QuietButton(new Rect(r.xMax+4,r.y+3,31,31),"",Icon.Close,Cream,Petrol))game.ExitStation();
-            if(pcPage==PcPage.Desktop)PcDesktop(r);
-            else Browser(r,story);
+            switch (pcPage)
+            {
+                case PcPage.Desktop:
+                    {
+                        PcDesktop(r);
+                        break;
+                    }
+                case PcPage.Sotial:
+                    {
+                        PcSotial(r);
+                        break;
+                    }
+                default:
+                    {
+                        Browser(r, story);
+                        break;
+                    }
+            };
             StageEntrance(new Rect(r.x+2,r.y+2,r.width-4,r.height-40));
         }
 
         void PcDesktop(Rect r)
         {
             float x=r.x+26,y=r.y+23;
-            string[] app={"Przeglądarka","Archiwum","Dokumenty"};
-            Icon[] icons={Icon.Globe,Icon.Archive,Icon.Paper};
+            string[] app={"Epic Sotial Media™", "Przeglądarka","Archiwum","Dokumenty"};
+            Icon[] icons={Icon.Globe, Icon.Globe, Icon.Archive,Icon.Paper};
             for(int i=0;i<app.Length;i++)
             {
-                var cell=new Rect(x,y+i*89,119,76);
+                var cell=new Rect(x, y + i * 89, 119, 76); 
                 var glyph=new Rect(x+37,cell.y+4,33,33);
                 Fill(glyph,new Color(.25f,.42f,.44f));
                 Stroke(glyph,new Color(.51f,.64f,.60f));
@@ -73,8 +90,9 @@ namespace AreYouSure
                 Text(new Rect(cell.x,cell.y+41,cell.width,25),app[i],Face.System,14,Cream,true,TextAnchor.MiddleCenter);
                 if(Hit(cell))
                 {
-                    if(i==0)GoPc(PcPage.Results,game.Channel);
-                    else if(i==1)GoPc(PcPage.Results,1);
+                    if(i==0) GoPc(PcPage.Sotial, game.Channel);
+                    else if(i == 1) GoPc(PcPage.Results, game.Channel);
+                    else if(i==2) GoPc(PcPage.Results,1);
                     else
                     {
                         int chosen=0;
@@ -319,5 +337,14 @@ namespace AreYouSure
             ChangedView();
         }
 
+        void PcSotial(Rect r)
+        {
+            var mark = new Rect(r.x + r.width * .42f, r.y + 117, r.width * .50f, 241);
+            Shape(new Rect(mark.x + 12, mark.y + 4, 90, 90), WithAlpha(Cream, .16f), 45);
+            Shape(new Rect(mark.x + 56, mark.y + 19, 67, 67), new Color(.27f, .49f, .49f), 34);
+            Rule(mark.x, mark.y + 118, Mathf.Min(172, mark.width), new Color(.71f, .79f, .69f));
+            Text(new Rect(mark.x, mark.y + 127, mark.width, 58), "Przesmyk", Face.Serif, 48, Cream);
+            Text(new Rect(mark.x + 3, mark.y + 197, mark.width - 6, 29), "Sum socials", Face.System, 15, new Color(.76f, .83f, .80f));
+        }
     }
 }

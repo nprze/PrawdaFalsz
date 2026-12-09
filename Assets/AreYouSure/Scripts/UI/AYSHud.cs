@@ -55,7 +55,7 @@ namespace AreYouSure
             if(scale<.01f)return;
             float w=Screen.width/scale,h=Screen.height/scale;
             GUI.matrix=Matrix4x4.TRS(Vector3.zero,Quaternion.identity,new Vector3(scale,scale,1));
-            SetUiCursor(game.Round.Phase==RoundPhase.Search&&game.Station&&game.Station.source==Source.Computer&&!game.player.Busy&&!game.Notebook);
+            SetUiCursor(game.Round.Phase==RoundPhase.Search && game.Station && game.Station.source==Source.Computer && !game.player.Busy && !game.Notebook);
             try
             {
                 switch(game.Round.Phase)
