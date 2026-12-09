@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fbf32116e539e1b43bd9d3d4541f2117, type: 3}
+  m_Name: Comment1
+  m_EditorClassIdentifier: Assembly-CSharp::AYSSocialComment
+  Comment: "Przypadkiem zapowiadali super s\u0142oneczn\u0105 pogod\u0119 w zim\u0119.
+    Takie pomy\u0142ki si\u0119 nie zdarzaj\u0105"
+  Likes: 100
+  RelatedPost: {fileID: 11400000, guid: a47b5edf6e91c9f40ba93fd30e844214, type: 2}
+  Creator: {fileID: 11400000, guid: b0a6d4979109b7343918f0252c0008c4, type: 2}
