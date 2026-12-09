@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f221fdd1413b7574398caa617ef88597, type: 3}
+  m_Name: Latarnia
+  m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSBrowserSearchContent
+  brand: Latarnia
+  address: latarnia.dolina.local/szukaj
+  query: meteorologia
+  topicTitle: Meteorologia
+  topicDescription: "Meteorologia bada atmosfer\u0119 i zjawiska pogodowe, takie
+    jak wiatr, chmury i opady. Pomiary temperatury, wilgotno\u015Bci i ci\u015Bnienia
+    pomagaj\u0105 przewidywa\u0107 pogod\u0119."
+  sponsoredHeading: Sponsorowane
+  sponsoredResults:
+  - site: "Optyka P\xF3\u0142noc"
+    title: "Wypo\u017Cycz lornetk\u0119 do obserwacji nieba"
+    description: "Lornetki i statywy na wieczorne obserwacje. Odbi\xF3r sprz\u0119tu
+      w centrum Doliny."
+    destination: 0
+    address: optyka-polnoc.dolina.local/wypozyczalnia
+    icon: 12
+  - site: Dom pod Gwiazdami
+    title: Nocny spacer z przewodnikiem
+    description: "Zarezerwuj miejsce na wsp\xF3lne ogl\u0105danie nieba ze Wzg\xF3rza
+      Wiatru."
+    destination: 0
+    address: dom-pod-gwiazdami.dolina.local/spacery
+    icon: 21
+  resultsHeading: Wyniki wyszukiwania
+  results:
+  - site: Pikiwedia
+    title: "Meteorologia \u2013 Pikiwedia"
+    description: "Co bada meteorologia, jak mierzy si\u0119 stan atmosfery i sk\u0105d
+      bior\u0105 si\u0119 prognozy pogody."
+    destination: 2
+    address: 
+    icon: 12
+  - site: Archiwum Nauki Doliny
+    title: "Archiwum Nauki Doliny \u2013 Meteorologia"
+    description: "Katalog prac naukowych i raport\xF3w z obserwacji atmosfery nad
+      Dolin\u0105."
+    destination: 1
+    address: 
+    icon: 8
+  - site: Kronika Doliny
+    title: "Co roz\u015Bwietli\u0142o niebo nad Dolin\u0105?"
+    description: "Relacje mieszka\u0144c\xF3w, komunikat obserwatorium i ustalenia
+      w sprawie zdj\u0119cia krateru."
+    destination: 3
+    address: kronika.dolina.local/rozblysk
+    icon: 5
+  - site: "Stacja P\xF3\u0142noc"
+    title: "Zapis z kamery p\xF3\u0142nocnej"
+    description: "Podgl\u0105d nagrania z kamery skierowanej na horyzont."
+    destination: 0
+    address: stacja-polnoc.dolina.local/niebo
+    icon: 13
+  - site: Atlas Nieba
+    title: "Rozb\u0142yski na nocnym niebie"
+    description: "Kr\xF3tki przewodnik po zjawiskach widocznych po zmroku."
+    destination: 0
+    address: atlas-nieba.dolina.local/migawki
+    icon: 12
+  - site: Forum Doliny
+    title: "Czy kto\u015B jeszcze widzia\u0142 ten b\u0142ysk?"
+    description: "Mieszka\u0144cy por\xF3wnuj\u0105 godziny i miejsca obserwacji."
+    destination: 0
+    address: forum.dolina.local/watek/rozblysk
+    icon: 18
+  - site: Mapa Doliny
+    title: "Punkty widokowe nad Dolin\u0105"
+    description: "Mapa wzg\xF3rz, polan i miejsc z otwartym widokiem na horyzont."
+    destination: 0
+    address: mapa.dolina.local/punkty-widokowe
+    icon: 12
+  - site: "Pogoda nad Dolin\u0105"
+    title: Zachmurzenie 5 grudnia
+    description: "Wieczorne pomiary zachmurzenia i widoczno\u015Bci w poszczeg\xF3lnych
+      dzielnicach."
+    destination: 0
+    address: pogoda.dolina.local/archiwum
+    icon: 8
+  - site: Radio Brzeg
+    title: "Wieczorna audycja o rozb\u0142ysku"
+    description: "Prowadz\u0105cy rozmawiaj\u0105 ze s\u0142uchaczami o tym, co widzieli
+      po zmroku."
+    destination: 0
+    address: radio-brzeg.dolina.local/audycje
+    icon: 11
+  - site: Nocne Kadry
+    title: Grudniowe niebo w obiektywie
+    description: "Galeria zdj\u0119\u0107 nades\u0142anych przez lokalnych fotograf\xF3w."
+    destination: 0
+    address: nocne-kadry.dolina.local/galeria
+    icon: 13
+  - site: Biblioteka Doliny
+    title: "Jak rozpozna\u0107 meteor?"
+    description: "Materia\u0142y w czytelni o meteorach, bolidach i sztucznych satelitach."
+    destination: 0
+    address: biblioteka.dolina.local/czytelnia
+    icon: 9
+  - site: "G\u0142os Osiedla"
+    title: "Co widzieli mieszka\u0144cy z blok\xF3w?"
+    description: "Kr\xF3tkie relacje z balkon\xF3w, podw\xF3rek i przystank\xF3w."
+    destination: 0
+    address: glos-osiedla.dolina.local/relacje
+    icon: 5
+  - site: "Szlak P\xF3\u0142nocny"
+    title: "Nocny spacer na Wzg\xF3rze Wiatru"
+    description: "Opis trasy prowadz\u0105cej na punkt obserwacyjny nad miastem."
+    destination: 0
+    address: szlak-polnocny.dolina.local/nocny-spacer
+    icon: 12
+  - site: Klub Kometka
+    title: Dziennik obserwacji nocnego nieba
+    description: "Notatki cz\u0142onk\xF3w klubu i terminy wsp\xF3lnych obserwacji."
+    destination: 0
+    address: kometka.dolina.local/obserwacje
+    icon: 8

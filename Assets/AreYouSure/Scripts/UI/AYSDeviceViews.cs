@@ -8,11 +8,18 @@ namespace AreYouSure
     public sealed partial class AYSHud
     {
         enum PhonePage { Lock, Home, Notifications, Sms, Feed, Profile, Incoming, Comments }
-        enum PcPage { Desktop, Results, Article, Document }
+        enum PcPage { Desktop, Results, Article, Document, Search, SearchPlaceholder, ResearchArchive, WeatherReport, WikiArticle, NewsArticle }
         PhonePage phonePage;
-        PcPage pcPage;
         AYSStation deviceOpen;
         Vector2 readerScroll;
+        ref Vector2 ActiveReadingScroll
+        {
+            get
+            {
+                if(game.Station&&game.Station.source==Source.Computer&&ActivePcTab is { } tab)return ref tab.readerScroll;
+                return ref readerScroll;
+            }
+        }
         int fragment, photographed=-1;
         float pageChange;
         bool newspaperZoom;
@@ -25,14 +32,12 @@ namespace AreYouSure
         {
             deviceOpen=station;
             phonePage=PhonePage.Lock;
-            pcPage=PcPage.Desktop;
+            ResetPcBrowser();
             newspaperZoom=false;
             enlargedStory=null;
             photographed=-1;
             readerScroll=Vector2.zero;
             fragment=0;
-            pcBack.Clear();
-            pcForward.Clear();
             ResetBroadcast();
             pageChange=Time.unscaledTime;
         }
@@ -46,7 +51,20 @@ namespace AreYouSure
         internal void PreviewPcPage(int page)
         {
             if(deviceOpen!=game.Station)ResetView(game.Station);
-            pcPage=(PcPage)Mathf.Clamp(page,0,3);
+            var preview=(PcPage)Mathf.Clamp(page,0,3);
+            if(preview==PcPage.Desktop)
+            {
+                ResetPcBrowser();
+                return;
+            }
+            pcBrowserMinimized=false;
+            if(ActivePcTab is { } tab)
+            {
+                tab.page=preview;
+                tab.channel=game.Channel;
+                tab.result=null;
+            }
+            else AddPcTab(preview,game.Channel);
         }
 
         internal string ReadStage07InputState() =>
@@ -64,7 +82,8 @@ namespace AreYouSure
                         phonePage==PhonePage.Home?PhonePage.Lock:PhonePage.Home);
                     return true;
                 case Source.Computer:
-                    if(pcPage==PcPage.Desktop)return false;
+                    if(PcDesktopVisible)return false;
+                    if(pcPage==PcPage.Search)return true;
                     if(!PcHistory(-1))GoPc(PcPage.Desktop,game.Channel);
                     return true;
                 case Source.Newspaper:
@@ -88,7 +107,7 @@ namespace AreYouSure
             switch(station.source)
             {
                 case Source.Phone: Phone(w,h,story); break;
-                case Source.Computer: Computer(w,h,story); break;
+                case Source.Computer: Computer(w,h); break;
                 case Source.Newspaper: Newspaper(w,h,story); break;
                 case Source.Radio: Radio(w,h,story); break;
                 case Source.TV: Television(w,h,story); break;
@@ -97,10 +116,10 @@ namespace AreYouSure
             DeviceHints(w,h,station.source);
         }
 
-        void ChangedView()
+        void ChangedView(bool resetReaderScroll=true)
         {
             pageChange=Time.unscaledTime;
-            readerScroll=Vector2.zero;
+            if(resetReaderScroll)ActiveReadingScroll=Vector2.zero;
             game.audioRig?.UiTick();
         }
 
@@ -130,7 +149,8 @@ namespace AreYouSure
             foreach(var part in story.fragments)
                 total+=part.Visual&&game.quarry?width*.52f+Height(part.text,width-17,face,ReaderSize(13))+32:
                     Height(part.text,width-34,face,ReaderSize(16))+20;
-            readerScroll=GUI.BeginScrollView(viewport,readerScroll,new Rect(0,0,width,Mathf.Max(total+8,viewport.height-2)));
+            ref var scroll=ref ActiveReadingScroll;
+            scroll=GUI.BeginScrollView(viewport,scroll,new Rect(0,0,width,Mathf.Max(total+8,viewport.height-2)));
             float y=4;
             if(showTitle)
             {

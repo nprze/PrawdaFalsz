@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 367d5319752d99e48a2cc6634cbb5179, type: 3}
+  m_Name: Pikiwedia
+  m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSPikiwediaContent
+  brand: Pikiwedia
+  address: pikiwedia.dolina.local/wiki/meteorologia
+  articleTitle: Meteorologia
+  verificationTitle: Informacje zweryfikowane i wiarygodne
+  verificationDescription: "Has\u0142o opracowano na podstawie materia\u0142\xF3w
+    wymienionych w przypisach."
+  introduction: "Meteorologia jest nauk\u0105 o procesach zachodz\u0105cych w atmosferze
+    i o pogodzie. Bada m.in. ruch powietrza, powstawanie chmur i opad\xF3w oraz zmiany
+    temperatury i wilgotno\u015Bci. Obserwacje tych zjawisk s\u0142u\u017C\u0105
+    do opisu bie\u017C\u0105cych warunk\xF3w i przygotowywania prognoz [1]."
+  sections:
+  - heading: Obserwacje atmosfery
+    body: "Stacje przy ziemi mierz\u0105 temperatur\u0119, wilgotno\u015B\u0107,
+      ci\u015Bnienie, opady, pr\u0119dko\u015B\u0107 i kierunek wiatru. Radar pogodowy
+      pozwala \u015Bledzi\u0107 zasi\u0119g i ruch opad\xF3w. Obrazy satelitarne
+      pokazuj\u0105 rozmieszczenie chmur nad du\u017Cymi obszarami [1]."
+  - heading: "Pomiary na r\xF3\u017Cnych wysoko\u015Bciach"
+    body: "Balon meteorologiczny wynosi radiosond\u0119, kt\xF3ra przesy\u0142a pomiary
+      temperatury, wilgotno\u015Bci i ci\u015Bnienia do stacji naziemnej. Zmiany
+      po\u0142o\u017Cenia sondy pozwalaj\u0105 wyznaczy\u0107 kierunek i pr\u0119dko\u015B\u0107
+      wiatru na kolejnych wysoko\u015Bciach [2]."
+  - heading: Prognozowanie pogody
+    body: "Dane z wielu instrument\xF3w trafiaj\u0105 do modeli numerycznych. Modele
+      obliczaj\u0105, jak w kolejnych godzinach i dniach mog\u0105 zmienia\u0107
+      si\u0119 warunki w atmosferze. Meteorolodzy interpretuj\u0105 te wyniki z uwzgl\u0119dnieniem
+      lokalnych obserwacji i warunk\xF3w terenowych [3]."
+  illustration: {fileID: 2800000, guid: c636b5931b91b0f4783b3f5c31bc2264, type: 3}
+  illustrationCaption: "Balon z radiosond\u0105"
+  illustrationCredit: Ilustracja wygenerowana
+  referencesHeading: Przypisy
+  references:
+  - title: "Obserwacje i przyrz\u0105dy meteorologiczne"
+    source: Atlas Pogody
+  - title: "Archiwum pomiar\xF3w radiosonda\u017Cowych"
+    source: "Sie\u0107 Stacji Doliny"
+  - title: Jak powstaje prognoza pogody?
+    source: Biuro Prognoz Doliny
+  referenceNumberSuffix: .
+  externalLinksHeading: "Linki zewn\u0119trzne"
+  externalLinks:
+  - title: Archiwum map radarowych
+    source: Mapy Pogodowe Doliny
+  - title: "Atlas rodzaj\xF3w chmur"
+    source: Otwarty Atlas Chmur
+  linkSuffix: " \u2197"

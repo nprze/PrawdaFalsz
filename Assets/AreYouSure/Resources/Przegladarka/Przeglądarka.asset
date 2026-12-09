@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 163709de99092fa43884ccd13315b59b, type: 3}
+  m_Name: "Przegl\u0105darka"
+  m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSBrowserContent
+  search: {fileID: 11400000, guid: 936cd6f61f69be4438f188272cfe5f8b, type: 2}
+  research: {fileID: 11400000, guid: d3b1f0d8b70225f44af534f974754097, type: 2}
+  wiki: {fileID: 11400000, guid: c2346b90df20ed34aa32c39f1a630f9b, type: 2}
+  news: {fileID: 11400000, guid: a51308f8c5f4fb146b0cad2c0889f90b, type: 2}
+  desktopTitle: Przesmyk
+  desktopSubtitle: Pulpit lokalny
+  desktopClock: 18:53
+  desktopButton: Pulpit
+  browserButton: "Przegl\u0105darka"
+  archiveButton: Archiwum
+  documentsButton: Dokumenty
+  browserTitle: "Przesmyk \xB7 Przegl\u0105darka lokalna"
+  documentBrowserTitle: Dokument otwarty w Przesmyku
+  searchTab: Szukaj
+  articleTab: "Artyku\u0142"
+  documentTab: Dokument
+  unavailableTitle: Strona w przygotowaniu
+  returnToResults: "Wr\xF3\u0107 do wynik\xF3w"
+  localIndexAddress: archiwum.dolina.local/indeks
+  documentAddressPrefix: czytnik.dolina.local/
+  archiveAddressPrefix: dziennik.dolina.local/archiwum/
+  newsAddressPrefix: serwis.dolina.local/wiadomosci/
+  localIndexTitle: Indeks lokalny
+  localIndexDescription: "Materia\u0142y dost\u0119pne na tym komputerze"
+  archivedArticleCategory: Archiwum wydania
+  observatoryArticleCategory: Komunikaty
+  newsArticleCategory: "Wiadomo\u015Bci lokalne"
+  archiveRelatedTitle: Z tego wydania
+  indexRelatedTitle: W indeksie
+  reportDocumentLabel: RAPORT OBSERWACYJNY
+  recordDocumentLabel: "KARTA MATERIA\u0141U"
+  publicationLabel: Publikacja
+  originLabel: Pochodzenie
+  reportTimelineTitle: "Kolejno\u015B\u0107 zdarze\u0144 wed\u0142ug komunikatu"
+  reportTimelineSteps:
+  - Obserwacja nieba
+  - "Zapis z dw\xF3ch kamer"
+  - "Komunikat \xB7 19:02"
+  reportBodyTitle: "Ustalenia i spos\xF3b rejestracji"
+  documentBodyTitle: "Tre\u015B\u0107 zachowanego materia\u0142u"
+  clickKey: LPM
+  scrollKey: Scroll
+  backKey: Esc
+  openResultHint: "Otw\xF3rz wynik"
+  openItemHint: "Otw\xF3rz / zaznacz"
+  scrollHint: "Przewi\u0144"
+  backHint: "Wr\xF3\u0107"
+  exitLabel: "Wyjd\u017A"
+  bylineSeparator: "\xB7"
+  documentIdSeparator: /
+  bullet: "\u2022"

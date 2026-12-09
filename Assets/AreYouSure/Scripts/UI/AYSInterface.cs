@@ -6,12 +6,12 @@ namespace AreYouSure
 {
     public sealed partial class AYSHud
     {
-        enum Icon { Close, Back, Forward, Home, Mail, Feed, Phone, Bell, Archive, Paper, Tv, Radio, Globe, Photo, Check, Save, Expand, Person, Comments, Share, Heart, Arrow, Volume, Search, Minus, Pause }
+        internal enum Icon { Close, Back, Forward, Home, Mail, Feed, Phone, Bell, Archive, Paper, Tv, Radio, Globe, Photo, Check, Save, Expand, Person, Comments, Share, Heart, Arrow, Volume, Search, Minus, Pause, Plus, TabClose }
         static float typeScale=1,markerStrength=.8f,interfaceVolume=.72f;
         static bool showHints=true,loadedUi;
         readonly RaycastHit[] visibilityHits=new RaycastHit[32];
         readonly float[] markerFade=new float[6];
-        static readonly Texture2D[] glyphs=new Texture2D[(int)Icon.Pause+1];
+        static readonly Texture2D[] glyphs=new Texture2D[(int)Icon.TabClose+1];
         int markerFrame=-1;
         Texture2D phoneBackdrop,cursorTexture;
         bool usingPcCursor;
@@ -147,6 +147,14 @@ namespace AreYouSure
                     }
                     L(.61f,.61f,.83f,.83f);break;
                 case Icon.Minus:L(.23f,.55f,.77f,.55f);break;
+                case Icon.Plus:
+                    StrokeLine(new Vector2(.23f,.5f),new Vector2(.77f,.5f),.066f);
+                    StrokeLine(new Vector2(.5f,.23f),new Vector2(.5f,.77f),.066f);
+                    break;
+                case Icon.TabClose:
+                    StrokeLine(new Vector2(.26f,.26f),new Vector2(.74f,.74f),.062f);
+                    StrokeLine(new Vector2(.74f,.26f),new Vector2(.26f,.74f),.062f);
+                    break;
             }
             var texture=new Texture2D(size,size,TextureFormat.RGBA32,false,true)
             {
@@ -186,16 +194,23 @@ namespace AreYouSure
         void DeviceHints(float w,float h,Source source)
         {
             ReadUiSettings();
+            var browser=source==Source.Computer?BrowserContent:null;
+            if(source==Source.Computer&&!browser)return;
             string[] keys,labels;
             if(!showHints)
             {
-                if(QuietButton(new Rect(w-105,17,88,31),"Wyjdź",Icon.Close,Cream,Petrol))game.ExitStation();
+                if(QuietButton(new Rect(w-105,17,88,31),browser?browser.exitLabel:"Wyjdź",Icon.Close,Cream,Petrol))game.ExitStation();
                 return;
             }
             switch(source)
             {
                 case Source.Phone: keys=new[]{"LPM","Scroll","Esc"};labels=new[]{"Otwórz / zaznacz","Przewiń","Wróć"};break;
-                case Source.Computer: keys=new[]{"LPM","Scroll","Esc"};labels=new[]{"Otwórz / zaznacz","Przewiń","Wróć"};break;
+                case Source.Computer when !PcDesktopVisible&&pcPage==PcPage.Search:
+                    keys=new[]{browser.clickKey,browser.scrollKey};
+                    labels=new[]{browser.openResultHint,browser.scrollHint};break;
+                case Source.Computer:
+                    keys=new[]{browser.clickKey,browser.scrollKey,browser.backKey};
+                    labels=new[]{browser.openItemHint,browser.scrollHint,browser.backHint};break;
                 case Source.Newspaper: keys=new[]{"← →","LPM","Esc"};labels=new[]{"Strony",newspaperZoom?"Zaznacz fragment":"Otwórz artykuł","Wróć"};break;
                 case Source.Radio: keys=new[]{"Scroll","← →","Esc"};labels=new[]{"Strojenie","Częstotliwość","Wyjdź"};break;
                 case Source.TV: keys=new[]{"← →","LPM","Esc"};labels=new[]{"Kanały","Zapisz kadr","Wyjdź"};break;
