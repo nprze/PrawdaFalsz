@@ -60,12 +60,6 @@ namespace AreYouSure
             UpdateInputMode();
         }
 
-        public void StartRound()
-        {
-            Round.Start();
-            UpdateInputMode();
-        }
-
         void Update()
         {
             if(Round==null) return;

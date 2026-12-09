@@ -19,7 +19,6 @@ namespace AreYouSure
         internal IEnumerator Capture()
         {
             game.ResetRound(742,180);
-            game.StartRound();
             game.HideGui=true;
             AYSGraphics.Bypass=true;
             game.style.Apply(1);
@@ -54,7 +53,6 @@ namespace AreYouSure
             const string key="AYS.graphics.v06";
             string original=PlayerPrefs.GetString(key,"");
             game.ResetRound(742,180);
-            game.StartRound();
             game.player.controls=false;
             AYSGraphics.Filter=AYSFilter.Organic;
             File.WriteAllText(Path.Combine(folder,"round_ready"),"Ready");

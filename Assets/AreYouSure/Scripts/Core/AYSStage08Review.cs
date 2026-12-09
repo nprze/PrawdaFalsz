@@ -48,7 +48,6 @@ namespace AreYouSure
             game.HideGui=false;
             int seed=FindDemoRound();
             game.ResetRound(seed,180);
-            game.StartRound();
 
             var captures=new[]{
                 (Source.TV,"02_Telewizor"),(Source.Radio,"03_Radio"),(Source.Window,"05_Okno"),

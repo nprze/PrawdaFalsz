@@ -90,7 +90,6 @@ namespace AreYouSure
             yield return new WaitForSecondsRealtime(.8f);
             var window=new Vector2Int(Screen.width,Screen.height);
             var native=Screen.currentResolution;
-            game.StartRound();
             game.SetPause(true);
             yield return Capture("Ustawienia_Okno");
             hud.ToggleFullscreen();
@@ -185,12 +184,11 @@ namespace AreYouSure
             foreach(var i in new[]{0,1,2,3})
             {
                 var r=new ScenarioRound(data,101);
-                r.Start();r.Tick(180);
+                r.Tick(180);
                 var report=r.Answer(i);
                 Check("Odpowiedź "+(char)('A'+i)+" bez dowodów",report!=null && !report.supported && report.responsible==(i==1 || i==3));
             }
             var wrong=new ScenarioRound(data,909);
-            wrong.Start();
             foreach(var slot in wrong.slots.Where(s=>data.keyEvidence.Contains(s.content)))
             {
                 int idx=Array.FindIndex(slot.content.fragments,f=>!string.IsNullOrEmpty(f.fact));
@@ -200,14 +198,12 @@ namespace AreYouSure
             var incorrect=wrong.Answer(0);
             Check("Odpowiedź błędna mimo obu dowodów",incorrect.supported && !incorrect.correct && !incorrect.responsible);
             var filler=new ScenarioRound(data,910);
-            filler.Start();
             var fillerSlot=filler.slots.First(s=>data.filler.Contains(s.content));
             filler.Toggle(fillerSlot.source,fillerSlot.content,0);
             filler.Tick(180);
             var hold=filler.Answer(3);
             Check("Ostrożna reakcja po zapisaniu wypełniacza",hold.responsible && !hold.supported && hold.evidence.Length==1);
             game.ResetRound(742,180);
-            game.StartRound();
             var c=game.player.eye;c.orthographic=false;
             foreach(var studio in game.stations)
             {
@@ -338,7 +334,7 @@ namespace AreYouSure
                 foreach(var station in game.stations)
                 {
                     var scenario=SampleSource(data,station.source,out int displayChannel);
-                    game.ResetRound(scenario.seed,180);game.StartRound();
+                    game.ResetRound(scenario.seed,180);
                     var p=station.playerPoint.position+Vector3.up*.015f;
                     game.player.PlaceForReview(p,station.transform.position-(p+Vector3.up*game.player.eyeHeight));
                     if(!game.TryStation(station)){Check($"UI {station.source} {size.x}",false);continue;}

@@ -5,7 +5,7 @@ using System.Linq;
 namespace AreYouSure
 {
     public enum Source { Phone, Computer, TV, Radio, Newspaper, Window }
-    public enum RoundPhase { Briefing, Search, Message, Feedback }
+    public enum RoundPhase { Search, Message, Feedback }
 
     [Serializable] public sealed class Fragment
     {
@@ -98,6 +98,8 @@ namespace AreYouSure
                 used[slot.source].Add(slot.story);
             }
             slots.AddRange(layout);
+            Phase = RoundPhase.Search;
+            Note(openingSource,data.opening);
         }
 
         bool AssignMandatory(List<StorySlot> layout, Story[] stories, int index, HashSet<Source> used)
@@ -120,12 +122,6 @@ namespace AreYouSure
         static float MathfMax(float a,float b) => Math.Max(a,b);
         static void Put(StorySlot p, Story story) { p.content = story; p.story = story?.id; }
         public Story Get(Source source,int slot) => slots.Single(p => p.source==source && p.slot==slot).content;
-        public void Start()
-        {
-            if (Phase!=RoundPhase.Briefing) return;
-            Phase=RoundPhase.Search;
-            Note(openingSource,data.opening);
-        }
         public void Tick(float seconds)
         {
             if (Phase!=RoundPhase.Search || seconds<=0) return;
