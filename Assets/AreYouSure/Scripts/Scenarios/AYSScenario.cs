@@ -29,6 +29,7 @@ namespace AreYouSure
         public int correctResponse = 1;
         public int[] responsibleResponses = {1,3};
         public string[] keyEvidenceHints;
+        public AYSSocialFeed Feed;
     }
     [Serializable] public sealed class StorySlot
     {

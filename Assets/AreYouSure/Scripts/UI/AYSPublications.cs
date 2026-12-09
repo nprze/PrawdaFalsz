@@ -1,20 +1,29 @@
 using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 
 namespace AreYouSure
 {
     public sealed partial class AYSHud
     {
-        static readonly Color DesktopBlue=new(.13f,.26f,.30f), DesktopInk=new(.048f,.126f,.156f), DesktopGlass=new(.78f,.82f,.79f);
-        static readonly Color DesktopPaper=new(.967f,.962f,.928f), WebInk=new(.13f,.165f,.16f), WebLink=new(.12f,.33f,.40f);
-        static readonly Color GazetteInk=new(.15f,.145f,.117f), GazetteRule=new(.27f,.25f,.19f,.43f);
-        static readonly Color NewsRed=new(.43f,.19f,.165f);
+        static readonly UnityEngine.Color DesktopBlue=new(.13f,.26f,.30f), DesktopInk=new(.048f,.126f,.156f), DesktopGlass=new(.78f,.82f,.79f);
+        static readonly UnityEngine.Color SotialSeparator = new (.2f, .2f, .2f);
+        static readonly UnityEngine.Color DesktopPaper=new(.967f,.962f,.928f), WebInk=new(.13f,.165f,.16f), WebLink=new(.12f,.33f,.40f);
+        static readonly UnityEngine.Color GazetteInk=new(.15f,.145f,.117f), GazetteRule=new(.27f,.25f,.19f,.43f);
+        static readonly UnityEngine.Color NewsRed=new(.43f,.19f,.165f);
         bool pcBrowserMinimized,pcSocialOpen;
-        PcPage PcVisiblePage=>pcSocialOpen?PcPage.Sotial:pcBrowserMinimized?PcPage.Desktop:pcPage;
+        PcPage PcVisiblePage=>pcSocialOpen?PcPage.Social:pcBrowserMinimized?PcPage.Desktop:pcPage;
         bool PcDesktopVisible=>PcVisiblePage==PcPage.Desktop;
         AYSBrowserContent browserContent;
         AYSBrowserContent BrowserContent => browserContent ? browserContent :
             browserContent=Resources.Load<AYSBrowserContent>("Przegladarka/Przeglądarka");
+        Vector2 SocialScroll;
+        AccountSO CurrentlySelectedUser;
+
         void SetPcBrowserMinimized(bool minimized)
         {
             pcBrowserMinimized=minimized;
@@ -33,6 +42,7 @@ namespace AreYouSure
             pcSocialOpen=open;
             if(open&&ActivePcTab!=null)pcBrowserMinimized=true;
             ChangedView(resetReaderScroll:false);
+            CurrentlySelectedUser = null;
         }
 
         void Computer(float w,float h)
@@ -43,16 +53,16 @@ namespace AreYouSure
             var r=new Rect(sideMargin,topMargin,w-2*sideMargin,h-topMargin-bottomMargin);
             Fill(new Rect(r.x+5,r.y+7,r.width,r.height),WithAlpha(Night,.60f));
             Fill(r,DesktopBlue);
-            Stroke(r,new Color(.52f,.66f,.66f),1);
+            Stroke(r,new  UnityEngine.Color(.52f,.66f,.66f),1);
             var bar=new Rect(r.x+1,r.yMax-37,r.width-2,36);
             Fill(bar,DesktopGlass);
             Rule(bar.x,bar.y,bar.width,Cream);
-            if(QuietButton(new Rect(r.x+9,r.yMax-32,106,26),content.desktopButton,Icon.Home,DesktopInk,new Color(.59f,.69f,.67f),true,PcDesktopVisible)&&!PcDesktopVisible)
+            if(QuietButton(new Rect(r.x+9,r.yMax-32,106,26),content.desktopButton,Icon.Home,DesktopInk,new UnityEngine.Color(.59f,.69f,.67f),true,PcDesktopVisible)&&!PcDesktopVisible)
             {
                 if(pcSocialOpen)SetPcSocialOpen(false);
                 else SetPcBrowserMinimized(true);
             }
-            if(pcPage!=PcPage.Desktop&&QuietButton(new Rect(r.x+126,r.yMax-32,153,26),content.browserButton,Icon.Globe,DesktopInk,new Color(.62f,.72f,.68f),true,!pcBrowserMinimized))
+            if(pcPage!=PcPage.Desktop&&QuietButton(new Rect(r.x+126,r.yMax-32,153,26),content.browserButton,Icon.Globe,DesktopInk,new UnityEngine.Color(.62f,.72f,.68f),true,!pcBrowserMinimized))
                 OpenPcBrowser();
             Text(new Rect(r.xMax-84,r.yMax-31,67,23),content.desktopClock,Face.Mono,13,DesktopInk,false,TextAnchor.MiddleRight);
             if(QuietButton(new Rect(r.xMax+4,r.y+3,31,31),"",Icon.Close,Cream,Petrol))game.ExitStation();
@@ -61,8 +71,8 @@ namespace AreYouSure
                 case PcPage.Desktop:
                     PcDesktop(r);
                     break;
-                case PcPage.Sotial:
-                    PcSotial(r);
+                case PcPage.Social:
+                    PcSocial(r);
                     break;
                 default:
                     Browser(r);
@@ -81,10 +91,10 @@ namespace AreYouSure
             {
                 var cell=new Rect(x,y+i*89,119,76);
                 var glyph=new Rect(x+37,cell.y+4,33,33);
-                Fill(glyph,new Color(.25f,.42f,.44f));
-                Stroke(glyph,new Color(.51f,.64f,.60f));
+                Fill(glyph,new  UnityEngine.Color(.25f,.42f,.44f));
+                Stroke(glyph,new  UnityEngine.Color(.51f,.64f,.60f));
                 Glyph(icons[i],new Rect(glyph.x+4,glyph.y+4,25,25),Cream);
-                if(cell.Contains(Event.current.mousePosition))Fill(new Rect(cell.x,cell.y+41,cell.width,26),new Color(.09f,.18f,.22f,.79f));
+                if(cell.Contains(Event.current.mousePosition))Fill(new Rect(cell.x,cell.y+41,cell.width,26),new UnityEngine.Color(.09f,.18f,.22f,.79f));
                 Text(new Rect(cell.x,cell.y+41,cell.width,25),app[i],Face.System,i==3?13:14,Cream,true,TextAnchor.MiddleCenter);
                 if(Hit(cell))
                 {
@@ -102,10 +112,10 @@ namespace AreYouSure
             }
             var mark=new Rect(r.x+r.width*.42f,r.y+117,r.width*.50f,241);
             Shape(new Rect(mark.x+12,mark.y+4,90,90),WithAlpha(Cream,.16f),45);
-            Shape(new Rect(mark.x+56,mark.y+19,67,67),new Color(.27f,.49f,.49f),34);
-            Rule(mark.x,mark.y+118,Mathf.Min(172,mark.width),new Color(.71f,.79f,.69f));
+            Shape(new Rect(mark.x+56,mark.y+19,67,67),new  UnityEngine.Color(.27f,.49f,.49f),34);
+            Rule(mark.x,mark.y+118,Mathf.Min(172,mark.width),new  UnityEngine.Color(.71f,.79f,.69f));
             Text(new Rect(mark.x,mark.y+127,mark.width,58),content.desktopTitle,Face.Serif,48,Cream);
-            Text(new Rect(mark.x+3,mark.y+197,mark.width-6,29),content.desktopSubtitle,Face.System,15,new Color(.76f,.83f,.80f));
+            Text(new Rect(mark.x+3,mark.y+197,mark.width-6,29),content.desktopSubtitle,Face.System,15,new  UnityEngine.Color(.76f,.83f,.80f));
         }
 
         void Browser(Rect desk)
@@ -113,7 +123,7 @@ namespace AreYouSure
             var content=BrowserContent;
             var r=new Rect(desk.x+12,desk.y+13,desk.width-24,desk.height-61);
             Fill(r,DesktopGlass);
-            Stroke(r,new Color(.07f,.15f,.15f),1);
+            Stroke(r,new  UnityEngine.Color(.07f,.15f,.15f),1);
             Fill(new Rect(r.x+1,r.y+1,r.width-2,29),DesktopInk);
             Glyph(Icon.Globe,new Rect(r.x+8,r.y+6,18,18),Cream);
             Text(new Rect(r.x+34,r.y+6,r.width-117,23),pcPage==PcPage.Document?content.documentBrowserTitle:content.browserTitle,Face.System,14,Cream,true);
@@ -128,9 +138,9 @@ namespace AreYouSure
                 return;
             }
             float y=r.y+33;
-            if(QuietButton(new Rect(r.x+5,y,31,28),"",Icon.Back,DesktopInk,new Color(.64f,.70f,.66f),CanPcGoBack))PcHistory(-1);
-            if(QuietButton(new Rect(r.x+37,y,31,28),"",Icon.Forward,DesktopInk,new Color(.64f,.70f,.66f),ActivePcTab.forward.Count>0))PcHistory(1);
-            if(QuietButton(new Rect(r.x+69,y,31,28),"",Icon.Search,DesktopInk,new Color(.64f,.70f,.66f)))GoPc(PcPage.Search,game.Channel);
+            if(QuietButton(new Rect(r.x+5,y,31,28),"",Icon.Back,DesktopInk,new  UnityEngine.Color(.64f,.70f,.66f),CanPcGoBack))PcHistory(-1);
+            if(QuietButton(new Rect(r.x+37,y,31,28),"",Icon.Forward,DesktopInk,new  UnityEngine.Color(.64f,.70f,.66f),ActivePcTab.forward.Count>0))PcHistory(1);
+            if(QuietButton(new Rect(r.x+69,y,31,28),"",Icon.Search,DesktopInk,new  UnityEngine.Color(.64f,.70f,.66f)))GoPc(PcPage.Search,game.Channel);
             PcTabStrip(new Rect(r.x+8,r.y+66,r.width-16,27),content);
             if(PcDesktopVisible)return;
 
@@ -188,7 +198,7 @@ namespace AreYouSure
             {
                 var item=game.Round.Get(Source.Computer,i);
                 var row=new Rect(r.x+19,r.y+109+i*77,r.width-38,71);
-                if(row.Contains(Event.current.mousePosition))Fill(row,new Color(.84f,.89f,.85f));
+                if(row.Contains(Event.current.mousePosition))Fill(row,new  UnityEngine.Color(.84f,.89f,.85f));
                 Text(new Rect(row.x+7,row.y+5,row.width-42,31),item.title,Face.Serif,ReaderSize(19),WebLink,true);
                 Text(new Rect(row.x+8,row.y+38,row.width-40,25),$"{Byline(item).publisher}   {content.bylineSeparator}   {item.date}",Face.System,13,WebInk);
                 Glyph(Icon.Forward,new Rect(row.xMax-28,row.y+25,17,17),WebLink);
@@ -202,7 +212,7 @@ namespace AreYouSure
             var content=BrowserContent;
             var (publisher,author)=Byline(story);
             bool archive=story.id=="archive";
-            var tint=archive?NewsRed:new Color(.15f,.32f,.30f);
+            var tint=archive?NewsRed:new  UnityEngine.Color(.15f,.32f,.30f);
             Fill(new Rect(r.x,r.y,r.width,archive?53:42),tint);
             Text(new Rect(r.x+21,r.y+5,r.width-43,archive?45:33),publisher,archive?Face.Serif:Face.System,archive?24:20,Cream,true,TextAnchor.MiddleLeft);
             float y=r.y+(archive?64:53);
@@ -217,7 +227,7 @@ namespace AreYouSure
             y+=28;
             Rule(r.x+23,y,r.width-46,WithAlpha(tint,.34f)); y+=8;
             float side=archive?r.width*.70f:r.width*.72f;
-            Reader(new Rect(r.x+19,y,side-20,r.yMax-y-14),story,archive?Face.Serif:Face.Sans,WebInk,new Color(.99f,.83f,.35f),WithAlpha(WebInk,.13f));
+            Reader(new Rect(r.x+19,y,side-20,r.yMax-y-14),story,archive?Face.Serif:Face.Sans,WebInk,new  UnityEngine.Color(.99f,.83f,.35f),WithAlpha(WebInk,.13f));
             float x=r.x+side+6,column=r.xMax-x-16;
             Vertical(x-7,y,r.yMax-y-13,WithAlpha(tint,.25f));
             Text(new Rect(x+4,y+1,column-7,25),archive?content.archiveRelatedTitle:content.indexRelatedTitle,Face.System,13,tint,true);
@@ -227,7 +237,7 @@ namespace AreYouSure
                 if(i==game.Channel)continue;
                 var other=game.Round.Get(Source.Computer,i);
                 var link=new Rect(x+2,y,column-4,56);
-                if(link.Contains(Event.current.mousePosition))Fill(link,new Color(.86f,.89f,.83f));
+                if(link.Contains(Event.current.mousePosition))Fill(link,new  UnityEngine.Color(.86f,.89f,.83f));
                 Text(new Rect(link.x+4,link.y+4,link.width-8,49),other.title,Face.System,ReaderSize(14),WebLink,true);
                 if(Hit(link))GoPc(PcPage.Article,i);
                 y+=58;
@@ -239,7 +249,7 @@ namespace AreYouSure
             var content=BrowserContent;
             var who=Byline(story);
             bool report=story.id=="observatory";
-            var tint=new Color(.18f,.29f,.35f);
+            var tint=new  UnityEngine.Color(.18f,.29f,.35f);
             var gutter=new Rect(r.x+23,r.y+17,r.width-46,r.height-31);
             var view=new Rect(gutter.x,gutter.y,gutter.width,gutter.height);
             float ww=view.width-19, hTitle=Height(story.title,ww-20,Face.Serif,ReaderSize(27),true);
@@ -252,7 +262,7 @@ namespace AreYouSure
             Text(new Rect(6,y,ww-12,31),who.publisher,Face.System,18,tint,true);y+=34;
             Text(new Rect(6,y,ww-12,23),(report?content.reportDocumentLabel:content.recordDocumentLabel)+$"   {content.documentIdSeparator}   "+story.id.ToUpperInvariant(),Face.Mono,13,tint);y+=28;
             Text(new Rect(6,y,ww-12,hTitle),story.title,Face.Serif,ReaderSize(27),WebInk,true);y+=hTitle+11;
-            Fill(new Rect(4,y,ww-8,29),new Color(.87f,.90f,.88f));
+            Fill(new Rect(4,y,ww-8,29),new  UnityEngine.Color(.87f,.90f,.88f));
             Text(new Rect(13,y+5,118,22),content.publicationLabel,Face.System,14,tint,true);
             Text(new Rect(128,y+5,ww-141,22),story.date,Face.System,14,WebInk);y+=35;
             Text(new Rect(13,y+2,118,22),content.originLabel,Face.System,14,tint,true);
@@ -277,7 +287,7 @@ namespace AreYouSure
                 var p=story.fragments[i];
                 if(p.Visual&&game.quarry) { Photo(new Rect(9,y,ww-18,ww*.42f),story,i,tint); y+=ww*.42f+8; }
                 float height=Height(p.text,ww-42,Face.Serif,ReaderSize(16))+14;
-                ReadFragment(new Rect(5,y,ww-10,height),story,i,Face.Serif,WebInk,new Color(.97f,.84f,.42f));
+                ReadFragment(new Rect(5,y,ww-10,height),story,i,Face.Serif,WebInk,new  UnityEngine.Color(.97f,.84f,.42f));
                 y+=height+6;
             }
             GUI.EndScrollView();
@@ -323,7 +333,7 @@ namespace AreYouSure
 
             var body=new Rect(w*.535f,h*.129f,w*.409f,h*.702f);
             float bx=body.x+21, bw=body.width-42, by=body.y+14;
-            Shape(new Rect(body.x,body.y,body.width,body.height),new Color(.060f,.061f,.050f,.85f),4);
+            Shape(new Rect(body.x,body.y,body.width,body.height),new  UnityEngine.Color(.060f,.061f,.050f,.85f),4);
             Rule(bx,by,bw,WithAlpha(Cream,.40f));by+=11;
             var (publisher,author)=Byline(story);
             Text(new Rect(bx,by,bw,24),publisher,Face.Serif,17,Cream,true);by+=29;
@@ -374,15 +384,206 @@ namespace AreYouSure
             ChangedView();
         }
 
-        void PcSotial(Rect r)
+        void PcSocial(Rect r)
         {
-            var content=BrowserContent;
-            var mark = new Rect(r.x + r.width * .42f, r.y + 117, r.width * .50f, 241);
-            Shape(new Rect(mark.x + 12, mark.y + 4, 90, 90), WithAlpha(Cream, .16f), 45);
-            Shape(new Rect(mark.x + 56, mark.y + 19, 67, 67), new Color(.27f, .49f, .49f), 34);
-            Rule(mark.x, mark.y + 118, Mathf.Min(172, mark.width), new Color(.71f, .79f, .69f));
-            Text(new Rect(mark.x, mark.y + 127, mark.width, 58), content.socialButton, Face.Serif, 41, Cream);
-            Text(new Rect(mark.x + 3, mark.y + 197, mark.width - 6, 29), content.socialSubtitle, Face.System, 15, new Color(.76f, .83f, .80f));
+            DrawFeed(r);
+        }
+
+        class PostRect
+        {
+            public Rect UserRect;
+            public Rect ContentRect;
+            public Rect SeparatorRect;
+        }
+
+        float CalcAllPostsHeight(PostSO[] Posts, Vector2 StartingPosition, float Width, out List<PostRect> PostsRects)
+        {
+            float OutAllPostsHeight = 0;
+            const float IntervalBetweenPosts = 24;
+            const float IntervalBetweenContentAndCreator = 12;
+            const float PostPadding = 16;
+            PostsRects = new List<PostRect>();
+
+            GUIStyle CreatorStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 15,
+                fontStyle = FontStyle.Bold,
+                wordWrap = true
+            };
+
+            GUIStyle ContentStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 14,
+                wordWrap = true,
+                richText = true
+            };
+
+            for (int i = 0; i < Posts.Length; i++)
+            {
+                PostSO Post = Posts[i];
+                PostRect CurrentPostRect = new PostRect();
+
+                float CardHeight = PostPadding * 2;
+
+                float CreatorHeight = CreatorStyle.CalcHeight(new GUIContent(Post.Account.fullName), Width - (PostPadding * 2));
+                float ContentHeight = ContentStyle.CalcHeight(new GUIContent(Post.text), Width - (PostPadding * 2));
+
+                CurrentPostRect.UserRect = new Rect(StartingPosition.x + PostPadding + 10.0f, StartingPosition.y + OutAllPostsHeight + PostPadding, Width - (PostPadding * 2), CreatorHeight);
+                CardHeight += CreatorHeight + IntervalBetweenContentAndCreator + ContentHeight;
+
+                CurrentPostRect.ContentRect = new Rect(StartingPosition.x + PostPadding, CurrentPostRect.UserRect.y + CreatorHeight + IntervalBetweenContentAndCreator, Width - (PostPadding * 2), ContentHeight);
+
+                CurrentPostRect.SeparatorRect = new Rect(StartingPosition.x, StartingPosition.y + OutAllPostsHeight + CardHeight + (IntervalBetweenPosts * 0.5f), Width, 1);
+
+                OutAllPostsHeight += CardHeight + IntervalBetweenPosts;
+
+                PostsRects.Add(CurrentPostRect);
+            }
+
+            return OutAllPostsHeight;
+        }
+
+        void DrawFeed(Rect r)
+        {
+            Fill(r, DesktopGlass);
+
+            AYSGame GameDefinition = FindFirstObjectByType<AYSGame>();
+            if (GameDefinition == null) return;
+
+            float ContentWidth = r.size.x * 0.3f;
+            float HeightInitialOffset = 150.0f;
+
+            bool DrawUserPanel = CurrentlySelectedUser != null;
+
+            List<PostRect> PostRects = new List<PostRect>();
+
+            Rect ContentScrollBox = new Rect(
+                r.size.x * 0.5f - (DrawUserPanel ? ContentWidth + 50.0f : ContentWidth * 0.5f),
+                HeightInitialOffset,
+                ContentWidth + 50.0f,
+                r.size.y - HeightInitialOffset
+            );
+
+            float AllPostsHeight = CalcAllPostsHeight(GameDefinition.CurrentFeed.Posts, new Vector2(0, 0), ContentWidth, out PostRects);
+
+            SocialScroll = GUI.BeginScrollView(
+                ContentScrollBox,
+                SocialScroll,
+                new Rect(0, 0, ContentWidth, AllPostsHeight),
+                GUIStyle.none,
+                GUIStyle.none
+            );
+
+            GUIStyle CreatorStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 15,
+                fontStyle = FontStyle.Bold,
+                normal = { textColor = WebInk }
+            };
+
+            GUIStyle ContentStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 14,
+                wordWrap = true,
+                richText = true,
+                normal = { textColor = WebInk }
+            };
+
+            for (int i = 0; i < GameDefinition.CurrentFeed.Posts.Length; i++)
+            {
+                PostSO Post = GameDefinition.CurrentFeed.Posts[i];
+
+                Rect CardRect = new Rect(
+                    0,
+                    PostRects[i].UserRect.y - 16,
+                    ContentWidth,
+                    PostRects[i].ContentRect.yMax - PostRects[i].UserRect.y + 32
+                );
+
+                EditorGUI.DrawRect(CardRect, new UnityEngine.Color(0.12f, 0.14f, 0.19f, 0.35f));
+
+                Rect AvatarRect = new Rect(
+                    PostRects[i].UserRect.x - 10.0f,
+                    PostRects[i].UserRect.y + 1,
+                    5,
+                    18
+                );
+
+                EditorGUI.DrawRect(AvatarRect, SotialSeparator);
+
+                GUI.Label(PostRects[i].UserRect, Post.Account.fullName, CreatorStyle);
+
+                if (Hit(PostRects[i].UserRect))
+                {
+                    CurrentlySelectedUser = Post.Account;
+                }
+
+                GUI.Label(PostRects[i].ContentRect, Post.text, ContentStyle);
+
+                if (i < GameDefinition.CurrentFeed.Posts.Length - 1)
+                {
+                    EditorGUI.DrawRect(PostRects[i].SeparatorRect, SotialSeparator);
+                }
+            }
+
+            GUI.EndScrollView();
+
+            if (DrawUserPanel)
+            {
+                EditorGUI.DrawRect(
+                    new Rect(r.size.x * 0.5f, HeightInitialOffset, 1, ContentScrollBox.height),
+                    SotialSeparator
+                );
+
+                Rect UserDisplayInfoRect = new Rect(
+                    r.size.x * 0.5f + 40.0f,
+                    HeightInitialOffset,
+                    ContentWidth,
+                    r.size.y - (HeightInitialOffset * 2.0f)
+                );
+
+                DrawUserProfile(UserDisplayInfoRect, CurrentlySelectedUser);
+            }
+        }
+
+        void DrawUserProfile(Rect r, AccountSO User)
+        {
+            float Padding = 20.0f;
+            float CurrentY = r.y + Padding;
+
+            GUIStyle NameStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 24,
+                normal = { textColor = WebInk }
+            };
+
+            Rect NameRect = new Rect(r.x + Padding, CurrentY, r.width - (Padding * 2.0f), 35);
+            GUI.Label(NameRect, User.fullName, NameStyle);
+
+            CurrentY += 55.0f;
+
+            GUIStyle DescriptionStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 14,
+                wordWrap = true,
+                normal = { textColor = WebInk }
+            };
+
+            float DescriptionHeight = DescriptionStyle.CalcHeight(new GUIContent(User.description), r.width - (Padding * 2.0f));
+            Rect DescriptionRect = new Rect(r.x + Padding, CurrentY, r.width - (Padding * 2.0f), DescriptionHeight);
+            GUI.Label(DescriptionRect, User.description, DescriptionStyle);
+
+            CurrentY += DescriptionHeight + 30.0f;
+
+            GUIStyle FollowersStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 16,
+                fontStyle = FontStyle.Bold,
+                normal = { textColor = WebInk }
+            };
+
+            Rect FollowersRect = new Rect(r.x + Padding, CurrentY, r.width - (Padding * 2.0f), 30);
+            GUI.Label(FollowersRect, User.followers.ToString("N0") + " Followers", FollowersStyle);
         }
     }
 }

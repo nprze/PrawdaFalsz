@@ -8,7 +8,7 @@ namespace AreYouSure
     public sealed partial class AYSHud
     {
         enum PhonePage { Lock, Home, Notifications, Sms, Feed, Profile, Incoming, Comments }
-        enum PcPage { Desktop, Results, Article, Document, Search, SearchPlaceholder, ResearchArchive, WeatherReport, WikiArticle, NewsArticle, Sotial }
+        enum PcPage { Desktop, Results, Article, Document, Search, SearchPlaceholder, ResearchArchive, WeatherReport, WikiArticle, NewsArticle, Social }
         PhonePage phonePage;
         AYSStation deviceOpen;
         Vector2 readerScroll;
@@ -70,7 +70,7 @@ namespace AreYouSure
         }
 
         internal string ReadStage07InputState() =>
-            $"{game.Station?.source}|{phonePage}|{(pcSocialOpen?PcPage.Sotial:pcPage)}|{newspaperZoom}|{game.Channel}|{game.Round.evidence.Count}|{fragment}|{game.audioRig.RadioVolume:F3}";
+            $"{game.Station?.source}|{phonePage}|{(pcSocialOpen?PcPage.Social:pcPage)}|{newspaperZoom}|{game.Channel}|{game.Round.evidence.Count}|{fragment}|{game.audioRig.RadioVolume:F3}";
 
         internal bool DeviceBack()
         {
