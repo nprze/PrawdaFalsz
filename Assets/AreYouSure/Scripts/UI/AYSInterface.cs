@@ -205,9 +205,12 @@ namespace AreYouSure
             switch(source)
             {
                 case Source.Phone: keys=new[]{"LPM","Scroll","Esc"};labels=new[]{"Otwórz / zaznacz","Przewiń","Wróć"};break;
-                case Source.Computer when !PcDesktopVisible&&pcPage==PcPage.Search:
+                case Source.Computer when PcVisiblePage==PcPage.Search:
                     keys=new[]{browser.clickKey,browser.scrollKey};
                     labels=new[]{browser.openResultHint,browser.scrollHint};break;
+                case Source.Computer when PcVisiblePage==PcPage.Sotial:
+                    keys=new[]{browser.backKey};
+                    labels=new[]{browser.backHint};break;
                 case Source.Computer:
                     keys=new[]{browser.clickKey,browser.scrollKey,browser.backKey};
                     labels=new[]{browser.openItemHint,browser.scrollHint,browser.backHint};break;

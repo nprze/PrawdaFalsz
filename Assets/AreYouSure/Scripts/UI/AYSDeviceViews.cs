@@ -8,7 +8,7 @@ namespace AreYouSure
     public sealed partial class AYSHud
     {
         enum PhonePage { Lock, Home, Notifications, Sms, Feed, Profile, Incoming, Comments }
-        enum PcPage { Desktop, Results, Article, Document, Search, SearchPlaceholder, ResearchArchive, WeatherReport, WikiArticle, NewsArticle }
+        enum PcPage { Desktop, Results, Article, Document, Search, SearchPlaceholder, ResearchArchive, WeatherReport, WikiArticle, NewsArticle, Sotial }
         PhonePage phonePage;
         AYSStation deviceOpen;
         Vector2 readerScroll;
@@ -33,6 +33,7 @@ namespace AreYouSure
             deviceOpen=station;
             phonePage=PhonePage.Lock;
             ResetPcBrowser();
+            pcSocialOpen=false;
             newspaperZoom=false;
             enlargedStory=null;
             photographed=-1;
@@ -51,6 +52,7 @@ namespace AreYouSure
         internal void PreviewPcPage(int page)
         {
             if(deviceOpen!=game.Station)ResetView(game.Station);
+            pcSocialOpen=false;
             var preview=(PcPage)Mathf.Clamp(page,0,3);
             if(preview==PcPage.Desktop)
             {
@@ -68,7 +70,7 @@ namespace AreYouSure
         }
 
         internal string ReadStage07InputState() =>
-            $"{game.Station?.source}|{phonePage}|{pcPage}|{newspaperZoom}|{game.Channel}|{game.Round.evidence.Count}|{fragment}|{game.audioRig.RadioVolume:F3}";
+            $"{game.Station?.source}|{phonePage}|{(pcSocialOpen?PcPage.Sotial:pcPage)}|{newspaperZoom}|{game.Channel}|{game.Round.evidence.Count}|{fragment}|{game.audioRig.RadioVolume:F3}";
 
         internal bool DeviceBack()
         {
@@ -82,6 +84,11 @@ namespace AreYouSure
                         phonePage==PhonePage.Home?PhonePage.Lock:PhonePage.Home);
                     return true;
                 case Source.Computer:
+                    if(pcSocialOpen)
+                    {
+                        SetPcSocialOpen(false);
+                        return true;
+                    }
                     if(PcDesktopVisible)return false;
                     if(pcPage==PcPage.Search)return true;
                     if(!PcHistory(-1))GoPc(PcPage.Desktop,game.Channel);

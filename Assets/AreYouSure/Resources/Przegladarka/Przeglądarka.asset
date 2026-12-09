@@ -23,6 +23,8 @@ MonoBehaviour:
   browserButton: "Przegl\u0105darka"
   archiveButton: Archiwum
   documentsButton: Dokumenty
+  socialButton: "Epic Sotial Media\u2122"
+  socialSubtitle: Sum socials
   browserTitle: "Przesmyk \xB7 Przegl\u0105darka lokalna"
   documentBrowserTitle: Dokument otwarty w Przesmyku
   searchTab: Szukaj

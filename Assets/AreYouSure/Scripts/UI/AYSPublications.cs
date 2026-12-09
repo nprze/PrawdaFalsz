@@ -9,8 +9,9 @@ namespace AreYouSure
         static readonly Color DesktopPaper=new(.967f,.962f,.928f), WebInk=new(.13f,.165f,.16f), WebLink=new(.12f,.33f,.40f);
         static readonly Color GazetteInk=new(.15f,.145f,.117f), GazetteRule=new(.27f,.25f,.19f,.43f);
         static readonly Color NewsRed=new(.43f,.19f,.165f);
-        bool pcBrowserMinimized;
-        bool PcDesktopVisible=>pcPage==PcPage.Desktop||pcBrowserMinimized;
+        bool pcBrowserMinimized,pcSocialOpen;
+        PcPage PcVisiblePage=>pcSocialOpen?PcPage.Sotial:pcBrowserMinimized?PcPage.Desktop:pcPage;
+        bool PcDesktopVisible=>PcVisiblePage==PcPage.Desktop;
         AYSBrowserContent browserContent;
         AYSBrowserContent BrowserContent => browserContent ? browserContent :
             browserContent=Resources.Load<AYSBrowserContent>("Przegladarka/Przeglądarka");
@@ -22,8 +23,16 @@ namespace AreYouSure
 
         void OpenPcBrowser()
         {
+            pcSocialOpen=false;
             if(pcBrowserMinimized)SetPcBrowserMinimized(false);
             else GoPc(PcPage.Search,game.Channel);
+        }
+
+        void SetPcSocialOpen(bool open)
+        {
+            pcSocialOpen=open;
+            if(open&&ActivePcTab!=null)pcBrowserMinimized=true;
+            ChangedView(resetReaderScroll:false);
         }
 
         void Computer(float w,float h)
@@ -39,13 +48,26 @@ namespace AreYouSure
             Fill(bar,DesktopGlass);
             Rule(bar.x,bar.y,bar.width,Cream);
             if(QuietButton(new Rect(r.x+9,r.yMax-32,106,26),content.desktopButton,Icon.Home,DesktopInk,new Color(.59f,.69f,.67f),true,PcDesktopVisible)&&!PcDesktopVisible)
-                SetPcBrowserMinimized(true);
+            {
+                if(pcSocialOpen)SetPcSocialOpen(false);
+                else SetPcBrowserMinimized(true);
+            }
             if(pcPage!=PcPage.Desktop&&QuietButton(new Rect(r.x+126,r.yMax-32,153,26),content.browserButton,Icon.Globe,DesktopInk,new Color(.62f,.72f,.68f),true,!pcBrowserMinimized))
                 OpenPcBrowser();
             Text(new Rect(r.xMax-84,r.yMax-31,67,23),content.desktopClock,Face.Mono,13,DesktopInk,false,TextAnchor.MiddleRight);
             if(QuietButton(new Rect(r.xMax+4,r.y+3,31,31),"",Icon.Close,Cream,Petrol))game.ExitStation();
-            if(PcDesktopVisible)PcDesktop(r);
-            else Browser(r);
+            switch(PcVisiblePage)
+            {
+                case PcPage.Desktop:
+                    PcDesktop(r);
+                    break;
+                case PcPage.Sotial:
+                    PcSotial(r);
+                    break;
+                default:
+                    Browser(r);
+                    break;
+            }
             StageEntrance(new Rect(r.x+2,r.y+2,r.width-4,r.height-40));
         }
 
@@ -53,8 +75,8 @@ namespace AreYouSure
         {
             var content=BrowserContent;
             float x=r.x+26,y=r.y+23;
-            string[] app={content.browserButton,content.archiveButton,content.documentsButton};
-            Icon[] icons={Icon.Globe,Icon.Archive,Icon.Paper};
+            string[] app={content.browserButton,content.archiveButton,content.documentsButton,content.socialButton};
+            Icon[] icons={Icon.Globe,Icon.Archive,Icon.Paper,Icon.Comments};
             for(int i=0;i<app.Length;i++)
             {
                 var cell=new Rect(x,y+i*89,119,76);
@@ -63,11 +85,12 @@ namespace AreYouSure
                 Stroke(glyph,new Color(.51f,.64f,.60f));
                 Glyph(icons[i],new Rect(glyph.x+4,glyph.y+4,25,25),Cream);
                 if(cell.Contains(Event.current.mousePosition))Fill(new Rect(cell.x,cell.y+41,cell.width,26),new Color(.09f,.18f,.22f,.79f));
-                Text(new Rect(cell.x,cell.y+41,cell.width,25),app[i],Face.System,14,Cream,true,TextAnchor.MiddleCenter);
+                Text(new Rect(cell.x,cell.y+41,cell.width,25),app[i],Face.System,i==3?13:14,Cream,true,TextAnchor.MiddleCenter);
                 if(Hit(cell))
                 {
                     if(i==0)OpenPcBrowser();
                     else if(i==1)GoPc(PcPage.Results,1);
+                    else if(i==3)SetPcSocialOpen(true);
                     else
                     {
                         int chosen=0;
@@ -351,5 +374,15 @@ namespace AreYouSure
             ChangedView();
         }
 
+        void PcSotial(Rect r)
+        {
+            var content=BrowserContent;
+            var mark = new Rect(r.x + r.width * .42f, r.y + 117, r.width * .50f, 241);
+            Shape(new Rect(mark.x + 12, mark.y + 4, 90, 90), WithAlpha(Cream, .16f), 45);
+            Shape(new Rect(mark.x + 56, mark.y + 19, 67, 67), new Color(.27f, .49f, .49f), 34);
+            Rule(mark.x, mark.y + 118, Mathf.Min(172, mark.width), new Color(.71f, .79f, .69f));
+            Text(new Rect(mark.x, mark.y + 127, mark.width, 58), content.socialButton, Face.Serif, 41, Cream);
+            Text(new Rect(mark.x + 3, mark.y + 197, mark.width - 6, 29), content.socialSubtitle, Face.System, 15, new Color(.76f, .83f, .80f));
+        }
     }
 }

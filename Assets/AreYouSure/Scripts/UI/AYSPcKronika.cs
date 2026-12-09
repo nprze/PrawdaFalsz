@@ -4,76 +4,117 @@ namespace AreYouSure
 {
     public sealed partial class AYSHud
     {
-        static readonly Color KronikaPaper = new(.987f,.982f,.965f);
-        static readonly Color KronikaInk = new(.115f,.102f,.094f);
-        static readonly Color KronikaMuted = new(.362f,.317f,.269f);
-        static readonly Color KronikaAccent = new(.624f,.301f,.086f);
-        static readonly Color KronikaMark = new(.961f,.755f,.314f);
-        static readonly Color KronikaRule = new(.825f,.787f,.717f);
+        static readonly Color KronikaMasthead = Color32From(193, 69, 25);
+        static readonly Color KronikaYellow = Color32From(245, 220, 0);
+        static readonly Color KronikaAdRed = Color32From(231, 61, 43);
+        static readonly Color KronikaImageBorder = Color32From(190, 195, 197);
 
         void PcNewsPage(Rect view)
         {
-            var content = BrowserContent;
-            var article = content.news;
-            Fill(view,KronikaPaper);
-            if(!article)return;
+            var article = BrowserContent.news;
+            Fill(view, Color.white);
+            if (!article) return;
 
-            const float headerHeight = 61, categoryY = 84, sectionGap = 25;
-            float width = view.width-17;
-            float articleWidth = Mathf.Min(width-64,1000);
-            float x = (width-articleWidth)*.5f;
-            float bodyWidth = Mathf.Min(articleWidth,790);
-            int titleSize = ReaderSize(42), leadSize = ReaderSize(21), headingSize = ReaderSize(23), bodySize = ReaderSize(17);
-            float categoryHeight = Mathf.Max(22,Height(article.category,articleWidth,Face.System,14,true));
-            float titleY = categoryY+categoryHeight+6;
-            float titleHeight = Height(article.title,articleWidth,Face.System,titleSize,true);
-            float metadataY = titleY+titleHeight+10;
-            string metadata = $"{article.author}   {content.bylineSeparator}   {article.publicationDate}";
-            float metadataHeight = Height(metadata,articleWidth-14,Face.System,ReaderSize(14));
-            float leadY = metadataY+metadataHeight+26;
-            float leadHeight = Height(article.lead,articleWidth,Face.System,leadSize,true);
-            var image = new Rect(x,leadY+leadHeight+18,articleWidth,articleWidth*.50f);
-            float captionHeight = Height(article.illustrationCaption,articleWidth,Face.System,ReaderSize(13));
-            float bodyY = article.illustration?image.yMax+captionHeight+29:leadY+leadHeight+sectionGap;
-            float pageHeight = bodyY+12;
-            foreach(var section in article.sections)
-                pageHeight += Height(section.heading,bodyWidth,Face.System,headingSize,true)
-                    +Height(section.body,bodyWidth,Face.System,bodySize)+sectionGap;
+            const float designWidth = 1366, headerHeight = 55;
+            const float mainX = 86, mainRight = 946, rightImageX = 1007, rightImageWidth = 303;
+            const float textX = 98, blockGap = 22;
+            float width = view.width - 17;
+            float scale = Mathf.Min(width / designWidth, 1);
+            float left = (width - designWidth * scale) * .5f;
 
-            var tab = ActivePcTab;
-            tab.newsScroll = GUI.BeginScrollView(view,tab.newsScroll,new Rect(0,0,width,Mathf.Max(view.height,pageHeight)));
-            Fill(new Rect(0,0,width,headerHeight),Color.white);
-            Rule(0,headerHeight,width,KronikaRule);
-            var mark = new Rect(x,13,35,35);
-            Shape(mark,KronikaMark,7);
-            Glyph(Icon.Feed,new Rect(mark.x+7,mark.y+7,21,21),KronikaInk);
-            Text(new Rect(mark.xMax+10,0,articleWidth-45,headerHeight),article.brand,Face.System,26,KronikaInk,true,TextAnchor.MiddleLeft);
+            Rect At(float x, float y, float w, float h) => new(left + x * scale, y * scale, w * scale, h * scale);
+            int Size(float points) => Mathf.Max(1, Mathf.RoundToInt(points * scale));
 
-            Text(new Rect(x,categoryY,articleWidth,categoryHeight),article.category,Face.System,14,KronikaAccent,true);
-            Text(new Rect(x,titleY,articleWidth,titleHeight),article.title,Face.System,titleSize,KronikaInk,true);
-            Fill(new Rect(x,metadataY,3,metadataHeight),KronikaMark);
-            Text(new Rect(x+12,metadataY,articleWidth-14,metadataHeight),metadata,Face.System,ReaderSize(14),KronikaMuted);
-            Rule(x,metadataY+metadataHeight+13,articleWidth,KronikaRule);
-            Text(new Rect(x,leadY,articleWidth,leadHeight),article.lead,Face.System,leadSize,KronikaInk,true);
-
-            if(article.illustration)
+            int titleSize = ReaderSize(Size(51)), bodySize = ReaderSize(Size(19));
+            float titleY = article.topAd ? 193 : 86;
+            float categoryHeight = string.IsNullOrEmpty(article.category) ? 0 :
+                Height(article.category, (mainRight - mainX) * scale, Face.Sans, bodySize, true) / scale + 4;
+            float titleHeight = Height(article.title, (mainRight - 92) * scale, Face.Sans, titleSize, true) / scale;
+            float bylineY = titleY + categoryHeight + titleHeight + 10;
+            float leadY = bylineY + 78;
+            float textWidth = (mainRight - textX) * scale;
+            float leadHeight = Height(article.lead, textWidth, Face.Sans, bodySize) / scale;
+            float bodyStart = leadY + leadHeight + blockGap;
+            float bodyEnd = bodyStart;
+            foreach (var section in article.sections)
             {
-                GUI.DrawTexture(image,article.illustration,ScaleMode.ScaleAndCrop);
-                Text(new Rect(x,image.yMax+7,articleWidth,captionHeight),article.illustrationCaption,
-                    Face.System,ReaderSize(13),KronikaMuted);
+                if (!string.IsNullOrEmpty(section.heading))
+                    bodyEnd += Height(section.heading, textWidth, Face.Sans, bodySize, true) / scale;
+                bodyEnd += Height(section.body, textWidth, Face.Sans, bodySize) / scale + blockGap;
             }
 
-            float y = bodyY;
-            foreach(var section in article.sections)
+            float sidebarY = titleY + 49;
+            float imageY = sidebarY + (article.sideAd ? 222 : 0);
+            float imageHeight = article.illustration ? rightImageWidth * article.illustration.height / article.illustration.width : 0;
+            float captionHeight = article.illustration && !string.IsNullOrEmpty(article.illustrationCaption)
+                ? Height(article.illustrationCaption, rightImageWidth * scale, Face.Sans, Size(13)) / scale + 7 : 0;
+            float sidebarEnd = imageY + imageHeight + captionHeight;
+            float pageHeight = (Mathf.Max(bodyEnd, sidebarEnd) + 35) * scale;
+            var tab = ActivePcTab;
+            tab.newsScroll = GUI.BeginScrollView(view, tab.newsScroll, new Rect(0, 0, width, Mathf.Max(view.height, pageHeight)));
+
+            Fill(new Rect(0, 0, width, headerHeight * scale), KronikaMasthead);
+            if (article.logo) DrawNewsTexture(At(57, -11, 211, 86), article.logo);
+            else Text(At(57, 0, 209, headerHeight), article.brand, Face.Serif, Size(33), KronikaYellow, false, TextAnchor.MiddleLeft);
+            Fill(At(274, 31, 449, 2), KronikaYellow);
+            DrawNewsTexture(At(757, 8, 465, 43), article.taglineFrame);
+            Text(At(765, 8, 449, 43), article.tagline, Face.Serif, Size(24), KronikaYellow, false, TextAnchor.MiddleCenter);
+            DrawNewsTexture(At(1247, 12, 34, 34), article.searchIcon);
+            DrawNewsTexture(At(1303, 13, 31, 35), article.profileIcon);
+
+            if (article.topAd)
             {
-                float headingHeight = Height(section.heading,bodyWidth,Face.System,headingSize,true);
-                float bodyHeight = Height(section.body,bodyWidth,Face.System,bodySize);
-                Text(new Rect(x,y,bodyWidth,headingHeight),section.heading,Face.System,headingSize,KronikaInk,true);
-                y += headingHeight;
-                Text(new Rect(x,y,bodyWidth,bodyHeight),section.body,Face.System,bodySize,KronikaInk);
-                y += bodyHeight+sectionGap;
+                DrawNewsTexture(At(77, 87, 1169, 80), article.topAd);
+                DrawNewsTexture(At(928, 76, 402, 65), article.topAdFrame);
+                Text(At(932, 76, 394, 65), article.topAdText, Face.System, Size(24), KronikaAdRed, true, TextAnchor.MiddleCenter);
+            }
+
+            Text(At(mainX, titleY, mainRight - mainX, categoryHeight), article.category, Face.Sans, bodySize, Color.black, true);
+            Text(At(92, titleY + categoryHeight, mainRight - 92, titleHeight), article.title, Face.Sans, titleSize, Color.black, true);
+            DrawNewsTexture(At(mainX, bylineY, 275, 33), article.authorBackground);
+            float authorX = article.authorBackground ? 134 : mainX;
+            Text(At(authorX, bylineY, 355 - authorX, 33), article.author, Face.Sans, Size(17), Color.black, false, TextAnchor.MiddleLeft);
+            Text(At(mainX, bylineY + 46, 290, 19), article.publicationDate, Face.Sans, Size(13), Color.black);
+
+            DrawNewsTexture(At(719, bylineY + 9, 227, 43), article.metricsBackground);
+            Text(At(771, bylineY + 9, 47, 43), article.viewCount, Face.Sans, Size(17), Color.black, false, TextAnchor.MiddleCenter);
+            Text(At(890, bylineY + 9, 47, 43), article.likeCount, Face.Sans, Size(17), Color.black, false, TextAnchor.MiddleCenter);
+            Text(At(textX, leadY, mainRight - textX, leadHeight), article.lead, Face.Sans, bodySize, Color.black);
+
+            float y = bodyStart;
+            foreach (var section in article.sections)
+            {
+                if (!string.IsNullOrEmpty(section.heading))
+                {
+                    float headingHeight = Height(section.heading, textWidth, Face.Sans, bodySize, true) / scale;
+                    Text(At(textX, y, mainRight - textX, headingHeight), section.heading, Face.Sans, bodySize, Color.black, true);
+                    y += headingHeight;
+                }
+                float bodyHeight = Height(section.body, textWidth, Face.Sans, bodySize) / scale;
+                Text(At(textX, y, mainRight - textX, bodyHeight), section.body, Face.Sans, bodySize, Color.black);
+                y += bodyHeight + blockGap;
+            }
+
+            if (article.sideAd)
+            {
+                DrawNewsTexture(At(997, sidebarY, 310, 172), article.sideAd);
+                DrawNewsTexture(At(1152, sidebarY + 116, 173, 75), article.sideAdFrame);
+                Text(At(1157, sidebarY + 117, 163, 70), article.sideAdText, Face.Serif, Size(26), KronikaAdRed, true, TextAnchor.MiddleCenter);
+            }
+            if (article.illustration)
+            {
+                var image = At(rightImageX, imageY, rightImageWidth, imageHeight);
+                DrawNewsTexture(image, article.illustration);
+                Stroke(image, KronikaImageBorder, 2 * scale);
+                Text(At(rightImageX, imageY + imageHeight + 7, rightImageWidth, captionHeight),
+                    article.illustrationCaption, Face.Sans, Size(13), Color.black);
             }
             GUI.EndScrollView();
+        }
+
+        static void DrawNewsTexture(Rect rect, Texture2D texture)
+        {
+            if (texture) GUI.DrawTexture(rect, texture);
         }
     }
 }

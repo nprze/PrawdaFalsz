@@ -31,6 +31,10 @@ namespace AreYouSure
         public string archiveButton;
         [Tooltip("Podpis ikony dokumentów na pulpicie.")]
         public string documentsButton;
+        [Tooltip("Nazwa aplikacji społecznościowej pod ikoną pulpitu i na jej ekranie.")]
+        public string socialButton;
+        [Tooltip("Podpis na ekranie testowym aplikacji społecznościowej.")]
+        public string socialSubtitle;
         [Tooltip("Tytuł na pasku okna przy przeglądaniu stron.")]
         public string browserTitle;
         [Tooltip("Tytuł na pasku okna po otwarciu widoku dokumentu.")]

@@ -51,12 +51,11 @@ MonoBehaviour:
     destination: 1
     address: 
     icon: 8
-  - site: Kronika Doliny
-    title: "Co roz\u015Bwietli\u0142o niebo nad Dolin\u0105?"
-    description: "Relacje mieszka\u0144c\xF3w, komunikat obserwatorium i ustalenia
-      w sprawie zdj\u0119cia krateru."
+  - site: Onat
+    title: "Afera o zmiany kolorów mapach. Czy to rządowy spisek!?"
+    description: "Zmiana kolorów na mapach pogodowych wywołała dyskusję wśród internautów."
     destination: 3
-    address: kronika.dolina.local/rozblysk
+    address:
     icon: 5
   - site: "Stacja P\xF3\u0142noc"
     title: "Zapis z kamery p\xF3\u0142nocnej"

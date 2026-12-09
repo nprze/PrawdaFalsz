@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ca9bef491d75864296f396c31acbd1a, type: 3}
+  m_Name: Post1
+  m_EditorClassIdentifier: Assembly-CSharp::AYSSotialPost
+  Content: "Prezenter pogody ma sie\u0107 hoteli w gda\u0144sku. Mo\u017Ce te 'Pomy\u0142ki'
+    w prognozie pogody wcale takimi 'pomy\u0142kami' nie by\u0142y..."
+  LikesNumber: 2000000
+  Creator: {fileID: 11400000, guid: 65855904e2df4a341bdbb390aac652e2, type: 2}
