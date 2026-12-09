@@ -1,0 +1,7 @@
+Szablon następnych scenariuszy jest w Meteoryt.json. Pola i zgodność formatów obsługuje wspólny ScenarioData.
+
+Projekt Mamut
+Syntetyczny materiał, deepfake, fałszywy autorytet. Dowody porównujące wizerunek lub film wymagają źródła wizualnego.
+
+Bunt przeciwko robotom
+Cherry picking, propaganda, algorytmy i polaryzacja. Dowód wymagający wykresu należy przydzielać tylko kompatybilnemu źródłu wizualnemu.

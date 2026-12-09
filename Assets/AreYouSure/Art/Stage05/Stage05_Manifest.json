@@ -1,0 +1,572 @@
+{
+  "assets": [
+    {
+      "node": "S05G_Linen_Bedroom",
+      "old": [
+        "SM_Bedroom_Drape_Left",
+        "SM_Bedroom_Drape_Right",
+        "SM_Bedroom_WindowTextiles_Bracket_1",
+        "SM_Bedroom_WindowTextiles_Bracket_2",
+        "SM_Bedroom_WindowTextiles_CurtainRod",
+        "SM_Bedroom_WindowTextiles_Photo",
+        "SM_Bedroom_WindowTextiles_Photo_Landscape",
+        "SM_Bedroom_WindowTextiles_Photo_MatBoard",
+        "SM_Bedroom_WindowTextiles_Photo_Print",
+        "SM_Bedroom_WindowTextiles_Photo_WoodFrame",
+        "SM_Bedroom_WindowTextiles_Sill_Plant",
+        "SM_Bedroom_WindowTextiles_Sill_Plant_Leaf_01",
+        "SM_Bedroom_WindowTextiles_Sill_Plant_Leaf_02",
+        "SM_Bedroom_WindowTextiles_Sill_Plant_Leaf_03",
+        "SM_Bedroom_WindowTextiles_Sill_Plant_Leaf_04",
+        "SM_Bedroom_WindowTextiles_Sill_Plant_Leaf_05",
+        "SM_Bedroom_WindowTextiles_Sill_Plant_Leaf_06",
+        "SM_Bedroom_WindowTextiles_Sill_Plant_Leaf_07",
+        "SM_Bedroom_WindowTextiles_Sill_Plant_Leaf_08",
+        "SM_Bedroom_WindowTextiles_Sill_Plant_Leaf_09",
+        "SM_Bedroom_WindowTextiles_Sill_Plant_Leaf_10",
+        "SM_Bedroom_WindowTextiles_Sill_Plant_Leaf_11",
+        "SM_Bedroom_WindowTextiles_Sill_Plant_Leaf_12",
+        "SM_Bedroom_WindowTextiles_Sill_Plant_Pot",
+        "SM_Bedroom_WindowTextiles_Sill_Plant_PottingSoil",
+        "SM_Bedroom_WindowTextiles_Sill_Plant_Stem_1",
+        "SM_Bedroom_WindowTextiles_Sill_Plant_Stem_10",
+        "SM_Bedroom_WindowTextiles_Sill_Plant_Stem_11",
+        "SM_Bedroom_WindowTextiles_Sill_Plant_Stem_12",
+        "SM_Bedroom_WindowTextiles_Sill_Plant_Stem_2",
+        "SM_Bedroom_WindowTextiles_Sill_Plant_Stem_3",
+        "SM_Bedroom_WindowTextiles_Sill_Plant_Stem_4",
+        "SM_Bedroom_WindowTextiles_Sill_Plant_Stem_5",
+        "SM_Bedroom_WindowTextiles_Sill_Plant_Stem_6",
+        "SM_Bedroom_WindowTextiles_Sill_Plant_Stem_7",
+        "SM_Bedroom_WindowTextiles_Sill_Plant_Stem_8",
+        "SM_Bedroom_WindowTextiles_Sill_Plant_Stem_9"
+      ],
+      "meshes": {
+        "S05G_Linen_Bedroom_Sheer": 18592,
+        "S05G_Linen_Bedroom_Solid": 4220
+      },
+      "triangles": 22812
+    },
+    {
+      "node": "S05G_Linen_Living",
+      "old": [
+        "SM_LivingRoom_CafeCurtain_Left",
+        "SM_LivingRoom_CafeCurtain_Right",
+        "SM_LivingRoom_Decor_Curtain_Rod",
+        "SM_LivingRoom_Decor_RodBracket_1",
+        "SM_LivingRoom_Decor_RodBracket_2",
+        "SM_LivingRoom_Decor_RodBracket_3",
+        "SM_LivingRoom_HeavyCurtain_Left",
+        "SM_LivingRoom_HeavyCurtain_Right"
+      ],
+      "meshes": {
+        "S05G_Linen_Living_Sheer": 18592,
+        "S05G_Linen_Living_Solid": 4860
+      },
+      "triangles": 23452
+    },
+    {
+      "node": "S05G_Linen_Kitchen",
+      "old": [],
+      "meshes": {
+        "S05G_Linen_Kitchen_Sheer": 18592,
+        "S05G_Linen_Kitchen_Solid": 3900
+      },
+      "triangles": 22492
+    },
+    {
+      "node": "S05G_Linen_Bath",
+      "old": [],
+      "meshes": {
+        "S05G_Linen_Bath_Sheer": 18592,
+        "S05G_Linen_Bath_Solid": 3900
+      },
+      "triangles": 22492
+    },
+    {
+      "node": "S05G_KitchenPendant",
+      "old": [],
+      "meshes": {
+        "S05G_KitchenPendant_Solid": 3580
+      },
+      "triangles": 3580
+    },
+    {
+      "node": "S05G_DeskFan",
+      "old": [],
+      "meshes": {
+        "S05G_DeskFan_Solid": 16048,
+        "S05_FanRotor.001_Solid": 3348
+      },
+      "triangles": 19396
+    },
+    {
+      "node": "S05G_NPC_Marta",
+      "old": [],
+      "meshes": {
+        "S05_Marta_Chest.001_Solid": 1704,
+        "S05_Marta_Head.001_Solid": 8164,
+        "S05_Marta_Elbow_L.001_Solid": 496,
+        "S05_Marta_Elbow_L_Hand.001_Solid": 3064,
+        "S05_Marta_Upper_L.001_Solid": 428,
+        "S05_Marta_Elbow_R.001_Solid": 496,
+        "S05_Marta_Elbow_R_Hand.001_Solid": 3064,
+        "S05_Marta_Upper_R.001_Solid": 428,
+        "S05G_NPC_Marta_Solid": 2624
+      },
+      "triangles": 20468
+    },
+    {
+      "node": "S05G_NPC_Kamil",
+      "old": [],
+      "meshes": {
+        "S05_Kamil_Chest.001_Solid": 1540,
+        "S05_Kamil_Head.001_Solid": 7964,
+        "S05_Kamil_Elbow_L.001_Solid": 496,
+        "S05_Kamil_Elbow_L_Hand.001_Solid": 3064,
+        "S05_Kamil_Upper_L.001_Solid": 428,
+        "S05_Kamil_Elbow_R.001_Solid": 496,
+        "S05_Kamil_Elbow_R_Hand.001_Solid": 3064,
+        "S05_Kamil_Upper_R.001_Solid": 428,
+        "S05G_NPC_Kamil_Solid": 2624
+      },
+      "triangles": 20104
+    }
+  ],
+  "materials": [
+    {
+      "name": "MAT_S04_Coat_Kamil",
+      "map": "Woven",
+      "color": [
+        0.32549,
+        0.37255,
+        0.38431
+      ],
+      "rough": 0.8700000047683716,
+      "metal": 0.0,
+      "emission": 0.0,
+      "normal": 0.12479999661445618,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_Coat_Marta",
+      "map": "Woven",
+      "color": [
+        0.43922,
+        0.31765,
+        0.28627
+      ],
+      "rough": 0.8799999952316284,
+      "metal": 0.0,
+      "emission": 0.0,
+      "normal": 0.12479999661445618,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_Copper",
+      "map": "BrushedMetal",
+      "color": [
+        0.65882,
+        0.47451,
+        0.30196
+      ],
+      "rough": 0.3199999928474426,
+      "metal": 0.75,
+      "emission": 0.0,
+      "normal": 0.15600000321865082,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_EyeWhite",
+      "map": "",
+      "color": [
+        0.83922,
+        0.8,
+        0.72941
+      ],
+      "rough": 0.7300000190734863,
+      "metal": 0.0,
+      "emission": 0.0,
+      "normal": 0.2,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_FanMetal",
+      "map": "BrushedMetal",
+      "color": [
+        0.64314,
+        0.6549,
+        0.63529
+      ],
+      "rough": 0.4000000059604645,
+      "metal": 0.7400000095367432,
+      "emission": 0.0,
+      "normal": 0.1013999953866005,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_Footwear",
+      "map": "BakPlastic",
+      "color": [
+        0.23922,
+        0.21569,
+        0.20392
+      ],
+      "rough": 0.7900000214576721,
+      "metal": 0.0,
+      "emission": 0.0,
+      "normal": 0.12479999661445618,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_Graphite",
+      "map": "BakPlastic",
+      "color": [
+        0.21961,
+        0.24314,
+        0.23137
+      ],
+      "rough": 0.5799999833106995,
+      "metal": 0.0,
+      "emission": 0.0,
+      "normal": 0.17159999907016754,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_Hair_Kamil",
+      "map": "",
+      "color": [
+        0.16078,
+        0.1451,
+        0.13333
+      ],
+      "rough": 0.8799999952316284,
+      "metal": 0.0,
+      "emission": 0.0,
+      "normal": 0.2,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_Hair_Marta",
+      "map": "Woven",
+      "color": [
+        0.31373,
+        0.2,
+        0.16863
+      ],
+      "rough": 0.8600000143051147,
+      "metal": 0.0,
+      "emission": 0.0,
+      "normal": 0.12479999661445618,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_Iris",
+      "map": "",
+      "color": [
+        0.27843,
+        0.23137,
+        0.2
+      ],
+      "rough": 0.6200000047683716,
+      "metal": 0.0,
+      "emission": 0.0,
+      "normal": 0.2,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_IvoryInk",
+      "map": "",
+      "color": [
+        0.80784,
+        0.77647,
+        0.67843
+      ],
+      "rough": 0.6000000238418579,
+      "metal": 0.0,
+      "emission": 0.0,
+      "normal": 0.2,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_Knit_Kamil",
+      "map": "Woven",
+      "color": [
+        0.4549,
+        0.41961,
+        0.33333
+      ],
+      "rough": 0.8799999952316284,
+      "metal": 0.0,
+      "emission": 0.0,
+      "normal": 0.12479999661445618,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_Knit_Marta",
+      "map": "Woven",
+      "color": [
+        0.73333,
+        0.61569,
+        0.46275
+      ],
+      "rough": 0.8799999952316284,
+      "metal": 0.0,
+      "emission": 0.0,
+      "normal": 0.12479999661445618,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_LampIvory",
+      "map": "Enamel",
+      "color": [
+        0.89804,
+        0.81176,
+        0.67451
+      ],
+      "rough": 0.5099999904632568,
+      "metal": 0.0,
+      "emission": 0.11999999731779099,
+      "normal": 0.1013999953866005,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_LampWarm",
+      "map": "",
+      "color": [
+        1.0,
+        0.90196,
+        0.72157
+      ],
+      "rough": 0.47999998927116394,
+      "metal": 0.0,
+      "emission": 0.2199999988079071,
+      "normal": 0.2,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_LinenEdge",
+      "map": "Woven",
+      "color": [
+        0.77255,
+        0.7098,
+        0.61569
+      ],
+      "rough": 0.8700000047683716,
+      "metal": 0.0,
+      "emission": 0.0,
+      "normal": 0.11700000613927841,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_LinenFilter",
+      "map": "Woven",
+      "color": [
+        0.83529,
+        0.78824,
+        0.6902
+      ],
+      "rough": 0.8700000047683716,
+      "metal": 0.0,
+      "emission": 0.07000000029802322,
+      "normal": 0.12479999661445618,
+      "trans": 0.18000000715255737
+    },
+    {
+      "name": "MAT_S04_OldMint",
+      "map": "Enamel",
+      "color": [
+        0.54902,
+        0.61176,
+        0.58431
+      ],
+      "rough": 0.5899999737739563,
+      "metal": 0.0,
+      "emission": 0.0,
+      "normal": 0.1013999953866005,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_PaleEnamel",
+      "map": "Enamel",
+      "color": [
+        0.87451,
+        0.83922,
+        0.74902
+      ],
+      "rough": 0.3100000023841858,
+      "metal": 0.05999999865889549,
+      "emission": 0.0,
+      "normal": 0.1404000073671341,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_PaleSteel",
+      "map": "BrushedMetal",
+      "color": [
+        0.71765,
+        0.71373,
+        0.65882
+      ],
+      "rough": 0.28999999165534973,
+      "metal": 0.7599999904632568,
+      "emission": 0.0,
+      "normal": 0.18719999492168427,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_Pants_Kamil",
+      "map": "Woven",
+      "color": [
+        0.25882,
+        0.2902,
+        0.31765
+      ],
+      "rough": 0.8799999952316284,
+      "metal": 0.0,
+      "emission": 0.0,
+      "normal": 0.12479999661445618,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_Pants_Marta",
+      "map": "Woven",
+      "color": [
+        0.23529,
+        0.25098,
+        0.25098
+      ],
+      "rough": 0.8600000143051147,
+      "metal": 0.0,
+      "emission": 0.0,
+      "normal": 0.12479999661445618,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_Rubber",
+      "map": "BakPlastic",
+      "color": [
+        0.16471,
+        0.16863,
+        0.16078
+      ],
+      "rough": 0.8399999737739563,
+      "metal": 0.0,
+      "emission": 0.0,
+      "normal": 0.202799990773201,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_Seam_Kamil",
+      "map": "Woven",
+      "color": [
+        0.25098,
+        0.29804,
+        0.30588
+      ],
+      "rough": 0.8999999761581421,
+      "metal": 0.0,
+      "emission": 0.0,
+      "normal": 0.12479999661445618,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_Seam_Marta",
+      "map": "Woven",
+      "color": [
+        0.29412,
+        0.23137,
+        0.2
+      ],
+      "rough": 0.9100000262260437,
+      "metal": 0.0,
+      "emission": 0.0,
+      "normal": 0.12479999661445618,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_SkinShade_Kamil",
+      "map": "",
+      "color": [
+        0.5098,
+        0.31765,
+        0.25882
+      ],
+      "rough": 0.8100000023841858,
+      "metal": 0.0,
+      "emission": 0.0,
+      "normal": 0.2,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_SkinShade_Marta",
+      "map": "",
+      "color": [
+        0.56078,
+        0.34118,
+        0.29412
+      ],
+      "rough": 0.7900000214576721,
+      "metal": 0.0,
+      "emission": 0.0,
+      "normal": 0.2,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_Skin_Kamil",
+      "map": "",
+      "color": [
+        0.60392,
+        0.40392,
+        0.3098
+      ],
+      "rough": 0.7300000190734863,
+      "metal": 0.0,
+      "emission": 0.0,
+      "normal": 0.2,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_Skin_Marta",
+      "map": "",
+      "color": [
+        0.71765,
+        0.50196,
+        0.38431
+      ],
+      "rough": 0.699999988079071,
+      "metal": 0.0,
+      "emission": 0.0,
+      "normal": 0.2,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_Sole",
+      "map": "",
+      "color": [
+        0.18824,
+        0.17255,
+        0.16078
+      ],
+      "rough": 0.8899999856948853,
+      "metal": 0.0,
+      "emission": 0.0,
+      "normal": 0.2,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_WalnutFrame",
+      "map": "Walnut",
+      "color": [
+        0.47451,
+        0.32157,
+        0.22353
+      ],
+      "rough": 0.5899999737739563,
+      "metal": 0.0,
+      "emission": 0.0,
+      "normal": 0.21060000360012054,
+      "trans": 0.0
+    }
+  ]
+}

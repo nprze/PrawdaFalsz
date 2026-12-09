@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51a2d990bf13f644eb489bc12fe5260f, type: 3}
+  m_Name: Sketchbook
+  m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSStyleProfile
+  strength: 0.82
+  softness: 0.23
+  contrast: 0.47
+  shadowStrength: 0.27
+  ambient: 1.31
+  shadowTint: {r: 0.83, g: 0.89, b: 1, a: 1}
+  midTint: {r: 1, g: 0.97, b: 0.92, a: 1}
+  highlightTint: {r: 1, g: 0.96, b: 0.86, a: 1}
+  dither: 0.14
+  grain: 0.71
+  edge: 0.15
+  pixelation: 0
+  paletteReduction: 0.13
+  ink: 0.32
+  edgeWidth: 5

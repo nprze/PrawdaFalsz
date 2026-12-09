@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51a2d990bf13f644eb489bc12fe5260f, type: 3}
+  m_Name: C_Cinematic_Retro
+  m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSStyleProfile
+  strength: 0.42
+  softness: 0.24
+  contrast: 0.21
+  shadowStrength: 0.59
+  ambient: 0.89
+  shadowTint: {r: 0.81, g: 0.94, b: 1.04, a: 1}
+  midTint: {r: 1.02, g: 1, b: 0.95, a: 1}
+  highlightTint: {r: 1.05, g: 1.02, b: 0.97, a: 1}
+  dither: 0.03
+  grain: 0.25
+  edge: 0
+  pixelation: 0
+  paletteReduction: 0
+  ink: 0
+  edgeWidth: 5

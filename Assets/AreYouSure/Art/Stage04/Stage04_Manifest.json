@@ -1,0 +1,1936 @@
+{
+  "assets": [
+    {
+      "name": "Armchair",
+      "room": "Salon",
+      "node": "S04G_Armchair",
+      "old": [
+        "SM_LivingRoom_Armchair_01"
+      ],
+      "references": [
+        "02_Salon/Armchair/Web_living.jpg"
+      ],
+      "hooks": [],
+      "triangles": 13584,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "BaseCabinet",
+      "room": "Kuchnia",
+      "node": "S04G_BaseCabinet",
+      "old": [
+        "SM_Kitchen_EastCabinets_BaseModule_1_Door_BowHandle",
+        "SM_Kitchen_EastCabinets_BaseModule_1_Door_Front",
+        "SM_Kitchen_EastCabinets_BaseModule_1_Door_HandlePost_1",
+        "SM_Kitchen_EastCabinets_BaseModule_1_Door_HandlePost_2",
+        "SM_Kitchen_EastCabinets_BaseModule_1_Door_Panel",
+        "SM_Kitchen_EastCabinets_BaseModule_2_Drawer_1_BowHandle",
+        "SM_Kitchen_EastCabinets_BaseModule_2_Drawer_1_Front",
+        "SM_Kitchen_EastCabinets_BaseModule_2_Drawer_1_HandlePost_1",
+        "SM_Kitchen_EastCabinets_BaseModule_2_Drawer_1_HandlePost_2",
+        "SM_Kitchen_EastCabinets_BaseModule_2_Drawer_1_Panel",
+        "SM_Kitchen_EastCabinets_BaseModule_2_Drawer_2_BowHandle",
+        "SM_Kitchen_EastCabinets_BaseModule_2_Drawer_2_Front",
+        "SM_Kitchen_EastCabinets_BaseModule_2_Drawer_2_HandlePost_1",
+        "SM_Kitchen_EastCabinets_BaseModule_2_Drawer_2_HandlePost_2",
+        "SM_Kitchen_EastCabinets_BaseModule_2_Drawer_2_Panel",
+        "SM_Kitchen_EastCabinets_BaseModule_2_Drawer_3_BowHandle",
+        "SM_Kitchen_EastCabinets_BaseModule_2_Drawer_3_Front",
+        "SM_Kitchen_EastCabinets_BaseModule_2_Drawer_3_HandlePost_1",
+        "SM_Kitchen_EastCabinets_BaseModule_2_Drawer_3_HandlePost_2",
+        "SM_Kitchen_EastCabinets_BaseModule_2_Drawer_3_Panel",
+        "SM_Kitchen_EastCabinets_BaseModule_3_Door_BowHandle",
+        "SM_Kitchen_EastCabinets_BaseModule_3_Door_Front",
+        "SM_Kitchen_EastCabinets_BaseModule_3_Door_HandlePost_1",
+        "SM_Kitchen_EastCabinets_BaseModule_3_Door_HandlePost_2",
+        "SM_Kitchen_EastCabinets_BaseModule_3_Door_Panel",
+        "SM_Kitchen_EastCabinets_BaseModule_4_Door_BowHandle",
+        "SM_Kitchen_EastCabinets_BaseModule_4_Door_Front",
+        "SM_Kitchen_EastCabinets_BaseModule_4_Door_HandlePost_1",
+        "SM_Kitchen_EastCabinets_BaseModule_4_Door_HandlePost_2",
+        "SM_Kitchen_EastCabinets_BaseModule_4_Door_Panel",
+        "SM_Kitchen_EastCabinets_BaseModule_5_Door_BowHandle",
+        "SM_Kitchen_EastCabinets_BaseModule_5_Door_Front",
+        "SM_Kitchen_EastCabinets_BaseModule_5_Door_HandlePost_1",
+        "SM_Kitchen_EastCabinets_BaseModule_5_Door_HandlePost_2",
+        "SM_Kitchen_EastCabinets_BaseModule_5_Door_Panel",
+        "SM_Kitchen_EastCabinets_BaseModule_6_Door_BowHandle",
+        "SM_Kitchen_EastCabinets_BaseModule_6_Door_Front",
+        "SM_Kitchen_EastCabinets_BaseModule_6_Door_HandlePost_1",
+        "SM_Kitchen_EastCabinets_BaseModule_6_Door_HandlePost_2",
+        "SM_Kitchen_EastCabinets_BaseModule_6_Door_Panel"
+      ],
+      "references": [
+        "03_Kuchnia/DiningTable/Web_kitchen.jpg"
+      ],
+      "hooks": [],
+      "triangles": 2892,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Bathtub",
+      "room": "Łazienka",
+      "node": "S04G_Bathtub",
+      "old": [
+        "SM_Bathroom_Bathtub_01_ApronEnd",
+        "SM_Bathroom_Bathtub_01_ApronFront",
+        "SM_Bathroom_Bathtub_01_CastBath",
+        "SM_Bathroom_Bathtub_01_DrainCollar",
+        "SM_Bathroom_Bathtub_01_DrainStopper",
+        "SM_Bathroom_Bathtub_01_OverFlow",
+        "SM_Bathroom_Bathtub_01_PanelAccessPlate",
+        "SM_Bathroom_Bathtub_01_Support_1_1",
+        "SM_Bathroom_Bathtub_01_Support_1_2",
+        "SM_Bathroom_Bathtub_01_Support_2_1",
+        "SM_Bathroom_Bathtub_01_Support_2_2",
+        "SM_Bathroom_Bathtub_01_ToeRecess"
+      ],
+      "references": [
+        "05_Lazienka/Bathtub/EnamelBath_Profile.jpg",
+        "05_Lazienka/Bathtub/Web_bath.jpg"
+      ],
+      "hooks": [],
+      "triangles": 8060,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Bed",
+      "room": "Gabinet",
+      "node": "S04G_Bed",
+      "old": [
+        "SM_Bedroom_Bed_01"
+      ],
+      "references": [
+        "01_Sypialnia/Bed/Web_bedroom_set.jpg"
+      ],
+      "hooks": [],
+      "triangles": 9728,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "BedsideTable",
+      "room": "Gabinet",
+      "node": "S04G_BedsideTable",
+      "old": [
+        "SM_Bedroom_Nightstand_01"
+      ],
+      "references": [
+        "01_Sypialnia/BedsideTable/Web_bedroom_set.jpg"
+      ],
+      "hooks": [],
+      "triangles": 4524,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Bench",
+      "room": "Hol",
+      "node": "S04G_Bench",
+      "old": [
+        "SM_Hallway_Bench_01",
+        "SM_Hallway_Bench_Cushion",
+        "SM_Hallway_Bench_Leg_1_1",
+        "SM_Hallway_Bench_Leg_1_2",
+        "SM_Hallway_Bench_Leg_2_1",
+        "SM_Hallway_Bench_Leg_2_2",
+        "SM_Hallway_Bench_Slat_1",
+        "SM_Hallway_Bench_Slat_2",
+        "SM_Hallway_Bench_Slat_3",
+        "SM_Hallway_Bench_Slat_4"
+      ],
+      "references": [
+        "04_Hol/Bench/Web_hall.jpg",
+        "04_Hol/Bench/UserRef_01_crop.jpg"
+      ],
+      "hooks": [],
+      "triangles": 1888,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Books",
+      "room": "Gabinet",
+      "node": "S04G_Books",
+      "old": [
+        "SM_Bedroom_Desk_Detail_BookStack_1",
+        "SM_Bedroom_Desk_Detail_BookStack_2",
+        "SM_Bedroom_Desk_Detail_BookStack_3",
+        "SM_Bedroom_Desk_Detail_BookStack_4"
+      ],
+      "references": [
+        "01_Sypialnia/Books/UserRef_04_crop.jpg"
+      ],
+      "hooks": [],
+      "triangles": 4256,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Bookshelf",
+      "room": "Gabinet",
+      "node": "S04G_Bookshelf",
+      "old": [
+        "SM_Bedroom_Bookcase_01"
+      ],
+      "references": [
+        "01_Sypialnia/Bed/Web_bedroom_set.jpg",
+        "00_ArtDirection/UserReference_02.jpg"
+      ],
+      "hooks": [],
+      "triangles": 4000,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "CeilingLamp",
+      "room": "Hol",
+      "node": "S04G_CeilingLamp",
+      "old": [
+        "SM_Hallway_CeilingLamp_Canopy",
+        "SM_Hallway_CeilingLamp_Housing",
+        "SM_Hallway_CeilingLamp_Opal",
+        "SM_Hallway_CeilingLamp_Stem"
+      ],
+      "references": [
+        "06_Architektura/CeilingLamp/UserRef_01_crop.jpg",
+        "06_Architektura/CeilingLamp/UserRef_02_crop.jpg"
+      ],
+      "hooks": [],
+      "triangles": 2596,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "CoffeeTable",
+      "room": "Salon",
+      "node": "S04G_CoffeeTable",
+      "old": [
+        "SM_LivingRoom_CoffeeTable_01"
+      ],
+      "references": [
+        "02_Salon/CoffeeTable/Web_living.jpg"
+      ],
+      "hooks": [],
+      "triangles": 1084,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "CRT_Monitor",
+      "room": "Gabinet",
+      "node": "S04G_CRT_Monitor",
+      "old": [
+        "INT_Computer_01_Legend",
+        "INT_Computer_01_PedestalBase",
+        "INT_Computer_01_SideVent_1_1",
+        "INT_Computer_01_SideVent_1_2",
+        "INT_Computer_01_SideVent_1_3",
+        "INT_Computer_01_SideVent_1_4",
+        "INT_Computer_01_SideVent_1_5",
+        "INT_Computer_01_SideVent_1_6",
+        "INT_Computer_01_SideVent_1_7",
+        "INT_Computer_01_SideVent_1_8",
+        "INT_Computer_01_SideVent_1_9",
+        "INT_Computer_01_SideVent_3_1",
+        "INT_Computer_01_SideVent_3_2",
+        "INT_Computer_01_SideVent_3_3",
+        "INT_Computer_01_SideVent_3_4",
+        "INT_Computer_01_SideVent_3_5",
+        "INT_Computer_01_SideVent_3_6",
+        "INT_Computer_01_SideVent_3_7",
+        "INT_Computer_01_SideVent_3_8",
+        "INT_Computer_01_SideVent_3_9",
+        "INT_Computer_01_SwivelPivot",
+        "INT_Computer_01_TopVents",
+        "PC_Monitor_Body",
+        "PC_Monitor_Buttons",
+        "PC_Monitor_Glass",
+        "PC_Monitor_PowerLED",
+        "PC_Monitor_Screen"
+      ],
+      "references": [
+        "01_Sypialnia/CRT_Monitor/Web_pc.png",
+        "01_Sypialnia/CRT_Monitor/UserRef_03_crop.jpg"
+      ],
+      "hooks": [
+        {
+          "mesh": "S04V_CRT_Monitor_PC_Monitor_Screen",
+          "original": "PC_Monitor_Screen",
+          "pivot": "S04P_CRT_Monitor_PC_Monitor_Screen"
+        }
+      ],
+      "triangles": 11190,
+      "primitiveMeshes": 3,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "CRT_TV",
+      "room": "Salon",
+      "node": "S04G_CRT_TV",
+      "old": [
+        "INT_TV_01"
+      ],
+      "references": [
+        "02_Salon/CRT_TV/CRTDatabase_0.jpg",
+        "02_Salon/CRT_TV/CRTDatabase_1.jpg",
+        "02_Salon/CRT_TV/CRTDatabase_2.jpg"
+      ],
+      "hooks": [
+        {
+          "mesh": "S04V_CRT_TV_TV_Screen",
+          "original": "TV_Screen",
+          "pivot": "S04P_CRT_TV_TV_Screen"
+        }
+      ],
+      "triangles": 9711,
+      "primitiveMeshes": 3,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Curtains",
+      "room": "Hol",
+      "node": "S04G_Curtains",
+      "old": [
+        "SM_Hallway_Curtain_Plate_1",
+        "SM_Hallway_Curtain_Plate_2",
+        "SM_Hallway_Curtain_Plate_3",
+        "SM_Hallway_Curtain_Rod",
+        "SM_Hallway_Curtain_RodCap_1",
+        "SM_Hallway_Curtain_RodCap_2",
+        "SM_Hallway_Curtain_WallBracket_1",
+        "SM_Hallway_Curtain_WallBracket_2",
+        "SM_Hallway_Curtain_WallBracket_3",
+        "SM_Hallway_Window_Linen_Left",
+        "SM_Hallway_Window_Linen_Left_BottomHem",
+        "SM_Hallway_Window_Linen_Left_TopHem",
+        "SM_Hallway_Window_Linen_Right",
+        "SM_Hallway_Window_Linen_Right_BottomHem",
+        "SM_Hallway_Window_Linen_Right_TopHem",
+        "Window_Curtain_Left",
+        "Window_Curtain_Left_BottomHem",
+        "Window_Curtain_Left_Eye_1",
+        "Window_Curtain_Left_Eye_2",
+        "Window_Curtain_Left_Eye_3",
+        "Window_Curtain_Left_Eye_4",
+        "Window_Curtain_Left_Eye_5",
+        "Window_Curtain_Left_Ring_1",
+        "Window_Curtain_Left_Ring_2",
+        "Window_Curtain_Left_Ring_3",
+        "Window_Curtain_Left_Ring_4",
+        "Window_Curtain_Left_Ring_5",
+        "Window_Curtain_Left_TopHem",
+        "Window_Curtain_Right",
+        "Window_Curtain_Right_BottomHem",
+        "Window_Curtain_Right_Eye_1",
+        "Window_Curtain_Right_Eye_2",
+        "Window_Curtain_Right_Eye_3",
+        "Window_Curtain_Right_Eye_4",
+        "Window_Curtain_Right_Eye_5",
+        "Window_Curtain_Right_Ring_1",
+        "Window_Curtain_Right_Ring_2",
+        "Window_Curtain_Right_Ring_3",
+        "Window_Curtain_Right_Ring_4",
+        "Window_Curtain_Right_Ring_5",
+        "Window_Curtain_Right_TopHem"
+      ],
+      "references": [
+        "06_Architektura/Curtains/UserRef_02_crop.jpg",
+        "04_Hol/InteractiveWindow/UserRef_02_crop.jpg"
+      ],
+      "hooks": [],
+      "triangles": 31808,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Desk",
+      "room": "Gabinet",
+      "node": "S04G_Desk",
+      "old": [
+        "SM_Bedroom_Desk_01"
+      ],
+      "references": [
+        "01_Sypialnia/Desk/Web_desk.jpg",
+        "01_Sypialnia/Desk/Galerie_side.jpg",
+        "01_Sypialnia/Desk/UserRef_04_crop.jpg"
+      ],
+      "hooks": [],
+      "triangles": 12808,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "DeskLamp",
+      "room": "Gabinet",
+      "node": "S04G_DeskLamp",
+      "old": [
+        "SM_Bedroom_Desk_Detail_AnglepoiseLamp"
+      ],
+      "references": [
+        "01_Sypialnia/DeskLamp/Anglepoise_34.jpg",
+        "01_Sypialnia/DeskLamp/Anglepoise_dimensions.png",
+        "01_Sypialnia/DeskLamp/UserRef_04_crop.jpg"
+      ],
+      "hooks": [],
+      "triangles": 9528,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "DiningChair",
+      "room": "Kuchnia",
+      "node": "S04G_DiningChair",
+      "old": [
+        "SM_Kitchen_DiningTable_01_Chair_A"
+      ],
+      "references": [
+        "03_Kuchnia/DiningChair/Web_kitchen.jpg",
+        "03_Kuchnia/DiningChair/UserRef_02_crop.jpg"
+      ],
+      "hooks": [],
+      "triangles": 1244,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "DiningChair_B",
+      "room": "Kuchnia",
+      "node": "S04G_DiningChair_B",
+      "old": [
+        "SM_Kitchen_DiningTable_01_Chair_B"
+      ],
+      "references": [
+        "03_Kuchnia/DiningChair/Web_kitchen.jpg",
+        "03_Kuchnia/DiningChair/UserRef_02_crop.jpg"
+      ],
+      "hooks": [],
+      "triangles": 1244,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "DiningTable",
+      "room": "Kuchnia",
+      "node": "S04G_DiningTable",
+      "old": [
+        "SM_Kitchen_DiningTable_01_Apron_1",
+        "SM_Kitchen_DiningTable_01_Apron_2",
+        "SM_Kitchen_DiningTable_01_HardwoodTop",
+        "SM_Kitchen_DiningTable_01_RunnerLine_1",
+        "SM_Kitchen_DiningTable_01_RunnerLine_2",
+        "SM_Kitchen_DiningTable_01_RunnerLine_3",
+        "SM_Kitchen_DiningTable_01_RunnerLine_4",
+        "SM_Kitchen_DiningTable_01_TaperLeg_1_1",
+        "SM_Kitchen_DiningTable_01_TaperLeg_1_2",
+        "SM_Kitchen_DiningTable_01_TaperLeg_2_1",
+        "SM_Kitchen_DiningTable_01_TaperLeg_2_2",
+        "SM_Kitchen_DiningTable_01_WovenTableRunner"
+      ],
+      "references": [
+        "03_Kuchnia/DiningTable/Web_kitchen.jpg",
+        "03_Kuchnia/DiningTable/UserRef_02_crop.jpg"
+      ],
+      "hooks": [],
+      "triangles": 1084,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Fence",
+      "room": "Otoczenie",
+      "node": "S04G_Fence",
+      "old": [
+        "SM_Fence_Picket_1_01",
+        "SM_Fence_Picket_1_02",
+        "SM_Fence_Picket_1_03",
+        "SM_Fence_Picket_1_04",
+        "SM_Fence_Picket_1_05",
+        "SM_Fence_Picket_1_06",
+        "SM_Fence_Picket_1_07",
+        "SM_Fence_Picket_1_08",
+        "SM_Fence_Picket_1_09",
+        "SM_Fence_Picket_1_10",
+        "SM_Fence_Picket_1_11",
+        "SM_Fence_Picket_1_12",
+        "SM_Fence_Picket_1_13",
+        "SM_Fence_Picket_1_14",
+        "SM_Fence_Picket_1_15",
+        "SM_Fence_Picket_1_16",
+        "SM_Fence_Picket_1_17",
+        "SM_Fence_Picket_1_18",
+        "SM_Fence_Picket_1_19",
+        "SM_Fence_Picket_1_20",
+        "SM_Fence_Picket_1_21",
+        "SM_Fence_Picket_1_22",
+        "SM_Fence_Picket_2_01",
+        "SM_Fence_Picket_2_02",
+        "SM_Fence_Picket_2_03",
+        "SM_Fence_Picket_2_04",
+        "SM_Fence_Picket_2_05",
+        "SM_Fence_Picket_2_06",
+        "SM_Fence_Picket_2_07",
+        "SM_Fence_Picket_2_08",
+        "SM_Fence_Picket_2_09",
+        "SM_Fence_Picket_2_10",
+        "SM_Fence_Picket_2_11",
+        "SM_Fence_Picket_2_12",
+        "SM_Fence_Picket_2_13",
+        "SM_Fence_Picket_2_14",
+        "SM_Fence_Picket_2_15",
+        "SM_Fence_Picket_2_16",
+        "SM_Fence_Picket_2_17",
+        "SM_Fence_Picket_2_18",
+        "SM_Fence_Picket_2_19",
+        "SM_Fence_Picket_2_20",
+        "SM_Fence_Picket_2_21",
+        "SM_Fence_Picket_2_22",
+        "SM_Fence_Picket_2_23",
+        "SM_Fence_Picket_2_24",
+        "SM_Fence_Picket_2_25",
+        "SM_Fence_Picket_2_26",
+        "SM_Fence_Picket_2_27",
+        "SM_Fence_Picket_2_28",
+        "SM_Fence_Picket_2_29",
+        "SM_Fence_Picket_2_30",
+        "SM_Fence_Picket_2_31",
+        "SM_Fence_Picket_2_32",
+        "SM_Fence_Picket_2_33",
+        "SM_Fence_Picket_2_34",
+        "SM_Fence_Picket_2_35",
+        "SM_Fence_Picket_2_36",
+        "SM_Fence_Picket_2_37",
+        "SM_Fence_Picket_2_38",
+        "SM_Fence_Picket_2_39",
+        "SM_Fence_Post_1_1",
+        "SM_Fence_Post_1_2",
+        "SM_Fence_Post_1_3",
+        "SM_Fence_Post_2_1",
+        "SM_Fence_Post_2_2",
+        "SM_Fence_Post_2_3",
+        "SM_Fence_Post_2_4",
+        "SM_Fence_Post_Cap_1_1",
+        "SM_Fence_Post_Cap_1_2",
+        "SM_Fence_Post_Cap_1_3",
+        "SM_Fence_Post_Cap_2_1",
+        "SM_Fence_Post_Cap_2_2",
+        "SM_Fence_Post_Cap_2_3",
+        "SM_Fence_Post_Cap_2_4",
+        "SM_Fence_Rail_1_1",
+        "SM_Fence_Rail_1_2",
+        "SM_Fence_Rail_2_1",
+        "SM_Fence_Rail_2_2"
+      ],
+      "references": [
+        "07_Otoczenie/Gate/WicketFront.jpg"
+      ],
+      "hooks": [],
+      "triangles": 43912,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "FloorLamp",
+      "room": "Salon",
+      "node": "S04G_FloorLamp",
+      "old": [
+        "SM_LivingRoom_FloorLamp_01"
+      ],
+      "references": [
+        "02_Salon/FloorLamp/Web_living.jpg"
+      ],
+      "hooks": [],
+      "triangles": 3480,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "FrontDoor",
+      "room": "Architektura",
+      "node": "S04G_FrontDoor",
+      "old": [
+        "SM_Door_Entry_Leaf"
+      ],
+      "references": [
+        "04_Hol/FrontDoor/UserRef_01_crop.jpg",
+        "07_Otoczenie/PorchCanopy/TimberPorch.jpg"
+      ],
+      "hooks": [
+        {
+          "mesh": "S04V_FrontDoor_SM_Door_Entry_Leaf",
+          "original": "SM_Door_Entry_Leaf",
+          "pivot": "S04P_FrontDoor_SM_Door_Entry_Leaf"
+        }
+      ],
+      "triangles": 4764,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Gate",
+      "room": "Otoczenie",
+      "node": "S04G_Gate",
+      "old": [
+        "SM_Gate_Leaf_Pivot"
+      ],
+      "references": [
+        "07_Otoczenie/Gate/WicketFront.jpg"
+      ],
+      "hooks": [],
+      "triangles": 7620,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "InteractiveWindow",
+      "room": "Hol",
+      "node": "S04G_InteractiveWindow",
+      "old": [
+        "INT_Window_01"
+      ],
+      "references": [
+        "04_Hol/InteractiveWindow/WoodSection.jpg",
+        "04_Hol/InteractiveWindow/UserRef_02_crop.jpg"
+      ],
+      "hooks": [],
+      "triangles": 12096,
+      "primitiveMeshes": 2,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "InteriorDoor_Bedroom",
+      "room": "Architektura",
+      "node": "S04G_InteriorDoor_Bedroom",
+      "old": [
+        "SM_Door_Bedroom_Leaf"
+      ],
+      "references": [
+        "06_Architektura/InteriorDoor/OakThreePanel.jpg"
+      ],
+      "hooks": [
+        {
+          "mesh": "S04V_InteriorDoor_Bedroom_SM_Door_Bedroom_Leaf",
+          "original": "SM_Door_Bedroom_Leaf",
+          "pivot": "S04P_InteriorDoor_Bedroom_SM_Door_Bedroom_Leaf"
+        }
+      ],
+      "triangles": 4764,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "InteriorDoor_LivingRoom",
+      "room": "Architektura",
+      "node": "S04G_InteriorDoor_LivingRoom",
+      "old": [
+        "SM_Door_LivingRoom_Leaf"
+      ],
+      "references": [
+        "06_Architektura/InteriorDoor/OakThreePanel.jpg"
+      ],
+      "hooks": [
+        {
+          "mesh": "S04V_InteriorDoor_LivingRoom_SM_Door_LivingRoom_Leaf",
+          "original": "SM_Door_LivingRoom_Leaf",
+          "pivot": "S04P_InteriorDoor_LivingRoom_SM_Door_LivingRoom_Leaf"
+        }
+      ],
+      "triangles": 4764,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Jacket",
+      "room": "Hol",
+      "node": "S04G_Jacket",
+      "old": [
+        "SM_Hallway_Coat_Olive_BellowsPocket_1_1",
+        "SM_Hallway_Coat_Olive_BellowsPocket_1_1_Stitch",
+        "SM_Hallway_Coat_Olive_BellowsPocket_1_2",
+        "SM_Hallway_Coat_Olive_BellowsPocket_1_2_Stitch",
+        "SM_Hallway_Coat_Olive_BellowsPocket_2_1",
+        "SM_Hallway_Coat_Olive_BellowsPocket_2_1_Stitch",
+        "SM_Hallway_Coat_Olive_BellowsPocket_2_2",
+        "SM_Hallway_Coat_Olive_BellowsPocket_2_2_Stitch",
+        "SM_Hallway_Coat_Olive_Body",
+        "SM_Hallway_Coat_Olive_Collar_1",
+        "SM_Hallway_Coat_Olive_Collar_3",
+        "SM_Hallway_Coat_Olive_CollarEdge_1",
+        "SM_Hallway_Coat_Olive_CollarEdge_3",
+        "SM_Hallway_Coat_Olive_Cuff_1",
+        "SM_Hallway_Coat_Olive_Cuff_2",
+        "SM_Hallway_Coat_Olive_CuffSeam_1",
+        "SM_Hallway_Coat_Olive_CuffSeam_2",
+        "SM_Hallway_Coat_Olive_CuffSnap_1",
+        "SM_Hallway_Coat_Olive_CuffSnap_2",
+        "SM_Hallway_Coat_Olive_FrontSnap_1",
+        "SM_Hallway_Coat_Olive_FrontSnap_2",
+        "SM_Hallway_Coat_Olive_FrontSnap_3",
+        "SM_Hallway_Coat_Olive_FrontSnap_4",
+        "SM_Hallway_Coat_Olive_FrontSnap_5",
+        "SM_Hallway_Coat_Olive_HangingLoop",
+        "SM_Hallway_Coat_Olive_HemTopstitch",
+        "SM_Hallway_Coat_Olive_PocketFlap_1_1",
+        "SM_Hallway_Coat_Olive_PocketFlap_1_1_Stitch",
+        "SM_Hallway_Coat_Olive_PocketFlap_1_2",
+        "SM_Hallway_Coat_Olive_PocketFlap_1_2_Stitch",
+        "SM_Hallway_Coat_Olive_PocketFlap_2_1",
+        "SM_Hallway_Coat_Olive_PocketFlap_2_1_Stitch",
+        "SM_Hallway_Coat_Olive_PocketFlap_2_2",
+        "SM_Hallway_Coat_Olive_PocketFlap_2_2_Stitch",
+        "SM_Hallway_Coat_Olive_PocketSnap_1_1",
+        "SM_Hallway_Coat_Olive_PocketSnap_1_2",
+        "SM_Hallway_Coat_Olive_PocketSnap_2_1",
+        "SM_Hallway_Coat_Olive_PocketSnap_2_2",
+        "SM_Hallway_Coat_Olive_Sleeve_1",
+        "SM_Hallway_Coat_Olive_Sleeve_2",
+        "SM_Hallway_Coat_Olive_SleeveTopstitch_1",
+        "SM_Hallway_Coat_Olive_SleeveTopstitch_2",
+        "SM_Hallway_Coat_Olive_StormFlap",
+        "SM_Hallway_Coat_Olive_StormFlap_Stitch"
+      ],
+      "references": [
+        "04_Hol/Jacket/OliveJacket_Front.jpg",
+        "04_Hol/CoatRack/Web_hall.jpg"
+      ],
+      "hooks": [],
+      "triangles": 9348,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Jacket_Blue",
+      "room": "Hol",
+      "node": "S04G_Jacket_Blue",
+      "old": [
+        "SM_Hallway_Coat_Blue_Body",
+        "SM_Hallway_Coat_Blue_Collar_1",
+        "SM_Hallway_Coat_Blue_Collar_3",
+        "SM_Hallway_Coat_Blue_CollarEdge_1",
+        "SM_Hallway_Coat_Blue_CollarEdge_3",
+        "SM_Hallway_Coat_Blue_Cuff_1",
+        "SM_Hallway_Coat_Blue_Cuff_2",
+        "SM_Hallway_Coat_Blue_CuffSeam_1",
+        "SM_Hallway_Coat_Blue_CuffSeam_2",
+        "SM_Hallway_Coat_Blue_CuffSnap_1",
+        "SM_Hallway_Coat_Blue_CuffSnap_2",
+        "SM_Hallway_Coat_Blue_HangingLoop",
+        "SM_Hallway_Coat_Blue_HemTopstitch",
+        "SM_Hallway_Coat_Blue_PatchPocket_1",
+        "SM_Hallway_Coat_Blue_PatchPocket_1_Stitch",
+        "SM_Hallway_Coat_Blue_PatchPocket_2",
+        "SM_Hallway_Coat_Blue_PatchPocket_2_Stitch",
+        "SM_Hallway_Coat_Blue_PocketFacing_1",
+        "SM_Hallway_Coat_Blue_PocketFacing_2",
+        "SM_Hallway_Coat_Blue_Sleeve_1",
+        "SM_Hallway_Coat_Blue_Sleeve_2",
+        "SM_Hallway_Coat_Blue_SleeveTopstitch_1",
+        "SM_Hallway_Coat_Blue_SleeveTopstitch_2",
+        "SM_Hallway_Coat_Blue_ZipPull",
+        "SM_Hallway_Coat_Blue_ZipTape",
+        "SM_Hallway_Coat_Blue_ZipTeeth"
+      ],
+      "references": [
+        "04_Hol/Jacket/OliveJacket_Front.jpg",
+        "04_Hol/CoatRack/Web_hall.jpg"
+      ],
+      "hooks": [],
+      "triangles": 9348,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Keyboard",
+      "room": "Gabinet",
+      "node": "S04G_Keyboard",
+      "old": [
+        "PC_Keyboard"
+      ],
+      "references": [
+        "01_Sypialnia/Keyboard/UserRef_03_crop.jpg",
+        "01_Sypialnia/Keyboard/Web_pc.png"
+      ],
+      "hooks": [],
+      "triangles": 16412,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Mouse",
+      "room": "Gabinet",
+      "node": "S04G_Mouse",
+      "old": [
+        "PC_Mouse"
+      ],
+      "references": [
+        "01_Sypialnia/Mouse/Web_pc.png",
+        "01_Sypialnia/Mouse/Web_wiki_pc.jpg"
+      ],
+      "hooks": [],
+      "triangles": 2648,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Mousepad",
+      "room": "Gabinet",
+      "node": "S04G_Mousepad",
+      "old": [
+        "INT_Computer_01_MouseMat"
+      ],
+      "references": [
+        "01_Sypialnia/Mousepad/UserRef_04_crop.jpg"
+      ],
+      "hooks": [],
+      "triangles": 728,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Newspaper",
+      "room": "Kuchnia",
+      "node": "S04G_Newspaper",
+      "old": [
+        "INT_Newspaper_01"
+      ],
+      "references": [
+        "03_Kuchnia/Newspaper/Spread_1998.jpg"
+      ],
+      "hooks": [],
+      "triangles": 19078,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Notebook",
+      "room": "Gabinet",
+      "node": "S04G_Notebook",
+      "old": [
+        "SM_Bedroom_Desk_Detail_SoftNotebook"
+      ],
+      "references": [
+        "01_Sypialnia/Notebook/UserRef_04_crop.jpg"
+      ],
+      "hooks": [],
+      "triangles": 858,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "OfficeChair",
+      "room": "Gabinet",
+      "node": "S04G_OfficeChair",
+      "old": [
+        "SM_Bedroom_TaskChair_01"
+      ],
+      "references": [
+        "01_Sypialnia/OfficeChair/Kovona_34.jpg",
+        "01_Sypialnia/OfficeChair/Kovona_side.jpg"
+      ],
+      "hooks": [],
+      "triangles": 7456,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "PC_Tower",
+      "room": "Gabinet",
+      "node": "S04G_PC_Tower",
+      "old": [
+        "PC_Tower"
+      ],
+      "references": [
+        "01_Sypialnia/PC_Tower/Web_pc.png",
+        "01_Sypialnia/PC_Tower/UserRef_03_crop.jpg"
+      ],
+      "hooks": [],
+      "triangles": 8652,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "PorchCanopy",
+      "room": "Otoczenie",
+      "node": "S04G_PorchCanopy",
+      "old": [
+        "SM_Entrance_Canopy_Brace_1",
+        "SM_Entrance_Canopy_Brace_2",
+        "SM_Entrance_Canopy_Fascia",
+        "SM_Entrance_Canopy_Rafter_1",
+        "SM_Entrance_Canopy_Rafter_2",
+        "SM_Entrance_Canopy_Roof",
+        "SM_Entrance_Canopy_Tile_Course_1",
+        "SM_Entrance_Canopy_Tile_Course_2",
+        "SM_Entrance_Canopy_Tile_Course_3",
+        "SM_Entrance_Canopy_Tile_Course_4",
+        "SM_Entrance_Canopy_Tile_Course_5",
+        "SM_Entrance_Canopy_Tile_Course_6"
+      ],
+      "references": [
+        "07_Otoczenie/PorchCanopy/TimberPorch.jpg"
+      ],
+      "hooks": [],
+      "triangles": 3508,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Radiator_Bathroom",
+      "room": "Architektura",
+      "node": "S04G_Radiator_Bathroom",
+      "old": [
+        "SM_Radiator_Bathroom_Elbow",
+        "SM_Radiator_Bathroom_Fin_01",
+        "SM_Radiator_Bathroom_Fin_02",
+        "SM_Radiator_Bathroom_Fin_03",
+        "SM_Radiator_Bathroom_Fin_04",
+        "SM_Radiator_Bathroom_Fin_05",
+        "SM_Radiator_Bathroom_Header_1",
+        "SM_Radiator_Bathroom_Header_2",
+        "SM_Radiator_Bathroom_Riser",
+        "SM_Radiator_Bathroom_Valve"
+      ],
+      "references": [
+        "06_Architektura/Radiator/UserRef_02_crop.jpg"
+      ],
+      "hooks": [],
+      "triangles": 1440,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Radiator_Bedroom",
+      "room": "Architektura",
+      "node": "S04G_Radiator_Bedroom",
+      "old": [
+        "SM_Radiator_Bedroom_Elbow",
+        "SM_Radiator_Bedroom_Fin_01",
+        "SM_Radiator_Bedroom_Fin_02",
+        "SM_Radiator_Bedroom_Fin_03",
+        "SM_Radiator_Bedroom_Fin_04",
+        "SM_Radiator_Bedroom_Fin_05",
+        "SM_Radiator_Bedroom_Fin_06",
+        "SM_Radiator_Bedroom_Fin_07",
+        "SM_Radiator_Bedroom_Fin_08",
+        "SM_Radiator_Bedroom_Fin_09",
+        "SM_Radiator_Bedroom_Fin_10",
+        "SM_Radiator_Bedroom_Header_1",
+        "SM_Radiator_Bedroom_Header_2",
+        "SM_Radiator_Bedroom_Riser",
+        "SM_Radiator_Bedroom_Valve"
+      ],
+      "references": [
+        "06_Architektura/Radiator/UserRef_02_crop.jpg"
+      ],
+      "hooks": [],
+      "triangles": 2340,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Radiator_Hall",
+      "room": "Architektura",
+      "node": "S04G_Radiator_Hall",
+      "old": [
+        "SM_Radiator_Hall_Elbow",
+        "SM_Radiator_Hall_Fin_01",
+        "SM_Radiator_Hall_Fin_02",
+        "SM_Radiator_Hall_Fin_03",
+        "SM_Radiator_Hall_Fin_04",
+        "SM_Radiator_Hall_Fin_05",
+        "SM_Radiator_Hall_Fin_06",
+        "SM_Radiator_Hall_Fin_07",
+        "SM_Radiator_Hall_Fin_08",
+        "SM_Radiator_Hall_Fin_09",
+        "SM_Radiator_Hall_Fin_10",
+        "SM_Radiator_Hall_Fin_11",
+        "SM_Radiator_Hall_Fin_12",
+        "SM_Radiator_Hall_Fin_13",
+        "SM_Radiator_Hall_Header_1",
+        "SM_Radiator_Hall_Header_2",
+        "SM_Radiator_Hall_Riser",
+        "SM_Radiator_Hall_Valve"
+      ],
+      "references": [
+        "06_Architektura/Radiator/UserRef_02_crop.jpg"
+      ],
+      "hooks": [],
+      "triangles": 2880,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Radiator_LivingRoom",
+      "room": "Architektura",
+      "node": "S04G_Radiator_LivingRoom",
+      "old": [
+        "SM_Radiator_LivingRoom_Elbow",
+        "SM_Radiator_LivingRoom_Fin_01",
+        "SM_Radiator_LivingRoom_Fin_02",
+        "SM_Radiator_LivingRoom_Fin_03",
+        "SM_Radiator_LivingRoom_Fin_04",
+        "SM_Radiator_LivingRoom_Fin_05",
+        "SM_Radiator_LivingRoom_Fin_06",
+        "SM_Radiator_LivingRoom_Fin_07",
+        "SM_Radiator_LivingRoom_Fin_08",
+        "SM_Radiator_LivingRoom_Fin_09",
+        "SM_Radiator_LivingRoom_Fin_10",
+        "SM_Radiator_LivingRoom_Fin_11",
+        "SM_Radiator_LivingRoom_Fin_12",
+        "SM_Radiator_LivingRoom_Fin_13",
+        "SM_Radiator_LivingRoom_Header_1",
+        "SM_Radiator_LivingRoom_Header_2",
+        "SM_Radiator_LivingRoom_Riser",
+        "SM_Radiator_LivingRoom_Valve"
+      ],
+      "references": [
+        "06_Architektura/Radiator/UserRef_02_crop.jpg"
+      ],
+      "hooks": [],
+      "triangles": 2880,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Radio",
+      "room": "Kuchnia",
+      "node": "S04G_Radio",
+      "old": [
+        "INT_Radio_01"
+      ],
+      "references": [
+        "03_Kuchnia/Radio/Web_radio.jpg"
+      ],
+      "hooks": [
+        {
+          "mesh": "S04V_Radio_Radio_FrequencyPointer",
+          "original": "Radio_FrequencyPointer",
+          "pivot": "S04P_Radio_Radio_FrequencyPointer"
+        },
+        {
+          "mesh": "S04V_Radio_Radio_TuningKnob",
+          "original": "Radio_TuningKnob",
+          "pivot": "S04P_Radio_Radio_TuningKnob"
+        }
+      ],
+      "triangles": 17007,
+      "primitiveMeshes": 4,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Refrigerator",
+      "room": "Kuchnia",
+      "node": "S04G_Refrigerator",
+      "old": [
+        "SM_Kitchen_Refrigerator_01"
+      ],
+      "references": [
+        "03_Kuchnia/Refrigerator/Web_kitchen.jpg"
+      ],
+      "hooks": [],
+      "triangles": 3620,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Sink_Bathroom",
+      "room": "Łazienka",
+      "node": "S04G_Sink_Bathroom",
+      "old": [
+        "SM_Bathroom_Vanity_01_CeramicBasin",
+        "SM_Bathroom_Vanity_01_DoorFace",
+        "SM_Bathroom_Vanity_01_DoorPull",
+        "SM_Bathroom_Vanity_01_DrawerFace",
+        "SM_Bathroom_Vanity_01_DrawerPull",
+        "SM_Bathroom_Vanity_01_Foot_1_1",
+        "SM_Bathroom_Vanity_01_Foot_1_2",
+        "SM_Bathroom_Vanity_01_Foot_2_1",
+        "SM_Bathroom_Vanity_01_Foot_2_2",
+        "SM_Bathroom_Vanity_01_Side_1",
+        "SM_Bathroom_Vanity_01_Side_2",
+        "SM_Bathroom_Vanity_01_WasteFitting"
+      ],
+      "references": [
+        "05_Lazienka/Sink/Web_bath.jpg"
+      ],
+      "hooks": [],
+      "triangles": 4396,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Sink_Kitchen",
+      "room": "Kuchnia",
+      "node": "S04G_Sink_Kitchen",
+      "old": [
+        "SM_Kitchen_EastCabinets_InsetSink"
+      ],
+      "references": [
+        "03_Kuchnia/Sink/Web_kitchen.jpg"
+      ],
+      "hooks": [],
+      "triangles": 7020,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Smartphone",
+      "room": "Gabinet",
+      "node": "S04G_Smartphone",
+      "old": [
+        "INT_Phone_01"
+      ],
+      "references": [
+        "01_Sypialnia/Smartphone/Pixel5_diagram.png"
+      ],
+      "hooks": [
+        {
+          "mesh": "S04V_Smartphone_Phone_Screen",
+          "original": "Phone_Screen",
+          "pivot": "S04P_Smartphone_Phone_Screen"
+        }
+      ],
+      "triangles": 7510,
+      "primitiveMeshes": 3,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Sofa",
+      "room": "Salon",
+      "node": "S04G_Sofa",
+      "old": [
+        "SM_LivingRoom_Sofa_01"
+      ],
+      "references": [
+        "02_Salon/Sofa/Web_living.jpg",
+        "02_Salon/Sofa/UserRef_02_crop.jpg"
+      ],
+      "hooks": [],
+      "triangles": 34772,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Stove",
+      "room": "Kuchnia",
+      "node": "S04G_Stove",
+      "old": [
+        "SM_Kitchen_Range_01"
+      ],
+      "references": [
+        "03_Kuchnia/Stove/Web_kitchen.jpg"
+      ],
+      "hooks": [],
+      "triangles": 12456,
+      "primitiveMeshes": 2,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "StreetLamp",
+      "room": "Otoczenie",
+      "node": "S04G_StreetLamp",
+      "old": [
+        "SM_StreetLamp_Arm_Inner",
+        "SM_StreetLamp_Arm_Outer",
+        "SM_StreetLamp_Base",
+        "SM_StreetLamp_Collar",
+        "SM_StreetLamp_Diffuser",
+        "SM_StreetLamp_Finial",
+        "SM_StreetLamp_Hood",
+        "SM_StreetLamp_Pole"
+      ],
+      "references": [
+        "07_Otoczenie/StreetLamp/Ampera_Official.jpg"
+      ],
+      "hooks": [],
+      "triangles": 10180,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Toilet",
+      "room": "Łazienka",
+      "node": "S04G_Toilet",
+      "old": [
+        "SM_Bathroom_Toilet_01"
+      ],
+      "references": [
+        "05_Lazienka/Toilet/Web_bath.jpg"
+      ],
+      "hooks": [],
+      "triangles": 4952,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "TV_Cabinet",
+      "room": "Salon",
+      "node": "S04G_TV_Cabinet",
+      "old": [
+        "SM_LivingRoom_MediaConsole_01_BackPanel",
+        "SM_LivingRoom_MediaConsole_01_BottomShelf",
+        "SM_LivingRoom_MediaConsole_01_Divider_1",
+        "SM_LivingRoom_MediaConsole_01_Divider_2",
+        "SM_LivingRoom_MediaConsole_01_Door_1",
+        "SM_LivingRoom_MediaConsole_01_Door_2",
+        "SM_LivingRoom_MediaConsole_01_DoorField_1",
+        "SM_LivingRoom_MediaConsole_01_DoorField_2",
+        "SM_LivingRoom_MediaConsole_01_DoorPull_1",
+        "SM_LivingRoom_MediaConsole_01_DoorPull_2",
+        "SM_LivingRoom_MediaConsole_01_Shelf",
+        "SM_LivingRoom_MediaConsole_01_TaperLeg_1_1",
+        "SM_LivingRoom_MediaConsole_01_TaperLeg_1_2",
+        "SM_LivingRoom_MediaConsole_01_TaperLeg_2_1",
+        "SM_LivingRoom_MediaConsole_01_TaperLeg_2_2",
+        "SM_LivingRoom_MediaConsole_01_Top",
+        "SM_LivingRoom_MediaConsole_01_Upright_1",
+        "SM_LivingRoom_MediaConsole_01_Upright_2"
+      ],
+      "references": [
+        "02_Salon/WallUnit/Web_living.jpg"
+      ],
+      "hooks": [],
+      "triangles": 1672,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "TV_Remote",
+      "room": "Salon",
+      "node": "S04G_TV_Remote",
+      "old": [
+        "TV_Remote"
+      ],
+      "references": [
+        "02_Salon/TV_Remote/Remote_CRT.jpg"
+      ],
+      "hooks": [],
+      "triangles": 5613,
+      "primitiveMeshes": 2,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "WallUnit",
+      "room": "Salon",
+      "node": "S04G_WallUnit",
+      "old": [
+        "SM_LivingRoom_DisplayCabinet_01"
+      ],
+      "references": [
+        "02_Salon/WallUnit/Web_living.jpg",
+        "02_Salon/WallUnit/UserRef_02_crop.jpg"
+      ],
+      "hooks": [],
+      "triangles": 5468,
+      "primitiveMeshes": 2,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "Wardrobe",
+      "room": "Gabinet",
+      "node": "S04G_Wardrobe",
+      "old": [
+        "SM_Bedroom_Wardrobe_01"
+      ],
+      "references": [
+        "01_Sypialnia/Wardrobe/Web_bedroom_set.jpg"
+      ],
+      "hooks": [],
+      "triangles": 2340,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "WashingMachine",
+      "room": "Łazienka",
+      "node": "S04G_WashingMachine",
+      "old": [
+        "SM_Bathroom_WashingMachine_01"
+      ],
+      "references": [
+        "05_Lazienka/WashingMachine/Web_bath.jpg"
+      ],
+      "hooks": [],
+      "triangles": 17304,
+      "primitiveMeshes": 2,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "InteriorDoor_Kitchen",
+      "room": "Architektura",
+      "node": "S04G_InteriorDoor_Kitchen",
+      "old": [
+        "SM_Door_Kitchen_Leaf"
+      ],
+      "references": [
+        "06_Architektura/InteriorDoor/OakThreePanel.jpg"
+      ],
+      "hooks": [
+        {
+          "mesh": "S04V_InteriorDoor_Kitchen_SM_Door_Kitchen_Leaf",
+          "original": "SM_Door_Kitchen_Leaf",
+          "pivot": "S04P_InteriorDoor_Kitchen_SM_Door_Kitchen_Leaf"
+        }
+      ],
+      "triangles": 4764,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    },
+    {
+      "name": "InteriorDoor_Bathroom",
+      "room": "Architektura",
+      "node": "S04G_InteriorDoor_Bathroom",
+      "old": [
+        "SM_Door_Bathroom_Leaf"
+      ],
+      "references": [
+        "06_Architektura/InteriorDoor/OakThreePanel.jpg"
+      ],
+      "hooks": [
+        {
+          "mesh": "S04V_InteriorDoor_Bathroom_SM_Door_Bathroom_Leaf",
+          "original": "SM_Door_Bathroom_Leaf",
+          "pivot": "S04P_InteriorDoor_Bathroom_SM_Door_Bathroom_Leaf"
+        }
+      ],
+      "triangles": 4764,
+      "primitiveMeshes": 1,
+      "missingSourceUV": 0
+    }
+  ],
+  "materials": [
+    {
+      "name": "MAT_S04_AgedIvory",
+      "color": [
+        0.67843,
+        0.63922,
+        0.55294
+      ],
+      "rough": 0.6399999856948853,
+      "metal": 0.0,
+      "map": "BakPlastic",
+      "size": 2048,
+      "emission": 0.0,
+      "normal": 0.21060000360012054,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_AmberDial",
+      "color": [
+        0.84706,
+        0.72157,
+        0.52941
+      ],
+      "rough": 0.5600000023841858,
+      "metal": 0.0,
+      "map": "PrintPaper",
+      "size": 1024,
+      "emission": 0.07999999821186066,
+      "normal": 0.11700000613927841,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_BakRemote",
+      "color": [
+        0.21176,
+        0.23137,
+        0.21961
+      ],
+      "rough": 0.6299999952316284,
+      "metal": 0.0,
+      "map": "BakPlastic",
+      "size": 2048,
+      "emission": 0.0,
+      "normal": 0.18719999492168427,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_BlackEnamel",
+      "color": [
+        0.20392,
+        0.21569,
+        0.2
+      ],
+      "rough": 0.3799999952316284,
+      "metal": 0.10000000149011612,
+      "map": "Enamel",
+      "size": 1024,
+      "emission": 0.0,
+      "normal": 0.1404000073671341,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_BlueCanvas",
+      "color": [
+        0.27059,
+        0.34118,
+        0.38824
+      ],
+      "rough": 0.8299999833106995,
+      "metal": 0.0,
+      "map": "Woven",
+      "size": 1024,
+      "emission": 0.0,
+      "normal": 0.18719999492168427,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_BrushedDrum",
+      "color": [
+        0.6902,
+        0.7098,
+        0.69412
+      ],
+      "rough": 0.33000001311302185,
+      "metal": 0.75,
+      "map": "BrushedMetal",
+      "size": 1024,
+      "emission": 0.0,
+      "normal": 0.17159999907016754,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_CRTSeal",
+      "color": [
+        0.17647,
+        0.18824,
+        0.17647
+      ],
+      "rough": 0.8799999952316284,
+      "metal": 0.0,
+      "map": "",
+      "size": 0,
+      "emission": 0.0,
+      "normal": 0.27,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_CanvasDark",
+      "color": [
+        0.25882,
+        0.26667,
+        0.23137
+      ],
+      "rough": 0.8399999737739563,
+      "metal": 0.0,
+      "map": "Woven",
+      "size": 1024,
+      "emission": 0.0,
+      "normal": 0.202799990773201,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_Clear",
+      "color": [
+        0.66275,
+        0.71765,
+        0.71373
+      ],
+      "rough": 0.08500000089406967,
+      "metal": 0.0,
+      "map": "",
+      "size": 0,
+      "emission": 0.0,
+      "normal": 0.27,
+      "trans": 0.9200000166893005
+    },
+    {
+      "name": "MAT_S04_Copper",
+      "color": [
+        0.65882,
+        0.47451,
+        0.30196
+      ],
+      "rough": 0.3199999928474426,
+      "metal": 0.75,
+      "map": "BrushedMetal",
+      "size": 1024,
+      "emission": 0.0,
+      "normal": 0.15600000321865082,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_CreamCloth",
+      "color": [
+        0.74118,
+        0.69412,
+        0.59608
+      ],
+      "rough": 0.8399999737739563,
+      "metal": 0.0,
+      "map": "Woven",
+      "size": 1024,
+      "emission": 0.0,
+      "normal": 0.18719999492168427,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_DarkScreen",
+      "color": [
+        0.19216,
+        0.24706,
+        0.23922
+      ],
+      "rough": 0.28999999165534973,
+      "metal": 0.0,
+      "map": "",
+      "size": 0,
+      "emission": 0.1899999976158142,
+      "normal": 0.27,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_DarkWood",
+      "color": [
+        0.39216,
+        0.27843,
+        0.21176
+      ],
+      "rough": 0.6399999856948853,
+      "metal": 0.0,
+      "map": "Walnut",
+      "size": 2048,
+      "emission": 0.0,
+      "normal": 0.2184000015258789,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_Graphite",
+      "color": [
+        0.21961,
+        0.24314,
+        0.23137
+      ],
+      "rough": 0.5799999833106995,
+      "metal": 0.0,
+      "map": "BakPlastic",
+      "size": 2048,
+      "emission": 0.0,
+      "normal": 0.17159999907016754,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_Ink",
+      "color": [
+        0.23137,
+        0.22353,
+        0.19608
+      ],
+      "rough": 0.7799999713897705,
+      "metal": 0.0,
+      "map": "",
+      "size": 0,
+      "emission": 0.0,
+      "normal": 0.27,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_IvoryInk",
+      "color": [
+        0.80784,
+        0.77647,
+        0.67843
+      ],
+      "rough": 0.6000000238418579,
+      "metal": 0.0,
+      "map": "",
+      "size": 0,
+      "emission": 0.0,
+      "normal": 0.27,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_LED",
+      "color": [
+        0.66275,
+        0.77255,
+        0.44706
+      ],
+      "rough": 0.46000000834465027,
+      "metal": 0.0,
+      "map": "",
+      "size": 0,
+      "emission": 0.5199999809265137,
+      "normal": 0.27,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_LampWarm",
+      "color": [
+        1.0,
+        0.90196,
+        0.72157
+      ],
+      "rough": 0.47999998927116394,
+      "metal": 0.0,
+      "map": "",
+      "size": 0,
+      "emission": 0.2199999988079071,
+      "normal": 0.27,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_ModifierKeys",
+      "color": [
+        0.68627,
+        0.65882,
+        0.56471
+      ],
+      "rough": 0.6399999856948853,
+      "metal": 0.0,
+      "map": "BakPlastic",
+      "size": 2048,
+      "emission": 0.0,
+      "normal": 0.15600000321865082,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_Oak",
+      "color": [
+        0.66275,
+        0.50588,
+        0.33725
+      ],
+      "rough": 0.6100000143051147,
+      "metal": 0.0,
+      "map": "Walnut",
+      "size": 2048,
+      "emission": 0.0,
+      "normal": 0.2574000060558319,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_OldIvory",
+      "color": [
+        0.83529,
+        0.78824,
+        0.68235
+      ],
+      "rough": 0.5600000023841858,
+      "metal": 0.0,
+      "map": "BakPlastic",
+      "size": 2048,
+      "emission": 0.0,
+      "normal": 0.18719999492168427,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_OliveCloth",
+      "color": [
+        0.42353,
+        0.44314,
+        0.31373
+      ],
+      "rough": 0.8299999833106995,
+      "metal": 0.0,
+      "map": "Woven",
+      "size": 1024,
+      "emission": 0.0,
+      "normal": 0.18719999492168427,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_Optical",
+      "color": [
+        0.35294,
+        0.42745,
+        0.43922
+      ],
+      "rough": 0.10000000149011612,
+      "metal": 0.0,
+      "map": "",
+      "size": 0,
+      "emission": 0.0,
+      "normal": 0.27,
+      "trans": 0.5799999833106995
+    },
+    {
+      "name": "MAT_S04_PaleEnamel",
+      "color": [
+        0.87451,
+        0.83922,
+        0.74902
+      ],
+      "rough": 0.3100000023841858,
+      "metal": 0.05999999865889549,
+      "map": "Enamel",
+      "size": 1024,
+      "emission": 0.0,
+      "normal": 0.1404000073671341,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_PaleSteel",
+      "color": [
+        0.71765,
+        0.71373,
+        0.65882
+      ],
+      "rough": 0.28999999165534973,
+      "metal": 0.7599999904632568,
+      "map": "BrushedMetal",
+      "size": 1024,
+      "emission": 0.0,
+      "normal": 0.18719999492168427,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_Paper",
+      "color": [
+        0.93725,
+        0.89412,
+        0.81176
+      ],
+      "rough": 0.8399999737739563,
+      "metal": 0.0,
+      "map": "PrintPaper",
+      "size": 1024,
+      "emission": 0.0,
+      "normal": 0.1404000073671341,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_PaperEdge",
+      "color": [
+        0.82745,
+        0.75294,
+        0.63529
+      ],
+      "rough": 0.8299999833106995,
+      "metal": 0.0,
+      "map": "PrintPaper",
+      "size": 1024,
+      "emission": 0.0,
+      "normal": 0.1404000073671341,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_PhoneScreen",
+      "color": [
+        0.18039,
+        0.22745,
+        0.24314
+      ],
+      "rough": 0.28999999165534973,
+      "metal": 0.0,
+      "map": "",
+      "size": 0,
+      "emission": 0.11999999731779099,
+      "normal": 0.27,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_Porcelain",
+      "color": [
+        0.88627,
+        0.8549,
+        0.81569
+      ],
+      "rough": 0.3100000023841858,
+      "metal": 0.0,
+      "map": "GlazedTile",
+      "size": 1024,
+      "emission": 0.0,
+      "normal": 0.12479999661445618,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_PorchTile",
+      "color": [
+        0.38824,
+        0.29412,
+        0.25098
+      ],
+      "rough": 0.6899999976158142,
+      "metal": 0.0,
+      "map": "Plaster",
+      "size": 1024,
+      "emission": 0.0,
+      "normal": 0.2184000015258789,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_PowerRed",
+      "color": [
+        0.61961,
+        0.29412,
+        0.22745
+      ],
+      "rough": 0.8199999928474426,
+      "metal": 0.0,
+      "map": "BakPlastic",
+      "size": 2048,
+      "emission": 0.0,
+      "normal": 0.11700000613927841,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_RadioGrille",
+      "color": [
+        0.24706,
+        0.25098,
+        0.21961
+      ],
+      "rough": 0.5899999737739563,
+      "metal": 0.44999998807907104,
+      "map": "BrushedMetal",
+      "size": 1024,
+      "emission": 0.0,
+      "normal": 0.11700000613927841,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_Rubber",
+      "color": [
+        0.16471,
+        0.16863,
+        0.16078
+      ],
+      "rough": 0.8399999737739563,
+      "metal": 0.0,
+      "map": "BakPlastic",
+      "size": 2048,
+      "emission": 0.0,
+      "normal": 0.202799990773201,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_RustCloth",
+      "color": [
+        0.57647,
+        0.40784,
+        0.35294
+      ],
+      "rough": 0.8600000143051147,
+      "metal": 0.0,
+      "map": "Woven",
+      "size": 1024,
+      "emission": 0.0,
+      "normal": 0.19499999284744263,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_SageEnamel",
+      "color": [
+        0.52157,
+        0.55686,
+        0.43529
+      ],
+      "rough": 0.3400000035762787,
+      "metal": 0.0,
+      "map": "Enamel",
+      "size": 1024,
+      "emission": 0.0,
+      "normal": 0.1404000073671341,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_Steel",
+      "color": [
+        0.52157,
+        0.53725,
+        0.52157
+      ],
+      "rough": 0.3199999928474426,
+      "metal": 0.7599999904632568,
+      "map": "BrushedMetal",
+      "size": 1024,
+      "emission": 0.0,
+      "normal": 0.19499999284744263,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_VeneerDark",
+      "color": [
+        0.43137,
+        0.31765,
+        0.23922
+      ],
+      "rough": 0.6000000238418579,
+      "metal": 0.0,
+      "map": "Veneer",
+      "size": 0,
+      "emission": 0.0,
+      "normal": 0.18719999492168427,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_WalnutDrawer",
+      "color": [
+        0.60392,
+        0.41176,
+        0.24706
+      ],
+      "rough": 0.5899999737739563,
+      "metal": 0.0,
+      "map": "Veneer",
+      "size": 0,
+      "emission": 0.0,
+      "normal": 0.2184000015258789,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_WalnutFrame",
+      "color": [
+        0.47451,
+        0.32157,
+        0.22353
+      ],
+      "rough": 0.5899999737739563,
+      "metal": 0.0,
+      "map": "Walnut",
+      "size": 2048,
+      "emission": 0.0,
+      "normal": 0.21060000360012054,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_WalnutTop",
+      "color": [
+        0.6,
+        0.45098,
+        0.30588
+      ],
+      "rough": 0.550000011920929,
+      "metal": 0.0,
+      "map": "Walnut",
+      "size": 2048,
+      "emission": 0.0,
+      "normal": 0.2574000060558319,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_WarmKeys",
+      "color": [
+        0.80392,
+        0.76078,
+        0.66667
+      ],
+      "rough": 0.5899999737739563,
+      "metal": 0.0,
+      "map": "BakPlastic",
+      "size": 2048,
+      "emission": 0.0,
+      "normal": 0.1404000073671341,
+      "trans": 0.0
+    },
+    {
+      "name": "MAT_S04_Welt",
+      "color": [
+        0.46667,
+        0.43922,
+        0.35686
+      ],
+      "rough": 0.8299999833106995,
+      "metal": 0.0,
+      "map": "Woven",
+      "size": 1024,
+      "emission": 0.0,
+      "normal": 0.16380000114440918,
+      "trans": 0.0
+    }
+  ]
+}
