@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a98a82a4788dace49838ed32d5978d0c, type: 3}
+  m_Name: Post_07
+  m_EditorClassIdentifier: Assembly-CSharp::PostSO
+  Id: fc4498d16de22f24197601c12f052a8f
+  Account: {fileID: 11400000, guid: 17e280f7ebe1abe4daf0c8b46abd231f, type: 2}
+  text: "Kolory na mapach dobieraj\u0105 agencje, kt\xF3re maj\u0105 interes w narracji
+    o ociepleniu. Ka\u017Cdy, kto zna temat, wie, \u017Ce paleta czerwona to element
+    pakietu. Szukajcie, kto sponsoruje wasze prognozy."
+  timeAgo: 18 godz.
+  likes: 1270
+  Comments: []

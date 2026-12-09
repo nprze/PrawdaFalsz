@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a98a82a4788dace49838ed32d5978d0c, type: 3}
+  m_Name: Post_03
+  m_EditorClassIdentifier: Assembly-CSharp::PostSO
+  Id: 025c8f4af29fb9746823c06cd65ff1e4
+  Account: {fileID: 11400000, guid: 6d05e75aa72e12d47a6d910de19738a1, type: 2}
+  text: "Napisa\u0142am o tym artyku\u0142: skala kolor\xF3w na mapach to wyb\xF3r
+    autora, nie fizyka. Ten sam dzie\u0144 wygl\u0105da \u0142agodnie albo gro\u017Anie
+    zale\u017Cnie od palety."
+  timeAgo: "1 dzie\u0144"
+  likes: 212
+  Comments: []

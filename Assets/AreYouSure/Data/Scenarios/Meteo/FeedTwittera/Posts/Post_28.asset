@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a98a82a4788dace49838ed32d5978d0c, type: 3}
+  m_Name: Post_28
+  m_EditorClassIdentifier: Assembly-CSharp::PostSO
+  Id: ab4d584f0ea664545a6a364d46ddae1d
+  Account: {fileID: 11400000, guid: 1b9f1e817503b934192680efa69f5c4e, type: 2}
+  text: "Dla rolnika kolor nic nie znaczy, wa\u017Cne czy b\u0119dzie przymrozek.
+    A mapy pokazuj\u0105 \"\u015Brednio\", a u mnie w dolinie zawsze zimniej o 5
+    stopni."
+  timeAgo: 27 min
+  likes: 97
+  Comments: []

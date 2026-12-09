@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a98a82a4788dace49838ed32d5978d0c, type: 3}
+  m_Name: Post_23
+  m_EditorClassIdentifier: Assembly-CSharp::PostSO
+  Id: 8865ed3e267323f4ba4c57d6a4ba77e6
+  Account: {fileID: 11400000, guid: 17e280f7ebe1abe4daf0c8b46abd231f, type: 2}
+  text: "@prof_rogalski Typowe stanowisko zaprzyja\u017Anionego akademika. Czy profesor
+    policzy\u0142, ile razy fiolet pojawi\u0142 si\u0119 w mediach w ostatnich latach?
+    Nie? To dlaczego komentuje?"
+  timeAgo: 2 godz.
+  likes: 690
+  Comments: []

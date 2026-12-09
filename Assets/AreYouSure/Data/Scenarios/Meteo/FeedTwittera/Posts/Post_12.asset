@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a98a82a4788dace49838ed32d5978d0c, type: 3}
+  m_Name: Post_12
+  m_EditorClassIdentifier: Assembly-CSharp::PostSO
+  Id: c6c1ba4a74524344791a938f859a318f
+  Account: {fileID: 11400000, guid: 77e34401f92280045bfac440a995af29, type: 2}
+  text: "Fioletowy na mapie to dla mnie zawsze \"gra, tu jest boss\". \U0001F602"
+  timeAgo: 11 godz.
+  likes: 430
+  Comments: []

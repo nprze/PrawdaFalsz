@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1af57073b28fe5640ae3637400ca18cf, type: 3}
+  m_Name: adam_jan
+  m_EditorClassIdentifier: Assembly-CSharp::AccountSO
+  fullName: Adam Jankowski
+  nick: adam_jan
+  created: 2015-05-12
+  postCount: 21400
+  followers: 58900
+  verified: 1
+  description: "Publicysta i podcaster. Konserwatysta, ale potrafi\u0119 si\u0119
+    za\u015Bmia\u0107 z samego siebie."

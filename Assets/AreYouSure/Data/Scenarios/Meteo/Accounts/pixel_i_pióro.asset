@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1af57073b28fe5640ae3637400ca18cf, type: 3}
+  m_Name: "pixel_i_pi\xF3ro"
+  m_EditorClassIdentifier: Assembly-CSharp::AccountSO
+  fullName: "Karolina W\xF3jcik"
+  nick: "pixel_i_pi\xF3ro"
+  created: 2022-08-25
+  postCount: 188
+  followers: 410
+  verified: 0
+  description: "Grafik, na\u0142ogowa czytelniczka fantastyki. Lewicowe pogl\u0105dy,
+    mi\u0119kkie serce."

@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a98a82a4788dace49838ed32d5978d0c, type: 3}
+  m_Name: Post_09
+  m_EditorClassIdentifier: Assembly-CSharp::PostSO
+  Id: 72c7932612c24af4e81725c2b1f46cdf
+  Account: {fileID: 11400000, guid: 3da71d28f816d8748b211950b5e9d3aa, type: 2}
+  text: "Jako certyfikowana trenerka m\xF3wi\u0119 wprost: czerwie\u0144 na mapach
+    wp\u0142ywa na nastr\xF3j i obni\u017Ca produktywno\u015B\u0107. Wybierzcie aplikacj\u0119
+    z niebiesk\u0105 palet\u0105, a poczujecie r\xF3\u017Cnic\u0119!"
+  timeAgo: 15 godz.
+  likes: 310
+  Comments: []

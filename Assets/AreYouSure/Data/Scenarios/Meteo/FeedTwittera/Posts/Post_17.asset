@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a98a82a4788dace49838ed32d5978d0c, type: 3}
+  m_Name: Post_17
+  m_EditorClassIdentifier: Assembly-CSharp::PostSO
+  Id: 25edd79a478c0844bb9ff8eecfa9cbbf
+  Account: {fileID: 11400000, guid: 4e3578c0dcca1884f8b37c1250d5780a, type: 2}
+  text: "@dwa_biegi_w_dol No w\u0142a\u015Bnie, u mnie wyskakuje reklama klimy zaraz
+    po czerwonej mapie. Przypadek?"
+  timeAgo: 6 godz.
+  likes: 12
+  Comments: []

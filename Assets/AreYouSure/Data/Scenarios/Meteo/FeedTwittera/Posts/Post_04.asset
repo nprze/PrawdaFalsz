@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a98a82a4788dace49838ed32d5978d0c, type: 3}
+  m_Name: Post_04
+  m_EditorClassIdentifier: Assembly-CSharp::PostSO
+  Id: 79b27ffc6bd7a9744a9bc91490672620
+  Account: {fileID: 11400000, guid: 4e594d9172475c649a489e65eccc6a4f, type: 2}
+  text: "Czerwie\u0144 od 28\xB0C w g\xF3r\u0119 na mapach miejskich to celowe straszenie,
+    \u017Ceby przepchn\u0105\u0107 kolejne \"plany klimatyczne\"."
+  timeAgo: 23 godz.
+  likes: 640
+  Comments: []
