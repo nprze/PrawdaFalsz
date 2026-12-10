@@ -84,6 +84,7 @@ namespace AreYouSure
 
         void StageEntrance(Rect r)
         {
+            if(AYSAccessibility.Current.reduceMotion) return;
             float visibility=1-Mathf.SmoothStep(0,1,(Time.unscaledTime-pageChange)/.15f);
             if(visibility>.001f)Fill(r,WithAlpha(Night,.16f*visibility));
         }
@@ -94,8 +95,8 @@ namespace AreYouSure
             ref Vector2 scroll=ref (source==Source.Phone?ref phoneScroll:ref readerScroll);
             float width=viewport.width-16,total=4;
             foreach(var part in story.fragments)
-                total+=part.Visual&&game.storyIllustration?width*.52f+Height(part.text,width-17,face,ReaderSize(13))+32:
-                    Height(part.text,width-34,face,ReaderSize(16))+20;
+                total+=part.Visual&&game.storyIllustration?width*.52f+Height(part.text,width-17,face,13)+32:
+                    Height(part.text,width-34,face,16)+20;
             scroll=GUI.BeginScrollView(viewport,scroll,new Rect(0,0,width,Mathf.Max(total+8,viewport.height-2)));
             float y=4;
             for(int i=0;i<story.fragments.Length;i++)
@@ -106,13 +107,13 @@ namespace AreYouSure
                     var photo=new Rect(5,y,width-10,width*.49f);
                     Photo(photo,story,i,source);
                     y+=photo.height+5;
-                    float caption=Height(part.text,width-14,face,ReaderSize(13));
-                    Text(new Rect(6,y,width-14,caption),part.text,face,ReaderSize(13),text);
+                    float caption=Height(part.text,width-14,face,13);
+                    Text(new Rect(6,y,width-14,caption),part.text,face,13,text);
                     y+=caption+15;
                     continue;
                 }
-                float block=Height(part.text,width-34,face,ReaderSize(16))+11;
-                Text(new Rect(7,y+3,width-35,block-4),part.text,face,ReaderSize(16),text);
+                float block=Height(part.text,width-34,face,16)+11;
+                Text(new Rect(7,y+3,width-35,block-4),part.text,face,16,text);
                 y+=block+9;
                 Fill(new Rect(6,y-5,width-12,1),rule);
             }
@@ -161,7 +162,7 @@ namespace AreYouSure
             }
             var photo=new Rect(area.x+18,area.y+47,area.width-36,area.height-154);
             GUI.DrawTexture(photo,game.storyIllustration,ScaleMode.ScaleToFit);
-            Text(new Rect(photo.x,photo.yMax+8,photo.width,54),story.fragments[index].text,Face.Sans,ReaderSize(15),Pale);
+            Text(new Rect(photo.x,photo.yMax+8,photo.width,54),story.fragments[index].text,Face.Sans,15,Pale);
         }
 
         static void CropMarks(Rect r,Color color)

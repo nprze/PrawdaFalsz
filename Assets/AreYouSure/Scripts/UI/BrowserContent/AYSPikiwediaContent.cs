@@ -43,6 +43,19 @@ namespace AreYouSure
         [Tooltip("Numer sekcji, obok której ma się pojawić druga ilustracja. Numeracja zaczyna się od 1.")]
         public int additionalIllustrationSection = 1;
 
+        [Header("Porównanie map temperatur")]
+        [Tooltip("Archiwum map, z którego pochodzą obie mapy porównania (te same dane i skale co w Archiwum Onatu). " +
+                 "Porównanie pojawia się pod treścią artykułu, jedna mapa pod drugą.")]
+        public AYSMapArchive comparisonArchive;
+        [Tooltip("Pierwsza (wcześniejsza) mapa: rok i miesiąc z archiwum.")]
+        public int comparisonFirstYear = 2003;
+        [Range(1, 12)] public int comparisonFirstMonth = 6;
+        [Tooltip("Druga (późniejsza) mapa: rok i miesiąc z archiwum.")]
+        public int comparisonSecondYear = 2023;
+        [Range(1, 12)] public int comparisonSecondMonth = 6;
+        [Tooltip("Podpis pod porównaniem.")]
+        public string comparisonCaption;
+
         [Header("Przypisy i linki zewnętrzne")]
         [Tooltip("Nagłówek nad numerowaną listą przypisów.")]
         public string referencesHeading;

@@ -75,17 +75,18 @@ namespace AreYouSure
 
         void SyncEyes(float dt,float turn,bool fast)
         {
+            float motion=AYSAccessibility.Current.reduceMotion?0:cameraMotion;
             BobWeight=Mathf.MoveTowards(BobWeight,Mathf.Clamp01((ActualSpeed-.12f)/2.2f),dt*6.5f);
             breathe+=dt;
-            float gait=cameraMotion*BobWeight;
-            float rest=cameraMotion*(1-BobWeight);
+            float gait=motion*BobWeight;
+            float rest=motion*(1-BobWeight);
             var offset=new Vector3(Mathf.Sin(stride*.5f)*lateralStep*gait,
                 Mathf.Cos(stride)*verticalStep*gait+Mathf.Sin(breathe*1.63f)*.0032f*rest,0);
-            float desiredRoll=(Mathf.Sin(stride*.5f)*.36f*BobWeight-Mathf.Clamp(turn*.19f,-turnRoll,turnRoll))*cameraMotion;
+            float desiredRoll=(Mathf.Sin(stride*.5f)*.36f*BobWeight-Mathf.Clamp(turn*.19f,-turnRoll,turnRoll))*motion;
             roll=Mathf.Lerp(roll,desiredRoll,1-Mathf.Exp(-11*dt));
             eye.transform.SetPositionAndRotation(transform.position+Vector3.up*eyeHeight+transform.TransformVector(offset),
                 Quaternion.Euler(pitch,yaw,roll));
-            float targetFov=defaultFov+(fast?sprintFov*Mathf.InverseLerp(walkSpeed,fastSpeed,ActualSpeed)*cameraMotion:0);
+            float targetFov=defaultFov+(fast?sprintFov*Mathf.InverseLerp(walkSpeed,fastSpeed,ActualSpeed)*motion:0);
             eye.fieldOfView=Mathf.Lerp(eye.fieldOfView,targetFov,1-Mathf.Exp(-7*dt));
         }
 

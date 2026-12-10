@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a98a82a4788dace49838ed32d5978d0c, type: 3}
+  m_Name: Post_33
+  m_EditorClassIdentifier: Assembly-CSharp::PostSO
+  Id: a73d6981b085a514ea22dab155809a41
+  Account: {fileID: 11400000, guid: 17e280f7ebe1abe4daf0c8b46abd231f, type: 2}
+  text: "Onat (onat.com) w ko\u0144cu napisa\u0142 to, o czym m\xF3wi\u0119 od miesi\u0119cy:
+    \u201EMapa m\xF3wi wi\u0119cej ni\u017C liczby\u201D. Nowa era manipulacji pogod\u0105
+    w telewizji. Czytajcie, zanim zniknie!!"
+  timeAgo: 1 godz.
+  likes: 1340
+  Comments:
+  - {fileID: 11400000, guid: 119caccf10f93e24eb09eab976e1e084, type: 2}
+  - {fileID: 11400000, guid: 209d940f23633204d9a66eed3951b325, type: 2}
+  - {fileID: 11400000, guid: 0f63bdbd409a1814b933e8fc1683c911, type: 2}
+  - {fileID: 11400000, guid: 37daa4b52af878d4e89e45f5134a3b9b, type: 2}
+  Kind: 2
+  StartsTvNews: 0
+  TvNewsSeconds: 60

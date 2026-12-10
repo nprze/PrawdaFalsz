@@ -77,12 +77,18 @@ namespace AreYouSure
         public Texture2D illustration;
         [Tooltip("Opcjonalny podpis pod ilustracją.")]
         public string illustrationCaption;
+        [Tooltip("Zamiast ilustracji: dwie mapy z archiwum map obok siebie, każda z legendą swojej skali. Puste pole pokazuje zwykłą ilustrację.")]
+        public AYSMapArchive illustrationArchive;
+        public int illustrationFirstYear = 2001;
+        [Range(1, 12)] public int illustrationFirstMonth = 7;
+        public int illustrationSecondYear = 2025;
+        [Range(1, 12)] public int illustrationSecondMonth = 6;
 
         [Header("Mapy temperatur")]
         [Tooltip("Mapa na stronie Pogoda (prognoza na dziś, 5 grudnia). Puste pole pokazuje szary prostokąt zamiast mapy.")]
         public AYSTemperatureMap weatherMap;
-        [Tooltip("Mapa na stronie Archiwum → 2005 → Czerwiec. Puste pole pokazuje szary prostokąt zamiast mapy.")]
-        public AYSTemperatureMap archiveMap;
+        [Tooltip("Archiwum map pogody: mapa dla każdego miesiąca w Archiwum Onatu. Puste pole wyszarza wszystkie miesiące.")]
+        public AYSMapArchive archive;
     }
 
     [Serializable]

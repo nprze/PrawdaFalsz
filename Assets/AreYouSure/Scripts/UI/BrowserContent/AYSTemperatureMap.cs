@@ -5,22 +5,13 @@ using UnityEngine;
 namespace AreYouSure
 {
     // A temperature map built at runtime: every segment of the map is recoloured with the colour its temperature
-    // has in this map's scale. Segment textures are full-size layers (same size as the background) drawn in their place;
+    // has in the map's scale (a separate AYSTemperatureScale asset, which many maps can share).
+    // Segment textures are full-size layers (same size as the background) drawn in their place;
     // their black outline is kept, only the fill colour is replaced.
     // The textures must be imported with Read/Write enabled, no power-of-two scaling and no compression.
     [CreateAssetMenu(fileName = "MapaTemperatur", menuName = "ARE YOU SURE/Mapa temperatur")]
     public sealed class AYSTemperatureMap : ScriptableObject
     {
-        [Serializable]
-        public sealed class Band
-        {
-            [Tooltip("Najniższa temperatura przedziału (włącznie).")]
-            public int from;
-            [Tooltip("Najwyższa temperatura przedziału (włącznie).")]
-            public int to;
-            public Color color = Color.white;
-        }
-
         [Serializable]
         public sealed class Segment
         {
@@ -39,38 +30,32 @@ namespace AreYouSure
         public Segment[] segments = Array.Empty<Segment>();
 
         [Header("Skala temperatur")]
-        [Tooltip("Przedziały temperatur (całkowite stopnie, oba końce włącznie) i ich kolory.")]
-        public Band[] scale = Array.Empty<Band>();
-        [Tooltip("Kolor segmentu, którego temperatura nie mieści się w żadnym przedziale skali.")]
-        public Color outOfScale = new(.62f, .62f, .62f);
+        [Tooltip("Skala kolorów (osobny asset: Create → ARE YOU SURE → Skala temperatur). Bez skali segmenty są szare.")]
+        public AYSTemperatureScale scale;
 
-        [Header("Legenda")]
-        public string legendTitle = "Temperatura";
+        [Tooltip("Co pokazują liczby na mapie, np. „Temperatura minimalna”. Wyświetlane pod tytułem strony.")]
+        public string caption;
 
         [NonSerialized] Texture2D built;
+        [NonSerialized] AYSTemperatureScale builtScale;
+        [NonSerialized] int builtScaleVersion;
         [NonSerialized] Vector2[] labelPoints;
         // Set when the asset is edited, so the map is rebuilt the next time it is drawn (e.g. while tweaking it in Play mode).
         [NonSerialized] bool stale;
         // A failed build (missing or unreadable texture) is not retried every frame, only after the asset changes.
         [NonSerialized] bool attempted;
 
-        public Color ColorFor(int temperature)
-        {
-            foreach (var band in scale)
-                if (band != null && temperature >= Mathf.Min(band.from, band.to) && temperature <= Mathf.Max(band.from, band.to))
-                    return band.color;
-            return outOfScale;
-        }
+        public Color ColorFor(int temperature) => scale ? scale.ColorFor(temperature) : new Color(.62f, .62f, .62f);
 
-        public static string BandLabel(Band band) =>
-            band.from == band.to ? $"{band.from}°C" : $"{Mathf.Min(band.from, band.to)}–{Mathf.Max(band.from, band.to)}°C";
+        // Rebuild when this map or its scale was edited, or a different scale was plugged in.
+        bool NeedsBuild => stale || !built && !attempted || builtScale != scale || scale && builtScaleVersion != scale.version;
 
         // The recoloured map; built on first use and kept until the asset changes.
         public Texture2D Texture
         {
             get
             {
-                if (stale || !built && !attempted) Build();
+                if (NeedsBuild) Build();
                 return built;
             }
         }
@@ -78,7 +63,7 @@ namespace AreYouSure
         // Where the temperature label of a segment goes, in 0..1 of the map (y from the top).
         public Vector2 LabelPoint(int segment)
         {
-            if (stale || !built && !attempted) Build();
+            if (NeedsBuild) Build();
             return labelPoints != null && segment >= 0 && segment < labelPoints.Length ? labelPoints[segment] : new Vector2(.5f, .5f);
         }
 
@@ -104,6 +89,8 @@ namespace AreYouSure
         {
             stale = false;
             attempted = true;
+            builtScale = scale;
+            builtScaleVersion = scale ? scale.version : 0;
             Release();
             if (!background) return;
             int width = background.width, height = background.height;

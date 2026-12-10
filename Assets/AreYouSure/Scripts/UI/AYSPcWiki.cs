@@ -30,7 +30,7 @@ namespace AreYouSure
             float figureX = x+contentWidth-sidebarWidth;
             float bodyWidth = wiki.illustration || wiki.additionalIllustration
                 ? contentWidth-columnGap-sidebarWidth : contentWidth;
-            int bodySize = ReaderSize(16), sectionSize = ReaderSize(19), captionSize = ReaderSize(13);
+            int bodySize = 16, sectionSize = 19, captionSize = 13;
             float titleY = headerHeight+23;
             float titleHeight = Height(wiki.Title,contentWidth,Face.System,34,true);
             bool showAuthor = !string.IsNullOrEmpty(wiki.author);
@@ -61,8 +61,25 @@ namespace AreYouSure
             if(figure.height>0)endOfBody = Mathf.Max(endOfBody,figure.yMax+sectionGap);
             if(secondFigure.height>0)endOfBody = Mathf.Max(endOfBody,secondFigure.yMax+sectionGap);
 
+            // Two temperature maps one under the other, under the article text.
+            // Both maps come from the archive, so they show the same data and scales as the Onat archive.
+            var archive = wiki.comparisonArchive;
+            var firstMap = archive ? archive.MapFor(wiki.comparisonFirstYear,wiki.comparisonFirstMonth) : null;
+            var secondMap = archive ? archive.MapFor(wiki.comparisonSecondYear,wiki.comparisonSecondMonth) : null;
+            bool comparison = firstMap && secondMap;
+            float comparisonMapWidth = Mathf.Min(contentWidth-16,760), comparisonMapHeight = comparisonMapWidth*9f/16f;
+            int comparisonLabelSize = 15, comparisonLegendSize = 12;
+            const float comparisonSwatch = 13, comparisonGap = 22;
+            float LegendHeightOf(AYSTemperatureMap map) =>
+                TemperatureLegend(map,new Rect(0,0,comparisonMapWidth,0),comparisonLegendSize,comparisonSwatch,false);
+            float ComparisonBlock(AYSTemperatureMap map) => comparisonLabelSize+10+comparisonMapHeight+8+LegendHeightOf(map);
+            float comparisonCaptionHeight = comparison && !string.IsNullOrEmpty(wiki.comparisonCaption)
+                ? Height(wiki.comparisonCaption,comparisonMapWidth,Face.System,captionSize,true)+6 : 0;
+            var comparisonBox = new Rect(x,endOfBody,contentWidth,comparison
+                ? 8+ComparisonBlock(firstMap)+comparisonGap+ComparisonBlock(secondMap)+comparisonCaptionHeight+10 : 0);
+            if(comparison)endOfBody = comparisonBox.yMax+sectionGap;
             bool verified = !string.IsNullOrEmpty(wiki.verificationTitle);
-            int noticeTitleSize = ReaderSize(16), noticeDescriptionSize = ReaderSize(13);
+            int noticeTitleSize = 16, noticeDescriptionSize = 13;
             float noticeWidth = contentWidth-75;
             float noticeTitleHeight = verified ? Height(wiki.verificationTitle,noticeWidth,Face.System,noticeTitleSize,true) : 0;
             float noticeDescriptionHeight = verified && !string.IsNullOrEmpty(wiki.verificationDescription)
@@ -75,7 +92,7 @@ namespace AreYouSure
             float referenceBodyHeight = showReferences
                 ? headingHeight+WikiReferenceListHeight(wiki.references,contentWidth,bodySize,null) : 0;
             float noteHeight = !string.IsNullOrEmpty(wiki.referencesNote)
-                ? Height(wiki.referencesNote,contentWidth,Face.System,ReaderSize(14))+10 : 0;
+                ? Height(wiki.referencesNote,contentWidth,Face.System,14)+10 : 0;
             float linksY = referencesY+referenceBodyHeight+noteHeight+sectionGap;
             float end = showLinks ? linksY+headingHeight+WikiReferenceListHeight(wiki.externalLinks,contentWidth,bodySize,wiki.linkSuffix)
                 : referencesY+referenceBodyHeight+noteHeight;
@@ -109,7 +126,26 @@ namespace AreYouSure
 
             DrawWikiFigure(figure,wiki.illustration,figurePadding,wiki.illustrationCaption,wiki.illustrationCredit,captionSize);
             DrawWikiFigure(secondFigure,wiki.additionalIllustration,figurePadding,wiki.additionalIllustrationCaption,null,captionSize);
-
+            if(comparison)
+            {
+                Fill(comparisonBox,Color.white);
+                Stroke(comparisonBox,WikiBorder);
+                float mapLeft = comparisonBox.center.x-comparisonMapWidth*.5f, top = comparisonBox.y+8;
+                for(int side=0;side<2;side++)
+                {
+                    var map = side==0 ? firstMap : secondMap;
+                    int year = side==0 ? wiki.comparisonFirstYear : wiki.comparisonSecondYear;
+                    int month = Mathf.Clamp(side==0 ? wiki.comparisonFirstMonth : wiki.comparisonSecondMonth,1,12);
+                    string label = $"Archiwum Onatu: {ArchiveMonths[month-1].ToLowerInvariant()} {year}";
+                    Text(new Rect(mapLeft,top,comparisonMapWidth,comparisonLabelSize+6),label,Face.System,comparisonLabelSize,WikiInk,true);
+                    var mapRect = new Rect(mapLeft,top+comparisonLabelSize+10,comparisonMapWidth,comparisonMapHeight);
+                    DrawTemperatureMap(map,mapRect);
+                    TemperatureLegend(map,new Rect(mapLeft,mapRect.yMax+8,comparisonMapWidth,0),comparisonLegendSize,comparisonSwatch,true);
+                    top += ComparisonBlock(map)+comparisonGap;
+                }
+                Text(new Rect(mapLeft,comparisonBox.yMax-comparisonCaptionHeight-6,comparisonMapWidth,comparisonCaptionHeight),
+                    wiki.comparisonCaption,Face.System,captionSize,WikiInk,true);
+            }
             Text(new Rect(x,articleY,bodyWidth,introHeadingHeight),wiki.introductionHeading,Face.System,sectionSize,WikiLink,true);
             Text(new Rect(x,articleY+introHeadingHeight,bodyWidth,introHeight),wiki.introduction,Face.System,bodySize,WikiInk);
             float y = sectionsY;
@@ -134,7 +170,7 @@ namespace AreYouSure
                 }
             }
             Text(new Rect(x,referencesY+referenceBodyHeight+4,contentWidth,noteHeight),
-                wiki.referencesNote,Face.System,ReaderSize(14),WikiMuted,true);
+                wiki.referencesNote,Face.System,14,WikiMuted,true);
 
             if(showLinks)
             {
@@ -175,7 +211,7 @@ namespace AreYouSure
             float innerWidth = width-2*padding;
             return 2*padding+WikiImageHeight(image,innerWidth)
                 +(string.IsNullOrEmpty(caption)?0:Height(caption,innerWidth,Face.System,captionSize,true)+5)
-                +(string.IsNullOrEmpty(credit)?0:Height(credit,innerWidth,Face.System,ReaderSize(11))+5);
+                +(string.IsNullOrEmpty(credit)?0:Height(credit,innerWidth,Face.System,11)+5);
         }
 
         void DrawWikiFigure(Rect figure,Texture2D image,float padding,string caption,string credit,int captionSize)
@@ -194,7 +230,7 @@ namespace AreYouSure
                 y += height+5;
             }
             if(!string.IsNullOrEmpty(credit))
-                Text(new Rect(picture.x,y+5,width,figure.yMax-y-padding-5),credit,Face.System,ReaderSize(11),WikiMuted);
+                Text(new Rect(picture.x,y+5,width,figure.yMax-y-padding-5),credit,Face.System,11,WikiMuted);
         }
 
         static void PcWikiGlobe(Rect icon,float hover)
@@ -221,7 +257,7 @@ namespace AreYouSure
 
         float WikiReferenceHeight(AYSWikiReference reference,float width,int bodySize,string suffix) =>
             Height(reference.title+suffix,width-31,Face.System,bodySize,true)
-            +(string.IsNullOrEmpty(reference.source)?0:Height(reference.source,width-31,Face.System,ReaderSize(13)))+3;
+            +(string.IsNullOrEmpty(reference.source)?0:Height(reference.source,width-31,Face.System,13))+3;
 
         float PcWikiReference(float x,float y,float width,string marker,AYSWikiReference reference,string suffix,int bodySize)
         {
@@ -230,7 +266,7 @@ namespace AreYouSure
             Text(new Rect(x,y,31,titleHeight),marker,Face.System,bodySize,WikiLink,true);
             Text(new Rect(x+31,y,width-31,titleHeight),title,Face.System,bodySize,WikiLink,true);
             float height = WikiReferenceHeight(reference,width,bodySize,suffix);
-            Text(new Rect(x+31,y+titleHeight,width-31,height-titleHeight),reference.source,Face.System,ReaderSize(13),WikiMuted);
+            Text(new Rect(x+31,y+titleHeight,width-31,height-titleHeight),reference.source,Face.System,13,WikiMuted);
             return height;
         }
 

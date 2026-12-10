@@ -34,10 +34,10 @@ namespace AreYouSure
 
             float left = Px(108), top = Px(259), gutter = Px(38), panelWidth = Px(456);
             float listWidth = Px(1252), textX = left+Px(118), textWidth = listWidth-Px(162);
-            int titleSize = ReaderSize(FontSize(36)), descriptionSize = ReaderSize(FontSize(25));
-            int metadataSize = ReaderSize(FontSize(22)), topicTitleSize = FontSize(62);
-            int topicDescriptionSize = ReaderSize(FontSize(32));
-            float metadataHeight = Mathf.Ceil(metadataSize*1.35f)+Px(2);
+            int titleSize = FontSize(36), descriptionSize = FontSize(25);
+            int metadataSize = FontSize(22), topicTitleSize = FontSize(62);
+            int topicDescriptionSize = FontSize(32);
+            float metadataHeight = Mathf.Ceil(AYSAccessibility.FontSize(metadataSize)*1.35f)+Px(2);
             float ResultHeight(float titleHeight,float descriptionHeight) =>
                 Mathf.Max(Px(156),titleHeight+metadataHeight+descriptionHeight+Px(42));
 
@@ -45,7 +45,7 @@ namespace AreYouSure
             float naturalTitleWidth = Style(Face.Sans,topicTitleSize,Color.black,true,TextAnchor.UpperLeft,false)
                 .CalcSize(new GUIContent(search.topicTitle)).x;
             if(naturalTitleWidth>topicTitleWidth)
-                topicTitleSize = Mathf.Max(FontSize(48),Mathf.FloorToInt(topicTitleSize*(topicTitleWidth-1)/naturalTitleWidth));
+                topicTitleSize = Mathf.Max(1,Mathf.FloorToInt(topicTitleSize*(topicTitleWidth-1)/naturalTitleWidth));
             float topicTitleHeight = Height(search.topicTitle,topicTitleWidth,Face.Sans,topicTitleSize,true);
             float topicDescriptionHeight = Height(search.topicDescription,panelWidth-Px(80),Face.Sans,topicDescriptionSize);
             float topicHeight = Mathf.Max(Px(565),Px(190)+topicTitleHeight+topicDescriptionHeight+Px(36));

@@ -9,8 +9,8 @@ namespace AreYouSure
         public Transform computer,television,radio,deskFan;
         public AudioMixerGroup ambienceBus,footstepsBus,devicesBus,uiBus,dialogueBus,exteriorBus;
         public Vector3 street=new(-4.2f,1.15f,3.55f);
-        AudioSource close,foot,pc,crt,dial,window,hinge,fan,conversation;
-        AudioClip wood,tile,click,paper,sms,staticClip,shift,clack,creak,traffic;
+        AudioSource close,foot,pc,crt,dial,program,window,hinge,fan,conversation;
+        AudioClip wood,tile,click,paper,sms,staticClip,shift,clack,creak,traffic,towerPoint,towerLevel;
         float lastStatic;
         public float RadioVolume { get; private set; }=.7f;
         float nextCar,nextCreak;
@@ -24,11 +24,17 @@ namespace AreYouSure
             pc=MakeSource("Wentylator komputera",computer,.98f,2.7f,devicesBus);
             crt=MakeSource("Szum kineskopu",television,.98f,2.4f,devicesBus);
             dial=MakeSource("Głośnik radia",radio,.96f,3.8f,devicesBus);
+            program=MakeSource("Program radia",radio,.96f,3.8f,devicesBus);program.loop=true;
             window=MakeSource("Ulica i wiatr",null,1,12,exteriorBus);window.transform.position=street;
             conversation=MakeSource("Szum otoczenia rozmówców",null,1,6,dialogueBus);conversation.transform.position=street;
             wood=Clip("Krok na deskach",.23f,(t,n)=>(Osc(t,79)*.34f+Osc(t,119)*.14f+n*.52f)*Mathf.Exp(-t*23)*Envelope(t,.23f)*.25f,1400);
             tile=Clip("Krok na ceramice",.19f,(t,n)=>(Osc(t,145)*.13f+Osc(t,260)*.13f+n*.64f)*Mathf.Exp(-t*25)*Envelope(t,.19f)*.22f,2200);
             click=Clip("Przełącznik",.085f,(t,n)=>(n*.72f+Osc(t,280)*.19f)*Mathf.Exp(-t*56)*Envelope(t,.085f)*.16f,2000);
+            towerPoint=Clip("Tower Stack – punkt",.14f,(t,_)=>
+                (Osc(t,523)*.72f+Osc(t,1046)*.18f)*Mathf.Exp(-t*25)*Envelope(t,.14f)*.22f,100);
+            towerLevel=Clip("Tower Stack – poziom",.30f,(t,_)=>
+                (Osc(t,523)*Envelope(t,.16f)*Mathf.Exp(-t*15)+
+                 Osc(t-.09f,784)*Envelope(t-.09f,.21f)*Mathf.Exp(-(t-.09f)*14))*.21f,100);
             paper=Clip("Przewrócenie papieru",.30f,(t,n)=>Mathf.Sin(Mathf.PI*t/.30f)*n*.082f,2100);
             RadioVolume=Mathf.Clamp01(PlayerPrefs.GetFloat("AYS07.radio",.7f));
             sms=Clip("Wiadomość",.35f,(t,n)=>(Osc(t,480)*.8f+Osc(t,720)*.16f)*Mathf.Exp(-t*11)*Envelope(t,.35f)*.10f,1400);
@@ -50,7 +56,8 @@ namespace AreYouSure
                 Loop(fan,Clip("Silnik i strumień powietrza",4,(t,n)=>(Osc(t,24)*.22f+Osc(t,48)*.09f+n*.59f)
                     *(.78f+.16f*Osc(t,4f))*.031f,610),.28f);
             }
-            dial.clip=staticClip;dial.loop=true;
+            // The recorded noise replaces the generated one when the sound library has it.
+            dial.clip=Sounds&&Sounds.radioNoise?Sounds.radioNoise:staticClip;dial.loop=true;
             nextCar=Time.unscaledTime+8.8f;
         }
 
@@ -136,12 +143,18 @@ namespace AreYouSure
             if(close)close.PlayOneShot(click,.22f*Mathf.Clamp01(strength)*AYSHud.InterfaceVolume);
         }
 
+        internal void TowerPoint(bool levelUp)
+        {
+            if(close)close.PlayOneShot(levelUp?towerLevel:towerPoint,.63f*AYSHud.InterfaceVolume);
+        }
+
         public void Sms(){if(close)close.PlayOneShot(sms,.55f*AYSHud.InterfaceVolume);}
 
         AYSSoundLibrary sounds;
+        public AYSSoundLibrary Sounds=>sounds?sounds:sounds=Resources.Load<AYSSoundLibrary>("Audio/SoundLibrary");
         public void Notification()
         {
-            if(!sounds)sounds=Resources.Load<AYSSoundLibrary>("Audio/SoundLibrary");
+            var sounds=Sounds;
             if(close && sounds && sounds.notification)close.PlayOneShot(sounds.notification,sounds.notificationVolume*AYSHud.InterfaceVolume);
         }
 
@@ -149,14 +162,49 @@ namespace AreYouSure
         {
             RadioVolume=Mathf.Clamp01(strength);
             PlayerPrefs.SetFloat("AYS07.radio",RadioVolume);
-            if(dial)dial.volume=lastStatic*.22f*RadioVolume;
+            if(dial)dial.volume=lastStatic*NoiseLevel*RadioVolume;
+            if(program)program.volume=StationLevel*RadioVolume;
+        }
+
+        float NoiseLevel=>dial&&Sounds&&dial.clip==Sounds.radioNoise?Sounds.radioNoiseVolume:.22f;
+        float StationLevel=>Sounds?Sounds.stationVolume:.8f;
+
+        // What the tuned station plays; at is where the broadcast is now, so tuning in joins it midway, like a live station.
+        public void RadioProgram(AudioClip clip,float at,bool paused)
+        {
+            if(!program)return;
+            if(!clip)
+            {
+                if(program.clip){program.Stop();program.clip=null;}
+                return;
+            }
+            program.volume=StationLevel*RadioVolume;
+            at=Mathf.Repeat(at,clip.length);
+            if(program.clip!=clip)
+            {
+                program.clip=clip;
+                program.time=at;
+                program.Play();
+            }
+            if(paused)
+            {
+                if(program.isPlaying)program.Pause();
+                return;
+            }
+            if(!program.isPlaying)
+            {
+                program.time=at;
+                program.UnPause();
+                if(!program.isPlaying)program.Play();
+            }
+            else if(Mathf.Abs(program.time-at)>1.5f)program.time=at;
         }
 
         public void Tune(float offStation)
         {
             if(!dial)return;
             lastStatic=Mathf.Clamp01(offStation);
-            dial.volume=lastStatic*.22f*RadioVolume;
+            dial.volume=lastStatic*NoiseLevel*RadioVolume;
             if(offStation>.01f && !dial.isPlaying)dial.Play();
             if(offStation<=.01f && dial.isPlaying)dial.Stop();
         }

@@ -77,15 +77,43 @@ namespace AreYouSure
             if(!game.Station)return;
             if(story==null)
             {
+                var signal=game.Signal;
+                if(signal==AYSGame.RadioSignal.Broadcast)
+                {
+                    RadioBroadcast(w,h);
+                    return;
+                }
                 var bar=Center(w,h,410,40);
                 bar.y=h-106;
                 Shape(bar,WithAlpha(Night,.94f),4);
-                Text(bar,"Szmer między stacjami",Face.Sans,15,Pale,false,TextAnchor.MiddleCenter);
+                string label=signal switch
+                {
+                    AYSGame.RadioSignal.Bird=>"Radio Zielona Dolina  ·  odgłosy natury",
+                    AYSGame.RadioSignal.Music=>"Fala Melodii  ·  muzyka bez przerwy",
+                    _=>"Szmer między stacjami"
+                };
+                Text(bar,label,Face.Sans,15,Pale,false,TextAnchor.MiddleCenter);
                 return;
             }
             ObserveRadio(game.Channel,story);
             StartBroadcast(story);
             Transcript(w,h,story,$"FM {game.Frequency:0.0}    /    {Byline(story).publisher}");
+        }
+
+        // The announced broadcast: its title and what is being said in the part that is on air.
+        void RadioBroadcast(float w,float h)
+        {
+            game.RadioProgram(out _,out int part);
+            var sounds=game.audioRig?game.audioRig.Sounds:null;
+            string said=sounds && part>=0 && part<sounds.broadcastTranscript.Length?sounds.broadcastTranscript[part]:"";
+            float width=Mathf.Min(620,w-80);
+            float textHeight=Height(said,width-36,Face.Sans,15);
+            var panel=Center(w,h,width,textHeight+62);
+            panel.y=h-panel.height-60;
+            Shape(panel,WithAlpha(Night,.94f),4);
+            int parts=sounds?sounds.broadcast.Length:0;
+            Text(new Rect(panel.x+18,panel.y+12,panel.width-36,24),$"Na antenie: audycja „Pogoda pod lupą”  ·  część {part+1} z {parts}",Face.Sans,14,Brass,true);
+            Text(new Rect(panel.x+18,panel.y+42,panel.width-36,textHeight+8),said,Face.Sans,15,Cream);
         }
 
         void DrawKnob(Transform knob,bool tune,float w,float h)
@@ -146,7 +174,7 @@ namespace AreYouSure
             fragment=Mathf.Clamp(fragment,0,story.fragments.Length-1);
             var line=story.fragments[fragment];
             float width=Mathf.Min(675,w*.59f);
-            int text=ReaderSize(16);
+            int text=16;
             var voice=game.Station.source==Source.Radio?Face.Script:Face.Sans;
             float textHeight=Height(line.text,width-36,voice,text)+3;
             var bar=new Rect((w-width)*.5f,h-(43+textHeight+66),width,textHeight+63);

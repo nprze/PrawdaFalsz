@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PostSO
   Id: 2f9f9d70e8587f14b994a2a5b20fc634
   Account: {fileID: 11400000, guid: 1b5cf42d85b3cf5468253f1b8211a93c, type: 2}
-  text: "Czemu na mapie pogody 25\xB0C jest ju\u017C czerwone, a u mnie na dworze
-    wci\u0105\u017C ledwo ciep\u0142o? Czy tylko ja tego nie rozumiem??"
+  text: "Czemu na mapie pogody u nas s\u0105 4\u00B0C, a u mnie na dworze rano by\u0142 przymrozek? Na mapie ca\u0142y region ma ten sam kolor. Czy tylko ja tego nie rozumiem??"
   timeAgo: 2 dni
   likes: 48
   Comments:

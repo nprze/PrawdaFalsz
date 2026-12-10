@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b0b3aff326852d4f8d5556b522663b1, type: 3}
+  m_Name: Post_31_Comment_01
+  m_EditorClassIdentifier: Assembly-CSharp::CommentSO
+  Account: {fileID: 11400000, guid: a7abf8c247f65dc4f8896004e0676105, type: 2}
+  Post: {fileID: 11400000, guid: 387f7fbc42604517a4111f743d49c8c9, type: 2}
+  text: "Ten profil to znany troll, co tydzie\u0144 wrzuca podobne \u201Eodkrycia\u201D. K\u0142amie jak z nut, a ludzie i tak lajkuj\u0105."

@@ -26,11 +26,17 @@ MonoBehaviour:
     body: "Obecnie nie istnieje jedna obowiązkowa skala kolorystyczna dla wszystkich nadawców. Krytycy wskazują, że daje to stacjom telewizyjnym pełną dowolność w manipulowaniu emocjami widzów, którzy w większości zapamiętują jedynie dramatyczny obraz na ekranie, a nie faktyczne wartości liczbowe."
   - heading: Zmiana narracji wizualnej
     body: "Porównanie archiwalnych prognoz pogody z końca XX wieku ze współczesnymi grafikami wskazuje na wyraźną zmianę stylistyki. Temperatury rzędu 30°C, które dawniej oznaczano spokojnymi odcieniami żółci lub jasnego pomarańczu, obecnie prezentowane są jako głęboka czerwień. Zdaniem wielu obserwatorów mediów zmiana ta nie jest przypadkowa – kolor czerwony automatycznie kojarzy się z alarmem i niebezpieczeństwem, co sprawia, że widzowie odbierają standardowe letnie upały jako zjawiska ekstremalne."
-  illustration: {fileID: 2800000, guid: b4967d109cb84938aa3ba658c604643e, type: 3}
+  illustration: {fileID: 0}
   illustrationCaption: Ilustracja zmiany koloru map
-  additionalIllustration: {fileID: 2800000, guid: 40fe23a3eba54ac49050ec2f0b3945c4, type: 3}
+  additionalIllustration: {fileID: 0}
   additionalIllustrationCaption: Nowa mapa izoterm
   additionalIllustrationSection: 2
+  comparisonArchive: {fileID: 11400000, guid: c10ebb9809834ee696671d0a06a402e4, type: 2}
+  comparisonFirstYear: 2003
+  comparisonFirstMonth: 6
+  comparisonSecondYear: 2023
+  comparisonSecondMonth: 6
+  comparisonCaption: "Podobne upa\u0142y (28\u201331\xB0C) w czerwcu 2003 i w czerwcu 2023 \u2013 obie mapy z archiwum Onatu, ka\u017Cda w skali swojej epoki"
   referencesHeading: Przypisy
   references:
   - title: "Psychologia kolorów na mapach pogodowych, 2024."

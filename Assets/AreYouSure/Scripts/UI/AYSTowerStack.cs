@@ -9,7 +9,10 @@ namespace AreYouSure
     {
         internal const float BlockWidth=2.65f, BlockHeight=.56f, BaseWidth=3.55f, BaseHeight=.28f;
         const float Step=1f/120f, SweepAmplitude=2.65f, LowestView=-.77f;
+        const float InitialSweepSpeed=1.65f, DropCarry=.27f, SettleTime=.28f;
+        const int PointsPerLevel=3;
         internal const float BoardWidth=8.5f;
+        internal const int MaxLevel=8;
         readonly List<(Rigidbody2D body,BoxCollider2D collider)> blocks=new();
         readonly List<(Vector2 position,float rotation)> previousPoses=new();
         readonly Scene scene;
@@ -17,7 +20,7 @@ namespace AreYouSure
         readonly PhysicsMaterial2D contactMaterial;
         Rigidbody2D falling;
         GameObject runRoot;
-        float phase,accumulator,targetViewBottom;
+        float phase,accumulator,targetViewBottom,settledFor;
         bool motionFinished;
 
         internal AYSTowerStack()
@@ -36,20 +39,27 @@ namespace AreYouSure
         internal int BlockCount=>blocks.Count;
         internal int Score { get; private set; }
         internal int Best { get; private set; }
+        internal int Level=>LevelForScore(Score);
         internal bool Lost { get; private set; }
         internal bool CanDrop=>!Lost&&!falling;
         internal float ViewBottom { get; private set; }
         internal Vector2 NextPosition=>new(Mathf.Sin(phase)*SweepAmplitude,Top+2.55f);
-        internal Vector2 NextVelocity=>new(Mathf.Cos(phase)*SweepAmplitude*SweepSpeed,0);
-        float SweepSpeed=>Mathf.Min(4.5f,1.9f+Score*.12f);
+        internal Vector2 NextVelocity=>new(Mathf.Cos(phase)*SweepAmplitude*SweepSpeed*DropCarry,0);
+        internal float NextWidth=>BlockWidth*WidthMultiplier(Level);
+        float SweepSpeed=>InitialSweepSpeed*SpeedMultiplier(Level);
 
-        internal (Vector2 position,float rotation) GetBlockPose(int index)
+        internal static int LevelForScore(int points)=>Mathf.Min(MaxLevel,1+points/PointsPerLevel);
+        internal static float SpeedMultiplier(int level)=>1f+(level-1)*.12f;
+        internal static float WidthMultiplier(int level)=>1f-(level-1)*.055f;
+
+        internal (Vector2 position,float rotation,float width) GetBlockPose(int index)
         {
-            var body=blocks[index].body;
-            if(motionFinished)return (body.position,body.rotation);
+            var (body,collider)=blocks[index];
+            float width=collider.size.x;
+            if(motionFinished)return (body.position,body.rotation,width);
             var (position,rotation)=previousPoses[index];
             float blend=accumulator/Step;
-            return (Vector2.Lerp(position,body.position,blend),Mathf.LerpAngle(rotation,body.rotation,blend));
+            return (Vector2.Lerp(position,body.position,blend),Mathf.LerpAngle(rotation,body.rotation,blend),width);
         }
 
         float Top
@@ -82,7 +92,7 @@ namespace AreYouSure
             motionFinished=false;
             ViewBottom=targetViewBottom=LowestView;
             phase=-Mathf.PI*.5f;
-            accumulator=0;
+            accumulator=settledFor=0;
         }
 
         Rigidbody2D AddBody(string name,Vector2 position,Vector2 size,RigidbodyType2D type,out BoxCollider2D collider)
@@ -104,7 +114,8 @@ namespace AreYouSure
         internal void Drop()
         {
             if(!CanDrop)return;
-            falling=AddBody("Block",NextPosition,new Vector2(BlockWidth,BlockHeight),RigidbodyType2D.Dynamic,out var collider);
+            settledFor=0;
+            falling=AddBody("Block",NextPosition,new Vector2(NextWidth,BlockHeight),RigidbodyType2D.Dynamic,out var collider);
             falling.gravityScale=1f;
             falling.linearDamping=0f;
             falling.angularDamping=0f;
@@ -154,10 +165,17 @@ namespace AreYouSure
                 }
             }
 
-            // Even a crooked block can count if it comes to rest within the playfield.
-            if(!falling || !falling.IsSleeping())return;
+            // A tall stack can be steady without every body entering Box2D's sleep state.
+            if(!falling)return;
+            bool steady=blocks[^1].collider.IsTouchingLayers();
             foreach(var (body,_) in blocks)
-                if(!body.IsSleeping())return;
+            {
+                if(body.linearVelocity.sqrMagnitude<=.0225f && Mathf.Abs(body.angularVelocity)<=7f)continue;
+                steady=false;
+                break;
+            }
+            settledFor=steady?settledFor+Step:0;
+            if(settledFor<SettleTime)return;
 
             Score++;
             Best=Mathf.Max(Best,Score);

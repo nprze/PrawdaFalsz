@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07383bc5ada344ed8f8f1a12627d6d72, type: 3}
+  m_Name: Skala_2005-02
+  m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSTemperatureScale
+  bands:
+  - from: -30
+    to: -11
+    color: {r: 0.154, g: 0.299, b: 0.6535, a: 1}
+  - from: -10
+    to: -6
+    color: {r: 0.295, g: 0.495, b: 0.815, a: 1}
+  - from: -5
+    to: -1
+    color: {r: 0.4825, g: 0.6825, b: 0.9025, a: 1}
+  - from: 0
+    to: 4
+    color: {r: 0.64, g: 0.82, b: 0.88, a: 1}
+  - from: 5
+    to: 9
+    color: {r: 0.77, g: 0.895, b: 0.74, a: 1}
+  - from: 10
+    to: 14
+    color: {r: 0.8561, g: 0.9086, b: 0.6027, a: 1}
+  - from: 15
+    to: 17
+    color: {r: 0.8701, g: 0.8886, b: 0.5911, a: 1}
+  - from: 18
+    to: 20
+    color: {r: 0.9242, g: 0.8698, b: 0.5264, a: 1}
+  - from: 21
+    to: 22
+    color: {r: 0.9461, g: 0.8024, b: 0.4497, a: 1}
+  - from: 23
+    to: 24
+    color: {r: 0.9436, g: 0.7217, b: 0.386, a: 1}
+  - from: 25
+    to: 27
+    color: {r: 0.9275, g: 0.6096, b: 0.3172, a: 1}
+  - from: 28
+    to: 30
+    color: {r: 0.885, g: 0.4549, b: 0.2543, a: 1}
+  - from: 31
+    to: 34
+    color: {r: 0.7966, g: 0.2824, b: 0.1974, a: 1}
+  - from: 35
+    to: 45
+    color: {r: 0.617, g: 0.1198, b: 0.141, a: 1}
+  outOfScale: {r: 0.62, g: 0.62, b: 0.62, a: 1}
+  legendTitle: Temperatura

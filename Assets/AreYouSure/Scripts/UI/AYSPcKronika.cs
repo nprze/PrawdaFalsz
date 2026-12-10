@@ -27,7 +27,7 @@ namespace AreYouSure
             float columnWidth = Mathf.Min(930, width - 72);
             float x = (width - columnWidth) * .5f;
             float top = NewsHeaderHeight * scale + 18, y = top;
-            int titleSize = ReaderSize(28), leadSize = ReaderSize(16);
+            int titleSize = 28, leadSize = 16;
             foreach (var article in site.articles)
                 y += Height(article.title, columnWidth - 60, Face.Sans, titleSize, true)
                     + Height(article.lead, columnWidth - 60, Face.Sans, leadSize) + 35;
@@ -69,8 +69,8 @@ namespace AreYouSure
             float scale = Mathf.Min(width / designWidth, 1);
             float left = (width - designWidth * scale) * .5f;
             float mastheadHeight = NewsHeaderHeight * Mathf.Min(width / NewsDesignWidth, 1);
-            int featuredFontSize = ReaderSize(Mathf.RoundToInt(51 * scale));
-            int teaserFontSize = ReaderSize(Mathf.RoundToInt(38 * scale));
+            int featuredFontSize = Mathf.RoundToInt(51 * scale);
+            int teaserFontSize = Mathf.RoundToInt(38 * scale);
             var heights = new (float featured, float upper, float lower, float section)[site.homeSections.Length];
 
             float totalHeight = mastheadHeight + sectionBottomMargin * scale;
@@ -180,6 +180,12 @@ namespace AreYouSure
             var sideAd = design == null ? article.sideAd : design.sideAd;
             var illustration = design == null ? article.illustration : design.illustration;
             var secondIllustration = design?.secondIllustration;
+            // The fallback article can show two archive maps with their colour scales instead of a picture.
+            var mapArchive = design == null ? article.illustrationArchive : null;
+            var firstMap = mapArchive ? mapArchive.MapFor(article.illustrationFirstYear, article.illustrationFirstMonth) : null;
+            var secondMap = mapArchive ? mapArchive.MapFor(article.illustrationSecondYear, article.illustrationSecondMonth) : null;
+            bool showMaps = firstMap && secondMap;
+            if (showMaps) { illustration = null; secondIllustration = null; }
             bool showPair = illustration && secondIllustration;
             if (!illustration) illustration = secondIllustration;
             string sideAdText = design == null ? article.sideAdText : design.sideAdText;
@@ -196,7 +202,7 @@ namespace AreYouSure
             Rect At(float x, float y, float w, float h) => new(left + x * scale, y * scale, w * scale, h * scale);
             int Size(float points) => Mathf.Max(1, Mathf.RoundToInt(points * scale));
 
-            int titleSize = ReaderSize(Size(51)), bodySize = ReaderSize(Size(19));
+            int titleSize = Size(51), bodySize = Size(19);
             float titleY = topAd ? 193 : 86;
             float categoryHeight = selected != null || string.IsNullOrEmpty(article.category) ? 0 :
                 Height(article.category, mainWidth * scale, Face.Sans, bodySize, true) / scale + 4;
@@ -213,6 +219,12 @@ namespace AreYouSure
             float captionHeight = illustration && !string.IsNullOrEmpty(illustrationCaption)
                 ? Height(illustrationCaption, textWidth, Face.Sans, Size(13)) / scale + 7 : 0;
             float bodyStart = illustration ? illustrationBottom + captionHeight + 6 : leadY + leadHeight + blockGap;
+            const float mapWidth = 380, mapGap = 40;
+            float mapHeight = mapWidth * 9f / 16f, mapTop = leadY + leadHeight + 8, mapLabel = 26;
+            float mapLegendHeight = showMaps ? Mathf.Max(
+                TemperatureLegend(firstMap, new Rect(0, 0, mapWidth * scale, 0), Size(12), 12 * scale, false),
+                TemperatureLegend(secondMap, new Rect(0, 0, mapWidth * scale, 0), Size(12), 12 * scale, false)) / scale : 0;
+            if (showMaps) bodyStart = mapTop + mapLabel + mapHeight + 8 + mapLegendHeight + blockGap;
             float bodyEnd = bodyStart;
             foreach (var section in sections)
             {
@@ -263,6 +275,21 @@ namespace AreYouSure
                         secondIllustration);
                 if (captionHeight > 0)
                     Text(At(mainX, illustrationBottom + 7, mainWidth, captionHeight - 7), illustrationCaption, Face.Sans, Size(13), Color.black);
+            }
+            if (showMaps)
+            {
+                for (int side = 0; side < 2; side++)
+                {
+                    var map = side == 0 ? firstMap : secondMap;
+                    int year = side == 0 ? article.illustrationFirstYear : article.illustrationSecondYear;
+                    int month = Mathf.Clamp(side == 0 ? article.illustrationFirstMonth : article.illustrationSecondMonth, 1, 12);
+                    float mapX = mainX + side * (mapWidth + mapGap);
+                    Text(At(mapX, mapTop, mapWidth, mapLabel), $"Mapa Onatu: {ArchiveMonths[month - 1].ToLowerInvariant()} {year}",
+                        Face.Sans, Size(15), Color.black, true, TextAnchor.MiddleLeft);
+                    var frame = At(mapX, mapTop + mapLabel, mapWidth, mapHeight);
+                    DrawTemperatureMap(map, frame);
+                    TemperatureLegend(map, new Rect(frame.x, frame.yMax + 8 * scale, frame.width, 0), Size(12), 12 * scale, true);
+                }
             }
 
             float y = bodyStart;

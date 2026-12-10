@@ -14,9 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PostSO
   Id: 38640e11d4f1fbe45a39576cff647e60
   Account: {fileID: 11400000, guid: ab5f3e52cb9101a49818a3daf6c1e045, type: 2}
-  text: "Dy\u017Cur w upale, a na mapie 33 w tym samym kolorze co 38. Gdyby skala
-    by\u0142a g\u0119stsza, kto\u015B by przynajmniej wiedzia\u0142, \u017Ce to nie
-    to samo."
+  text: "Latem dy\u017Cur w upale, a na mapie 33 w tym samym kolorze co 38. Gdyby skala by\u0142a g\u0119stsza, kto\u015B by przynajmniej wiedzia\u0142, \u017Ce to nie to samo."
   timeAgo: 10 godz.
   likes: 31
   Comments:

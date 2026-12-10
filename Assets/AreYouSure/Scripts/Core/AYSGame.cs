@@ -64,6 +64,12 @@ namespace AreYouSure
         const float DebugDoubleTap=.35f;
         float lastDebugKey=-10;
         public static readonly float[] Frequencies={88.4f,94.2f,103.6f};
+        // Stations without a story: nature sounds and music. The broadcast goes on air when its post is published.
+        public static readonly float[] MusicFrequencies={91.6f,99.8f};
+        public const float BroadcastFrequency=106.2f;
+        public enum RadioSignal { None, Story, Bird, Music, Broadcast }
+        // Round time at which the broadcast went on air, or -1 before its post is published.
+        public float BroadcastStartedAt { get; private set; } = -1;
         ScenarioData database;
         int[] lastChannel;
         AYSHud hud;
@@ -183,6 +189,12 @@ namespace AreYouSure
             SwitchFx=Mathf.MoveTowards(SwitchFx,0,Time.unscaledDeltaTime);
             if(!Paused && !GameOver)TickFeed(Time.unscaledDeltaTime);
             if(!Paused)TickTimer(Time.unscaledDeltaTime);
+            if(audioRig)
+            {
+                // Noise between stations follows the signal, so it also stops when the broadcast goes on air.
+                if(Station && Station.source==Source.Radio)audioRig.Tune(Tuned?0:.65f);
+                audioRig.RadioProgram(RadioProgram(out float programAt,out _),programAt,Paused);
+            }
             if(Reviewing) return;
             var k=Keyboard.current;
             if(k==null) return;
@@ -286,6 +298,8 @@ namespace AreYouSure
             feedStartIn=-1;
             nextPostIn=UnityEngine.Random.Range(PostGapMin,PostGapMax);
             PublishPosts();
+            BroadcastStartedAt=-1;
+            foreach(var shown in VisiblePosts)NoteBroadcastAnnouncement(shown);
             if(television)television.ShowAdsOnAllChannels();
         }
 
@@ -309,6 +323,14 @@ namespace AreYouSure
             if(audioRig)audioRig.Notification();
             var post=VisiblePosts[publishedPosts-1];
             if(post && post.StartsTvNews && television)television.ShowNewsFor(post.TvNewsSeconds);
+            NoteBroadcastAnnouncement(post);
+        }
+
+        // The post announcing the radio broadcast puts it on air.
+        void NoteBroadcastAnnouncement(PostSO post)
+        {
+            var sounds=audioRig?audioRig.Sounds:null;
+            if(post && sounds && post==sounds.broadcastAnnouncement && BroadcastStartedAt<0)BroadcastStartedAt=RoundTime;
         }
 
         // A post is published whole, with all of its comments at once.
@@ -389,8 +411,48 @@ namespace AreYouSure
             player.Return();
             UpdateInputMode();
         }
-        public bool Tuned => Station && (Station.source!=Source.Radio || Mathf.Abs(Frequency-Frequencies[Channel])<=.29f);
-        public Story Current => Station && Tuned ? Round.Get(Station.source,Channel) : null;
+        public RadioSignal Signal
+        {
+            get
+            {
+                if(!Station || Station.source!=Source.Radio)return RadioSignal.None;
+                if(Mathf.Abs(Frequency-Frequencies[Channel])<=.29f)return RadioSignal.Story;
+                if(Mathf.Abs(Frequency-MusicFrequencies[0])<=.29f)return RadioSignal.Bird;
+                if(Mathf.Abs(Frequency-MusicFrequencies[1])<=.29f)return RadioSignal.Music;
+                if(BroadcastStartedAt>=0 && Mathf.Abs(Frequency-BroadcastFrequency)<=.29f)return RadioSignal.Broadcast;
+                return RadioSignal.None;
+            }
+        }
+        public bool Tuned => Station && (Station.source!=Source.Radio || Signal!=RadioSignal.None);
+        public Story Current => Station && (Station.source!=Source.Radio || Signal==RadioSignal.Story) ? Round.Get(Station.source,Channel) : null;
+
+        // What the radio plays now: the clip, where in it (at) and, on the broadcast, which part (else -1).
+        public AudioClip RadioProgram(out float at,out int part)
+        {
+            at=0;part=-1;
+            var sounds=audioRig?audioRig.Sounds:null;
+            if(!sounds)return null;
+            switch(Signal)
+            {
+                case RadioSignal.Story: at=RoundTime; return Channel<sounds.storyStations.Length?sounds.storyStations[Channel]:null;
+                case RadioSignal.Bird: at=RoundTime; return sounds.birdStation;
+                case RadioSignal.Music: at=RoundTime; return sounds.musicStation;
+                case RadioSignal.Broadcast:
+                    float total=0;
+                    foreach(var clip in sounds.broadcast)if(clip)total+=clip.length;
+                    if(total<=0)return null;
+                    float t=Mathf.Repeat(RoundTime-BroadcastStartedAt,total);
+                    for(int i=0;i<sounds.broadcast.Length;i++)
+                    {
+                        var clip=sounds.broadcast[i];
+                        if(!clip)continue;
+                        if(t<clip.length){at=t;part=i;return clip;}
+                        t-=clip.length;
+                    }
+                    return null;
+                default: return null;
+            }
+        }
         public void SelectChannel(int channel)
         {
             if(!Station)return;
@@ -418,7 +480,7 @@ namespace AreYouSure
             Channel=nearest;
             Station.Tune(Frequency);
             audioRig.Tune(Tuned?0:.65f);
-            if(!useSceneStorySlots && Tuned && Round.Get(Station.source,Channel)!=null) Round.Note(Station.source,Round.Get(Station.source,Channel));
+            if(!useSceneStorySlots && Signal==RadioSignal.Story && Round.Get(Station.source,Channel)!=null) Round.Note(Station.source,Round.Get(Station.source,Channel));
         }
     }
 }
