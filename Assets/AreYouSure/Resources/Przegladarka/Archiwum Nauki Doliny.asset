@@ -32,6 +32,56 @@ MonoBehaviour:
   authorArticlesHeading: Wcześniejsze artykuły
   returnToArticle: Wróć do artykułu
   results:
+  - label: Nowe technologie zmieniają prognozy pogody
+    article: {fileID: 11400000, guid: 35b105004ec946f091a48b712bb4e032, type: 2}
+    authors:
+    - name: Adam Kostrzewa
+      address: iwm.com/autorzy/adam-kostrzewa
+      previousArticles:
+      - Czytelność mapy na małym ekranie
+      - Kontrast w prezentacji prognoz
+      - Wielkość napisów w prognozie telewizyjnej
+      - Jak uprościć mapę bez utraty danych
+      - Legenda na mapie oglądanej z daleka
+      - Jak ustalić kolejność warstw na mapie opadów
+      - Godzina pomiaru na planszy z aktualną pogodą
+      - Test czytelności prognozy na ekranie telefonu
+    - name: Kamil Leszczyk
+      address: iwm.com/autorzy/kamil-leszczyk
+      previousArticles:
+      - Jak dobrać skalę barw do mapy
+      - Gdy dwa kolory wyglądają tak samo
+      - Palety ciągłe i przedziały na mapach temperatury
+      - Kiedy skala powinna zaczynać się od zera
+      - Jasność koloru na mapie zmienności temperatury
+      - Paleta rozbieżna na mapie odchyleń od normy
+      - Stałe progi barw na serii map z kolejnych dni
+      - Co traci mapa przy nadmiernym zagęszczeniu skali
+      - Jak dobrać kolor do oznaczenia braku danych
+      - Skala logarytmiczna w prezentacji danych o opadach
+    - name: Filip Baranowski
+      address: iwm.com/autorzy/filip-baranowski
+      previousArticles:
+      - Porównywanie map o różnych skalach
+      - Gdzie na mapie pokazać niepewność
+      - Prognoza punktowa i prognoza dla obszaru
+      - Przedział możliwych wartości na wykresie temperatury
+      - Co można wyczytać z prognozy zespołowej
+      - Jak czytać mapę prawdopodobieństwa opadu
+      - Kiedy aktualizacja prognozy zmienia przewidywaną trasę burzy
+      - Porównanie rozrzutu prognoz na jeden i na pięć dni
+      - Jak opisywać prawdopodobieństwo przymrozku
+    - name: Robert Jankowski
+      address: iwm.com/autorzy/robert-jankowski
+      previousArticles:
+      - Oprawa graficzna prognoz w telewizji
+      - Granice kategorii w komunikatach o upale
+      - Co pokazuje czołówka prognozy pogody
+      - Animacje na mapach przemieszczania się frontów
+      - Znaczenie pory dnia w prognozie upału
+      - Podpisy przedziałów czasu w animacji radarowej
+      - Kiedy na planszy pokazać temperaturę minimalną
+      - Jak pokazywać zmianę zasięgu mgły w kolejnych godzinach
   - label: Współczesne mapy pogodowe
     qualifier: (proces tworzenia)
     date: (Kwiecień 2021)
