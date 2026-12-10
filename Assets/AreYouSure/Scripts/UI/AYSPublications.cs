@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 
 namespace AreYouSure
@@ -434,9 +435,12 @@ namespace AreYouSure
 
         class PostRect
         {
+            public Rect FullPostRect;
             public Rect UserRect;
             public Rect ContentRect;
             public Rect SeparatorRect;
+            public List<Rect> CommentAuthorRects;
+            public List<Rect> CommentRects;
         }
         class UserProfileRect
         {
@@ -451,6 +455,7 @@ namespace AreYouSure
             const float IntervalBetweenPosts = 24;
             const float IntervalBetweenContentAndCreator = 12;
             const float PostPadding = 16;
+            const float LeftCommentPadding = 16;
             PostsRects = new List<PostRect>();
 
             GUIStyle CreatorStyle = new GUIStyle(GUI.skin.label)
@@ -480,11 +485,38 @@ namespace AreYouSure
                 CurrentPostRect.UserRect = new Rect(StartingPosition.x + PostPadding + 10.0f, StartingPosition.y + OutAllPostsHeight + PostPadding, Width - (PostPadding * 2), CreatorHeight);
                 CardHeight += CreatorHeight + IntervalBetweenContentAndCreator + ContentHeight;
 
+                if (Post.GetDisplayComments())
+                {
+                    CurrentPostRect.CommentAuthorRects = new List<Rect>();
+                    CurrentPostRect.CommentRects = new List<Rect>();
+                    float YCursor = CurrentPostRect.UserRect.y + CreatorHeight + IntervalBetweenContentAndCreator + 50.0f;
+                    for (int j = 0; j < Post.Comments.Length; j++)
+                    {
+                        float commentAuthorHeight = ContentStyle.CalcHeight(new GUIContent(Post.Comments[j].Account.fullName), Width - (PostPadding * 2) - LeftCommentPadding);
+                        CurrentPostRect.CommentAuthorRects.Add(new Rect(StartingPosition.x + PostPadding + LeftCommentPadding, YCursor, Width - (PostPadding * 2), commentAuthorHeight));
+                        CardHeight += commentAuthorHeight;
+                        YCursor += commentAuthorHeight;
+
+                        float commentHeight = ContentStyle.CalcHeight(new GUIContent(Post.Comments[j].text), Width - (PostPadding * 2) - LeftCommentPadding);
+                        CurrentPostRect.CommentRects.Add(new Rect(StartingPosition.x + PostPadding + LeftCommentPadding, YCursor, Width - (PostPadding * 2), commentHeight));
+                        CardHeight += commentHeight;
+                        YCursor += commentHeight;
+                    }
+                    CardHeight += 32;
+                }
+
                 CurrentPostRect.ContentRect = new Rect(StartingPosition.x + PostPadding, CurrentPostRect.UserRect.y + CreatorHeight + IntervalBetweenContentAndCreator, Width - (PostPadding * 2), ContentHeight);
 
                 CurrentPostRect.SeparatorRect = new Rect(StartingPosition.x, StartingPosition.y + OutAllPostsHeight + CardHeight + (IntervalBetweenPosts * 0.5f), Width, 1);
 
                 OutAllPostsHeight += CardHeight + IntervalBetweenPosts;
+
+                CurrentPostRect.FullPostRect = new Rect(
+                    0,
+                    CurrentPostRect.UserRect.y - 16,
+                    Width,
+                    CardHeight
+                    );
 
                 PostsRects.Add(CurrentPostRect);
             }
@@ -555,14 +587,7 @@ namespace AreYouSure
             {
                 PostSO Post = Posts[i];
 
-                Rect CardRect = new Rect(
-                    0,
-                    PostRects[i].UserRect.y - 16,
-                    ContentWidth,
-                    PostRects[i].ContentRect.yMax - PostRects[i].UserRect.y + 32
-                );
-
-                Fill(CardRect, new UnityEngine.Color(0.12f, 0.14f, 0.19f, 0.35f));
+                Fill(PostRects[i].FullPostRect, new UnityEngine.Color(0.12f, 0.14f, 0.19f, 0.35f));
 
                 Rect AvatarRect = new Rect(
                     PostRects[i].UserRect.x - 10.0f,
@@ -581,6 +606,25 @@ namespace AreYouSure
                 }
 
                 GUI.Label(PostRects[i].ContentRect, Post.text, ContentStyle);
+
+                
+                if (Post.GetDisplayComments())
+                {
+                    // a frame delay
+                    if (Post.GetDisplayComments())
+                    {
+                        for (int j = 0; j < Post.Comments.Length; j++)
+                        {
+                            GUI.Label(PostRects[i].CommentAuthorRects[j], Post.Comments[j].Account.fullName, CreatorStyle);
+                            GUI.Label(PostRects[i].CommentRects[j], Post.Comments[j].text, ContentStyle);
+                        }
+                    }
+                }
+
+                if (Hit(PostRects[i].ContentRect))
+                {
+                    Post.SetDisplayComments(!Post.GetDisplayComments());
+                }
 
                 if (i < Posts.Length - 1)
                 {
