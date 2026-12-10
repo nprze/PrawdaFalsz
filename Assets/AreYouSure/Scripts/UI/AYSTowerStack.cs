@@ -8,16 +8,17 @@ namespace AreYouSure
     internal sealed class AYSTowerStack : IDisposable
     {
         internal const float BlockWidth=2.65f, BlockHeight=.56f, BaseWidth=3.55f, BaseHeight=.28f;
-        const float Step=1f/120f, SweepAmplitude=2.65f;
-        static readonly float BlockRadius=new Vector2(BlockWidth,BlockHeight).magnitude*.5f;
-        readonly List<Rigidbody2D> blocks=new();
+        const float Step=1f/120f, SweepAmplitude=2.65f, LowestView=-.77f;
+        internal const float BoardWidth=8.5f;
+        readonly List<(Rigidbody2D body,BoxCollider2D collider)> blocks=new();
+        readonly List<(Vector2 position,float rotation)> previousPoses=new();
         readonly Scene scene;
         readonly PhysicsScene2D physics;
         readonly PhysicsMaterial2D contactMaterial;
         Rigidbody2D falling;
         GameObject runRoot;
-        float phase, accumulator, dropAge, stableTime;
-        bool collapseSettled;
+        float phase,accumulator,targetViewBottom;
+        bool motionFinished;
 
         internal AYSTowerStack()
         {
@@ -25,14 +26,14 @@ namespace AreYouSure
             physics=scene.GetPhysicsScene2D();
             contactMaterial=new PhysicsMaterial2D("Tower Stack contacts")
             {
-                friction=.4f,
+                friction=.30f,
                 bounciness=0f,
                 hideFlags=HideFlags.HideAndDontSave
             };
             Restart();
         }
 
-        internal IReadOnlyList<Rigidbody2D> Blocks=>blocks;
+        internal int BlockCount=>blocks.Count;
         internal int Score { get; private set; }
         internal int Best { get; private set; }
         internal bool Lost { get; private set; }
@@ -42,13 +43,22 @@ namespace AreYouSure
         internal Vector2 NextVelocity=>new(Mathf.Cos(phase)*SweepAmplitude*SweepSpeed,0);
         float SweepSpeed=>Mathf.Min(4.5f,1.9f+Score*.12f);
 
+        internal (Vector2 position,float rotation) GetBlockPose(int index)
+        {
+            var body=blocks[index].body;
+            if(motionFinished)return (body.position,body.rotation);
+            var (position,rotation)=previousPoses[index];
+            float blend=accumulator/Step;
+            return (Vector2.Lerp(position,body.position,blend),Mathf.LerpAngle(rotation,body.rotation,blend));
+        }
+
         float Top
         {
             get
             {
                 float top=BaseHeight*.5f;
                 for(int i=0;i<Score;i++)
-                    top=Mathf.Max(top,blocks[i].position.y+BlockHeight*.5f);
+                    top=Mathf.Max(top,blocks[i].collider.bounds.max.y);
                 return top;
             }
         }
@@ -63,20 +73,19 @@ namespace AreYouSure
 
             runRoot=new GameObject("Tower blocks") { hideFlags=HideFlags.HideInHierarchy };
             SceneManager.MoveGameObjectToScene(runRoot,scene);
-            AddBody("Base",Vector2.zero,new Vector2(BaseWidth,BaseHeight),RigidbodyType2D.Static);
+            AddBody("Base",Vector2.zero,new Vector2(BaseWidth,BaseHeight),RigidbodyType2D.Static,out _);
             blocks.Clear();
+            previousPoses.Clear();
             falling=null;
             Score=0;
             Lost=false;
-            ViewBottom=-.77f;
+            motionFinished=false;
+            ViewBottom=targetViewBottom=LowestView;
             phase=-Mathf.PI*.5f;
             accumulator=0;
-            dropAge=0;
-            stableTime=0;
-            collapseSettled=false;
         }
 
-        Rigidbody2D AddBody(string name,Vector2 position,Vector2 size,RigidbodyType2D type)
+        Rigidbody2D AddBody(string name,Vector2 position,Vector2 size,RigidbodyType2D type,out BoxCollider2D collider)
         {
             var bodyObject=new GameObject(name);
             SceneManager.MoveGameObjectToScene(bodyObject,scene);
@@ -86,7 +95,7 @@ namespace AreYouSure
             var body=bodyObject.AddComponent<Rigidbody2D>();
             body.bodyType=type;
             body.collisionDetectionMode=CollisionDetectionMode2D.Continuous;
-            var collider=bodyObject.AddComponent<BoxCollider2D>();
+            collider=bodyObject.AddComponent<BoxCollider2D>();
             collider.size=size;
             collider.sharedMaterial=contactMaterial;
             return body;
@@ -95,34 +104,38 @@ namespace AreYouSure
         internal void Drop()
         {
             if(!CanDrop)return;
-            falling=AddBody("Block",NextPosition,new Vector2(BlockWidth,BlockHeight),RigidbodyType2D.Dynamic);
+            falling=AddBody("Block",NextPosition,new Vector2(BlockWidth,BlockHeight),RigidbodyType2D.Dynamic,out var collider);
+            falling.gravityScale=1f;
+            falling.linearDamping=0f;
+            falling.angularDamping=0f;
             falling.linearVelocity=NextVelocity;
-            blocks.Add(falling);
-            dropAge=0;
-            stableTime=0;
+            blocks.Add((falling,collider));
+            previousPoses.Add((falling.position,falling.rotation));
         }
 
         internal void Advance(float elapsed)
         {
-            if(collapseSettled)return;
+            if(motionFinished)return;
             elapsed=Mathf.Min(elapsed,.1f);
+            if(!Lost)ViewBottom=Mathf.MoveTowards(ViewBottom,targetViewBottom,elapsed*4f);
             if(CanDrop)phase+=elapsed*SweepSpeed;
-            if(!Lost)ViewBottom=Mathf.MoveTowards(ViewBottom,Mathf.Max(-.77f,Top-5.8f),elapsed*4f);
             accumulator+=elapsed;
             while(accumulator>=Step)
             {
                 accumulator-=Step;
+                for(int i=0;i<blocks.Count;i++)
+                    previousPoses[i]=(blocks[i].body.position,blocks[i].body.rotation);
                 physics.Simulate(Step);
                 if(!Lost)CheckStack();
             }
-            if(Lost)collapseSettled=!HasVisibleMotion();
+            if(Lost)motionFinished=!HasMotionNearBoard();
         }
 
-        bool HasVisibleMotion()
+        bool HasMotionNearBoard()
         {
-            foreach(var block in blocks)
+            foreach(var (body,collider) in blocks)
             {
-                if(!block.IsSleeping()&&(block.position.y+BlockRadius>=ViewBottom||block.linearVelocity.y>0))
+                if(!body.IsSleeping() && (collider.bounds.max.y>=LowestView-BlockWidth || body.linearVelocity.y>0))
                     return true;
             }
             return false;
@@ -130,32 +143,27 @@ namespace AreYouSure
 
         void CheckStack()
         {
-            for(int i=0;i<Score;i++)
+            foreach(var (_,collider) in blocks)
             {
-                var block=blocks[i];
-                if(block.position.y<-.3f || Mathf.Abs(Mathf.DeltaAngle(0,block.rotation))>55f)
+                var bounds=collider.bounds;
+                // The board floor stays at the base when the camera scrolls up.
+                if(bounds.max.y<LowestView || bounds.max.x<-BoardWidth*.5f || bounds.min.x>BoardWidth*.5f)
                 {
                     Lost=true;
                     return;
                 }
             }
 
-            if(!falling)return;
-            dropAge+=Step;
-            if(falling.position.y<-.55f || dropAge>6f)
-            {
-                Lost=true;
-                return;
-            }
+            // Even a crooked block can count if it comes to rest within the playfield.
+            if(!falling || !falling.IsSleeping())return;
+            foreach(var (body,_) in blocks)
+                if(!body.IsSleeping())return;
 
-            bool resting=dropAge>.35f && falling.position.y>=Top-BlockHeight*.25f &&
-                falling.linearVelocity.sqrMagnitude<.045f && Mathf.Abs(falling.angularVelocity)<13f &&
-                Mathf.Abs(Mathf.DeltaAngle(0,falling.rotation))<25f;
-            stableTime=resting?stableTime+Step:0;
-            if(stableTime<.2f)return;
             Score++;
             Best=Mathf.Max(Best,Score);
             falling=null;
+            phase=Score%2==0?-Mathf.PI*.5f:Mathf.PI*.5f;
+            targetViewBottom=Mathf.Max(LowestView,Top-5.8f);
         }
 
         public void Dispose()
