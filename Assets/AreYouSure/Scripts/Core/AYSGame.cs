@@ -22,6 +22,8 @@ namespace AreYouSure
         // How many of the published posts the player has already seen in the feed; the rest are new.
         public int ReadPosts { get; private set; }
         public void MarkFeedRead(int count) => ReadPosts=Mathf.Clamp(Mathf.Max(ReadPosts,count),0,publishedPosts);
+        // Posts published since the feed was last opened; the phone notifies about them until the feed is opened again.
+        public int NewPostsSinceFeedOpened => Mathf.Max(0,publishedPosts-ReadPosts);
         const int StartingPosts=2;
         const float PostGapMin=5,PostGapMax=9;
         int publishedPosts;

@@ -322,7 +322,8 @@ namespace AreYouSure
                     if(Hit(panel))OpenBrotherChat();
                     break;
                 default:
-                    LockWidget(panel,Icon.Bell,"Powiadomienia",$"{BrotherName}: {BrotherText}",false);
+                    int newPosts=game.NewPostsSinceFeedOpened;
+                    LockWidget(panel,Icon.Bell,"Powiadomienia",newPosts>0?$"{FeedAppName}: {NewPostsText(newPosts)}":"Brak nowych powiadomień",false);
                     if(Hit(panel))GoPhone(PhonePage.Notifications);
                     break;
             }
@@ -359,25 +360,60 @@ namespace AreYouSure
                 Glyph(PhoneIcons[i],new Rect(tile.x+10,tile.y+10,26,26),Cream);
                 Text(new Rect(cell.x,cell.y+51,width,20),PhoneNames[i],Face.System,14,Cream,true,TextAnchor.MiddleCenter);
                 if(i==0&&BrotherArrived&&!BrotherRead)Shape(new Rect(tile.xMax-10,tile.y+3,7,7),new Color(.96f,.71f,.4f),3.5f);
+                if(i==3)CountBadge(tile,NotificationCount);
                 if(Hit(cell))OpenPhoneApp(i);
             }
+        }
+
+        const string FeedAppName="Krąg";
+
+        // Unread brother's message plus one entry for the feed posts that came since the phone was last used.
+        int NotificationCount => (BrotherArrived&&!BrotherRead?1:0)+(game.NewPostsSinceFeedOpened>0?1:0);
+
+        static string NewPostsText(int n)
+        {
+            int tens=n%100, ones=n%10;
+            if(n==1)return "1 nowy post";
+            if(ones>=2&&ones<=4&&(tens<12||tens>14))return $"{n} nowe posty";
+            return $"{n} nowych postów";
+        }
+
+        void CountBadge(Rect tile,int count)
+        {
+            if(count<=0)return;
+            var badge=new Rect(tile.xMax-12,tile.y-5,17,17);
+            Shape(badge,new Color(.86f,.27f,.25f),8.5f);
+            Text(badge,count.ToString(),Face.System,11,Cream,true,TextAnchor.MiddleCenter);
         }
 
         void PhoneNotifications(Rect r)
         {
             Text(new Rect(r.x+22,r.y+64,r.width-44,46),"Powiadomienia",Face.System,26,Cream,true);
-            if(!BrotherArrived)
+            float y=r.y+132;
+            int newPosts=game.NewPostsSinceFeedOpened;
+            if(newPosts>0)
             {
-                Text(new Rect(r.x+22,r.y+132,r.width-44,30),"Brak powiadomień",Face.System,15,Pale);
-                return;
+                if(NotificationLine(new Rect(r.x+18,y,r.width-36,72),Icon.Feed,FeedAppName,NewPostsText(newPosts)))
+                    OpenPhoneApp(1);
+                y+=80;
             }
-            var line=new Rect(r.x+18,r.y+132,r.width-36,72);
+            // A message that has been read is no longer a notification.
+            if(BrotherArrived&&!BrotherRead)
+            {
+                if(NotificationLine(new Rect(r.x+18,y,r.width-36,72),Icon.Mail,BrotherName,BrotherText))OpenBrotherChat();
+                y+=80;
+            }
+            if(y==r.y+132)Text(new Rect(r.x+22,y,r.width-44,30),"Brak powiadomień",Face.System,15,Pale);
+        }
+
+        bool NotificationLine(Rect line,Icon icon,string title,string detail)
+        {
             Shape(line,line.Contains(Event.current.mousePosition)?new Color(.22f,.30f,.39f,.94f):new Color(.10f,.16f,.23f,.90f),7);
-            Glyph(Icon.Mail,new Rect(line.x+13,line.y+16,24,24),Cream);
-            Text(new Rect(line.x+50,line.y+9,line.width-70,19),BrotherName,Face.System,14,Cream,true);
-            Text(new Rect(line.x+50,line.y+32,line.width-69,33),BrotherText,Face.System,ReaderSize(13),Pale);
+            Glyph(icon,new Rect(line.x+13,line.y+16,24,24),Cream);
+            Text(new Rect(line.x+50,line.y+9,line.width-70,19),title,Face.System,14,Cream,true);
+            Text(new Rect(line.x+50,line.y+32,line.width-69,33),detail,Face.System,ReaderSize(13),Pale);
             Glyph(Icon.Forward,new Rect(line.xMax-23,line.center.y-7,13,13),Pale);
-            if(Hit(line))OpenBrotherChat();
+            return Hit(line);
         }
 
         void PhoneHeader(Rect r,string heading,string source,Icon icon)
