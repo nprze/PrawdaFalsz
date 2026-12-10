@@ -216,13 +216,6 @@ namespace AreYouSure
 
         static void RecordCorrectedViews()
         {
-            SetView("CAM_Bathroom_Eye",new Vector3(-1.555f,1.58f,-1.430f),new Vector3(-1.048f,1.13f,-3.180f),65);
-            AddView("CAM_Corrected_Bath_Sink",new Vector3(-1.950f,1.62f,-2.330f),new Vector3(-.768f,1.36f,-1.02f),65);
-            AddView("CAM_Corrected_Shower",new Vector3(-1.014f,1.53f,-2.460f),new Vector3(-.718f,1.146f,-3.670f),64);
-            AddView("CAM_Corrected_Hall",new Vector3(-4.320f,1.60f,-1.59f),new Vector3(-2.923f,1.36f,-2.58f),62);
-            AddView("CAM_Corrected_Hooks",new Vector3(-5.058f,1.58f,-1.05f),new Vector3(-6.528f,1.51f,-1.931f),52);
-            AddView("CAM_Corrected_TV_Side",new Vector3(-9.85f,1.42f,-5.27f),new Vector3(-10.22f,.727f,-6.306f),52);
-            AddView("CAM_Corrected_Bookshelf",new Vector3(-1.77f,1.58f,-7.00f),new Vector3(-1.006f,1.24f,-8.468f),52);
         }
 
         public static string FinishRoomCorrection()
@@ -313,18 +306,6 @@ namespace AreYouSure
             var filter=renderer.GetComponent<MeshFilter>();
             filter.sharedMesh=mesh;
             PrefabUtility.RecordPrefabInstancePropertyModifications(filter);
-        }
-
-        static void AddView(string name,Vector3 position,Vector3 lookAt,float fov)
-        {
-            var review=UnityEngine.Object.FindFirstObjectByType<AYSReview>();
-            if(review.views.Any(v=>v.name==name))
-            {
-                SetView(name,position,lookAt,fov);
-                return;
-            }
-            review.views=review.views.Append(new AYSView{name=name,position=position,forward=lookAt-position,up=Vector3.up,fov=fov}).ToArray();
-            EditorUtility.SetDirty(review);
         }
 
         sealed class Draft

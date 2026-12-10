@@ -19,4 +19,14 @@ MonoBehaviour:
     pakietu. Szukajcie, kto sponsoruje wasze prognozy."
   timeAgo: 18 godz.
   likes: 1270
-  Comments: []
+  Comments:
+  - {fileID: 11400000, guid: fb9d46be14e240a29bb109809595f9e2, type: 2}
+  - {fileID: 11400000, guid: 0898ec6af97d417b9ff71fb3f2c6ccb0, type: 2}
+  - {fileID: 11400000, guid: 338cfce3019d4de1a70df98b185a1b37, type: 2}
+  - {fileID: 11400000, guid: 5d7269bc3a2c4a8192f72de6257c2982, type: 2}
+  - {fileID: 11400000, guid: c32150347baa4d6ca0cf044aa4bd57f8, type: 2}
+  - {fileID: 11400000, guid: 90a66cc69cd64e088888d072c671205e, type: 2}
+  - {fileID: 11400000, guid: 0f5cd73a3f864bf0b37c447341ca6834, type: 2}
+  - {fileID: 11400000, guid: af64c531dc434251aaeecedf99e0e956, type: 2}
+  - {fileID: 11400000, guid: cff53dbaca014c7aacd7f6adf943775f, type: 2}
+  - {fileID: 11400000, guid: 1a04f8ddd6774066a0a770f5b19e3ca7, type: 2}

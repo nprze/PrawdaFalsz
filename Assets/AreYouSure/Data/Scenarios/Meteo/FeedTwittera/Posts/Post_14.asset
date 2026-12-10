@@ -19,4 +19,8 @@ MonoBehaviour:
     nie wymagaj\u0105 uzasadnie\u0144."
   timeAgo: 9 godz.
   likes: 46
-  Comments: []
+  Comments:
+  - {fileID: 11400000, guid: 1d73a6664f384b7190e6f00233e5c068, type: 2}
+  - {fileID: 11400000, guid: 5fca093ad7bb46f99f8cf136f95ec6c5, type: 2}
+  - {fileID: 11400000, guid: 17e68813a27c406b9d09d27c18ad99ce, type: 2}
+  - {fileID: 11400000, guid: bf4579258765476cb6debf14fd048525, type: 2}

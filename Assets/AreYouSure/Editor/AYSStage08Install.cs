@@ -150,16 +150,6 @@ namespace AreYouSure
             if(remote.position.z < -5.40f)remote.position+=shift;
             Frame(root,new Vector3(-10.72f,1.67f,-7.14f),.28f,.350f,"Botanical",-3.1f);
             Frame(root,new Vector3(-10.72f,1.51f,-6.75f),.24f,.27f,"Landscape",1.7f);
-            SetView("CAM_LivingRoom_Sofa",new Vector3(-5.82f,1.58f,-5.24f),new Vector3(-8.99f,1.20f,-7.43f),53);
-            SetView("CAM_TV_Detail",tv.cameraPoint.position,tv.lookAt.position,47);
-        }
-
-        static void SetView(string name,Vector3 position,Vector3 target,float fov)
-        {
-            var review=UnityEngine.Object.FindFirstObjectByType<AYSReview>();
-            var view=review.views.Single(v=>v.name==name);
-            view.position=position;view.forward=target-position;view.up=Vector3.up;view.fov=fov;
-            EditorUtility.SetDirty(review);
         }
 
         static GameObject Box(Transform root,string name,Vector3 p,Vector3 dimensions,Material mat)

@@ -150,14 +150,6 @@ namespace AreYouSure.Editor
             game.spawn.rotation=Quaternion.LookRotation(Vector3.back);
             var hud=userInterface.gameObject.AddComponent<AYSHud>();hud.game=game;
             CreateNpc(systems);
-            var review=systems.gameObject.AddComponent<AYSReview>();
-            review.game=game;
-            review.roof=Node("Roof").gameObject;
-            review.ceilings=new[]{Node("Ceilings").gameObject,Node("Hall_Ceiling_Fixtures").gameObject,Node("Production_Ceiling_Fixtures").gameObject};
-            review.views=metadata.cameras.Select(c=>new AYSView {name=c.name,position=FromBlender(c.position),forward=FromBlender(c.forward),
-                up=FromBlender(c.up),fov=2*Mathf.Atan(11.25f/Mathf.Max(8,c.lens))*Mathf.Rad2Deg,
-                orthographic=c.ortho,orthographicSize=c.scale*.55f}).ToArray();
-            review.materials=materials.Values.Where(p=>p.shader.name=="AYS_Stylized_Surface").ToArray();
             SetupLightingAsset();
             Folder(Base+"/Scenes");
             if(!EditorSceneManager.SaveScene(scene,MainScene)) throw new InvalidOperationException("Scene save failed.");

@@ -17,4 +17,5 @@ MonoBehaviour:
   text: "Fioletowy na mapie to dla mnie zawsze \"gra, tu jest boss\". \U0001F602"
   timeAgo: 11 godz.
   likes: 430
-  Comments: []
+  Comments:
+  - {fileID: 11400000, guid: ebd3e2055efe4dd4a05528e9d0a4a3f4, type: 2}

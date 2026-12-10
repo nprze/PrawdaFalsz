@@ -18,4 +18,7 @@ MonoBehaviour:
     nie argument. Ch\u0119tnie zobacz\u0119 Twoje."
   timeAgo: 1 godz.
   likes: 165
-  Comments: []
+  Comments:
+  - {fileID: 11400000, guid: 0fe86ec59ab7464696fd89fe37440490, type: 2}
+  - {fileID: 11400000, guid: d184b16c89f247428077b881a649e07e, type: 2}
+  - {fileID: 11400000, guid: b09d649f644d4bed93622c6159bd26a1, type: 2}

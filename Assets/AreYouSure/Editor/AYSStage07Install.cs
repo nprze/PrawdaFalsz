@@ -95,11 +95,6 @@ namespace AreYouSure.EditorTools
                 Record(station);
             }
             Physics.SyncTransforms();
-            var review=UnityEngine.Object.FindFirstObjectByType<AYSReview>();
-            Shot(review,"CAM_Phone_Detail",new(-5.672f,1.485f,-2.033f),phone.lookAt.position);
-            Shot(review,"CAM_Newspaper_Detail",new(-7.278f,1.57f,-2.603f),newspaper.lookAt.position);
-            Shot(review,"CAM_PC_Detail",new(-1.69f,1.51f,-6.822f),pc.lookAt.position);
-            EditorUtility.SetDirty(review);
             RebindModels();
             ImportUi();
             EditorSceneManager.MarkSceneDirty(scene);
@@ -144,14 +139,6 @@ namespace AreYouSure.EditorTools
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             return "Collider dopasowany do renderowanej siatki. Kadry telewizora i radia zawężone.";
-        }
-
-        static void Shot(AYSReview review,string name,Vector3 position,Vector3 look)
-        {
-            var shot=review.views.FirstOrDefault(v=>v.name==name);
-            if(shot==null)return;
-            shot.position=position;
-            shot.forward=(look-position).normalized;
         }
 
         static void Move(Transform item,Vector3 p) { item.position=p; Record(item); }

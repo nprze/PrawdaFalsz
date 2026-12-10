@@ -321,7 +321,7 @@ namespace AreYouSure
             var from=cam.transform.position;
             foreach(var station in game.stations)
             {
-                if(!station||!station.markerPoint)continue;
+                if(!station||!station.markerPoint||station.source==Source.Phone)continue;
                 int idx=(int)station.source;
                 var point=station.markerPoint.position+Vector3.up*(Mathf.Sin(Time.unscaledTime*2.52f+idx*.73f)*.031f);
                 var viewport=cam.WorldToViewportPoint(point);

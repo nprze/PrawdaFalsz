@@ -19,4 +19,10 @@ MonoBehaviour:
     z niebiesk\u0105 palet\u0105, a poczujecie r\xF3\u017Cnic\u0119!"
   timeAgo: 15 godz.
   likes: 310
-  Comments: []
+  Comments:
+  - {fileID: 11400000, guid: ae3b68c942694025ad62103ea7cfe118, type: 2}
+  - {fileID: 11400000, guid: 264c5e85f9af46eeb7887694e3ab1b20, type: 2}
+  - {fileID: 11400000, guid: dfa0d3b2f87747feb904df0bde43bf52, type: 2}
+  - {fileID: 11400000, guid: d78ef20aac7545d798aca42efe25ba85, type: 2}
+  - {fileID: 11400000, guid: 62a4e297bfd64232b2d0c24b1400fe40, type: 2}
+  - {fileID: 11400000, guid: 53ffe32304b94bd082d830f37bf5ae40, type: 2}

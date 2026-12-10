@@ -19,4 +19,7 @@ MonoBehaviour:
     To rozszerzenie skali, nie manipulacja."
   timeAgo: 3 godz.
   likes: 540
-  Comments: []
+  Comments:
+  - {fileID: 11400000, guid: f243ba2100054cb1b0a38ba4b647c49c, type: 2}
+  - {fileID: 11400000, guid: 32218de388eb409f9648e7401cf9bd04, type: 2}
+  - {fileID: 11400000, guid: 656c4ce356ff4544aead5143eb1ffdce, type: 2}

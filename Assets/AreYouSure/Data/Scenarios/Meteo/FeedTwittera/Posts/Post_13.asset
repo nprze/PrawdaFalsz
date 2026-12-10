@@ -19,4 +19,6 @@ MonoBehaviour:
     to samo."
   timeAgo: 10 godz.
   likes: 31
-  Comments: []
+  Comments:
+  - {fileID: 11400000, guid: 150247546377466e9767dfc9abec14df, type: 2}
+  - {fileID: 11400000, guid: a7a245547b504c97a9ec1b179de44d88, type: 2}

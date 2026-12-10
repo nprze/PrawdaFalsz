@@ -19,4 +19,13 @@ MonoBehaviour:
     nowy kolor, \u017Ceby da\u0142o si\u0119 straszy\u0107 rekordami."
   timeAgo: 4 godz.
   likes: 73
-  Comments: []
+  Comments:
+  - {fileID: 11400000, guid: 8e5f137acf0b4d6693f2918b1eb81bdb, type: 2}
+  - {fileID: 11400000, guid: 0697819a397c487db493838371548e64, type: 2}
+  - {fileID: 11400000, guid: da7a61dbf3944540bb4e1a697cdec4de, type: 2}
+  - {fileID: 11400000, guid: 827269337ea142aca3e24811d5342c19, type: 2}
+  - {fileID: 11400000, guid: 1b3d895d853d42e7a5acf2bd7fdfb0f1, type: 2}
+  - {fileID: 11400000, guid: cfb4267d4b334a48b34161766499980f, type: 2}
+  - {fileID: 11400000, guid: 71efa40012ce46febe5f58d21ce945e4, type: 2}
+  - {fileID: 11400000, guid: 10add265f3ca491fb6c4248350810092, type: 2}
+  - {fileID: 11400000, guid: 21dd0871ddf8427dbef5c081d32f9e32, type: 2}

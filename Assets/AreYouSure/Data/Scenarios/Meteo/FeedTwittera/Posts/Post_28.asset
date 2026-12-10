@@ -19,4 +19,6 @@ MonoBehaviour:
     stopni."
   timeAgo: 27 min
   likes: 97
-  Comments: []
+  Comments:
+  - {fileID: 11400000, guid: 4b7b0de53c9942cbb87e14bd392d4929, type: 2}
+  - {fileID: 11400000, guid: 3112efd7044d4f75aeaf444e9f60045d, type: 2}

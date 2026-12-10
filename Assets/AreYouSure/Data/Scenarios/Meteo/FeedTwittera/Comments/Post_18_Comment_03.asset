@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b0b3aff326852d4f8d5556b522663b1, type: 3}
+  m_Name: Post_18_Comment_03
+  m_EditorClassIdentifier: Assembly-CSharp::CommentSO
+  Account: {fileID: 11400000, guid: 6f3d2b945696dc54ba8134e92f66f638, type: 2}
+  Post: {fileID: 11400000, guid: d0ebba6d2a4f6a44ba70acf4578f5e72, type: 2}
+  text: "Nawet nie wiedzia\u0142am, \u017Ce ta legenda tam jest. Dzi\u0119kuj\u0119!"

@@ -18,4 +18,5 @@ MonoBehaviour:
     kto\u015B uzna\u0142, \u017Ce zima jest \"czysta\"? Ciekawe, kto to wymy\u015Bli\u0142."
   timeAgo: 8 godz.
   likes: 22
-  Comments: []
+  Comments:
+  - {fileID: 11400000, guid: c1fd205f16d14f7f9e1b4b68604aa460, type: 2}

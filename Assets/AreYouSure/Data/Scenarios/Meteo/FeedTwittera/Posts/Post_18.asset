@@ -18,4 +18,7 @@ MonoBehaviour:
     skali, a skala jest opisana w legendzie. Sprawd\u017Acie legend\u0119."
   timeAgo: 5 godz.
   likes: 960
-  Comments: []
+  Comments:
+  - {fileID: 11400000, guid: ff6ddd6df8f3468d8009dbcc362e9cd3, type: 2}
+  - {fileID: 11400000, guid: 33e21e28e68e4a5aa078967cc17dde65, type: 2}
+  - {fileID: 11400000, guid: 457263a324424688873b0c09de88ba93, type: 2}

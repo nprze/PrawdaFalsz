@@ -18,6 +18,9 @@ namespace AreYouSure
         ScenarioRound phoneRound;
         bool incomingConnected;
         float sendTime;
+        float phoneRaise;
+        int phoneRaiseFrame=-1;
+        const float PhonePeek=112;
 
         void GoPhone(PhonePage page)
         {
@@ -43,27 +46,11 @@ namespace AreYouSure
                 replied.Clear();
                 incomingConnected=false;
             }
-            float height=Mathf.Min(h-79,641),width=height*.565f;
-            var shell=new Rect(w-width-54,(h-height-24)*.5f,width,height);
+            var shell=PhoneShell(w,h);
             var display=new Rect(shell.x+7,shell.y+7,shell.width-14,shell.height-14);
             bool system=phonePage is PhonePage.Lock or PhonePage.Home or PhonePage.Notifications||
                         phonePage==PhonePage.Incoming&&!incomingConnected;
-            Shape(new Rect(shell.x+5,shell.y+7,shell.width,shell.height),new Color(.01f,.019f,.025f,.61f),25);
-            Shape(shell,new Color(.052f,.085f,.108f),24);
-            Shape(display,system?PhoneInk:PhoneWhite,17);
-            if(system)
-            {
-                if(!phoneBackdrop)phoneBackdrop=Resources.Load<Texture2D>("AYS07/PhoneWallpaper");
-                if(phoneBackdrop)GUI.DrawTexture(new Rect(display.x+2,display.y+14,display.width-4,display.height-28),phoneBackdrop,ScaleMode.StretchToFill);
-            }
-            var ui=system?Cream:PhoneInk;
-            Shape(new Rect(display.center.x-33,display.y+7,66,8),new Color(.039f,.055f,.066f),5);
-            Text(new Rect(display.x+17,display.y+8,78,25),"18:53",Face.System,13,ui,true);
-            var battery=new Rect(display.xMax-43,display.y+14,23,10);
-            Stroke(battery,ui,1);
-            Fill(new Rect(battery.x+2,battery.y+2,16,6),ui);
-            Fill(new Rect(battery.xMax,battery.y+3,3,4),ui);
-            for(int i=0;i<4;i++)Fill(new Rect(battery.x-19+i*3,battery.yMax-3-i*2,2,3+i*2),ui);
+            var ui=PhoneFrame(shell,display,system);
             if(QuietButton(new Rect(shell.xMax+8,shell.y+3,37,35),"",Icon.Close,Cream,Petrol))game.ExitStation();
 
             switch(phonePage)
@@ -88,6 +75,51 @@ namespace AreYouSure
                 Shape(new Rect(display.center.x-32,display.yMax-7,64,3),WithAlpha(ui,.47f),1.5f);
             }
             StageEntrance(new Rect(display.x+5,display.y+33,display.width-10,display.height-80));
+        }
+
+        // Raise amount eased towards 1 while the phone is in use and towards 0 when it is put away.
+        Rect PhoneShell(float w,float h)
+        {
+            if(phoneRaiseFrame!=Time.frameCount)
+            {
+                phoneRaiseFrame=Time.frameCount;
+                phoneRaise=Mathf.MoveTowards(phoneRaise,game.PhoneOpen?1:0,Time.unscaledDeltaTime*4.2f);
+            }
+            float height=Mathf.Min(h-79,641),width=height*.565f;
+            float raised=(h-height-24)*.5f, lowered=h-PhonePeek;
+            return new Rect(w-width-54,Mathf.LerpUnclamped(lowered,raised,Mathf.SmoothStep(0,1,phoneRaise)),width,height);
+        }
+
+        Color PhoneFrame(Rect shell,Rect display,bool system)
+        {
+            Shape(new Rect(shell.x+5,shell.y+7,shell.width,shell.height),new Color(.01f,.019f,.025f,.61f),25);
+            Shape(shell,new Color(.052f,.085f,.108f),24);
+            Shape(display,system?PhoneInk:PhoneWhite,17);
+            if(system)
+            {
+                if(!phoneBackdrop)phoneBackdrop=Resources.Load<Texture2D>("AYS07/PhoneWallpaper");
+                if(phoneBackdrop)GUI.DrawTexture(new Rect(display.x+2,display.y+14,display.width-4,display.height-28),phoneBackdrop,ScaleMode.StretchToFill);
+            }
+            var ui=system?Cream:PhoneInk;
+            Shape(new Rect(display.center.x-33,display.y+7,66,8),new Color(.039f,.055f,.066f),5);
+            Text(new Rect(display.x+17,display.y+8,78,25),"18:53",Face.System,13,ui,true);
+            var battery=new Rect(display.xMax-43,display.y+14,23,10);
+            Stroke(battery,ui,1);
+            Fill(new Rect(battery.x+2,battery.y+2,16,6),ui);
+            Fill(new Rect(battery.xMax,battery.y+3,3,4),ui);
+            for(int i=0;i<4;i++)Fill(new Rect(battery.x-19+i*3,battery.yMax-3-i*2,2,3+i*2),ui);
+            return ui;
+        }
+
+        // The edge of the phone stays visible in the lower right corner while it is not in use.
+        void PhoneAtRest(float w,float h)
+        {
+            var shell=PhoneShell(w,h);
+            if(shell.y>=h)return;
+            var display=new Rect(shell.x+7,shell.y+7,shell.width-14,shell.height-14);
+            PhoneFrame(shell,display,true);
+            Text(new Rect(display.x,display.y+34,display.width,40),"18:53",Face.System,30,Cream,true,TextAnchor.MiddleCenter);
+            if(showHints&&phoneRaise<.01f)Key(new Rect(shell.x-34,h-PhonePeek+12,25,22),"Q",Cream);
         }
 
         void PhoneLock(Rect r)

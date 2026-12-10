@@ -68,6 +68,7 @@ namespace AreYouSure
         void SearchHud(float w,float h)
         {
             if(!game.Station)deviceOpen=null;
+            SyncPhoneView();
             bool paused=game.Paused, wasEnabled=GUI.enabled;
             var input=Event.current;
             var eventType=input.type;
@@ -79,7 +80,12 @@ namespace AreYouSure
             {
                 RoundHud(w,h);
                 if(game.Notebook)Notebook(w,h);
-                else if(game.Station && !game.player.Busy)ShowDevice(w,h);
+                else if(game.Station && (!game.player.Busy || game.PhoneOpen))
+                {
+                    if(game.BehindPhone)DeviceBehindPhone(w,h);
+                    ShowDevice(w,h);
+                }
+                if(!game.PhoneOpen)PhoneAtRest(w,h);
             }
             finally
             {
