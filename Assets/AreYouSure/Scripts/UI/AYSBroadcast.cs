@@ -73,7 +73,7 @@ namespace AreYouSure
                 return;
             }
             StartBroadcast(story);
-            Transcript(w,h,story,$"FM {game.Frequency:0.0}    /    {Byline(story).publisher}",-1);
+            Transcript(w,h,story,$"FM {game.Frequency:0.0}    /    {Byline(story).publisher}");
         }
 
         void DrawKnob(Transform knob,bool tune,float w,float h)
@@ -128,7 +128,7 @@ namespace AreYouSure
             Text(legend,tune?"Przeciągnij, aby stroić":$"Głośność  {game.audioRig.RadioVolume:P0}",Face.Sans,13,Cream,false,TextAnchor.MiddleCenter);
         }
 
-        void Transcript(float w,float h,Story story,string source,int photo)
+        void Transcript(float w,float h,Story story,string source)
         {
             if(story.fragments.Length==0)return;
             fragment=Mathf.Clamp(fragment,0,story.fragments.Length-1);
@@ -140,17 +140,11 @@ namespace AreYouSure
             var bar=new Rect((w-width)*.5f,h-(43+textHeight+66),width,textHeight+63);
             Shape(bar,new Color(.036f,.065f,.069f,.98f),5);
             Text(new Rect(bar.x+16,bar.y+7,bar.width-32,21),source,Face.Mono,12,Brass,true);
-            bool saved=game.Round.Contains(game.Station.source,story,fragment);
-            if(saved)Fill(new Rect(bar.x+15,bar.y+29,bar.width-30,textHeight),WithAlpha(Brass,.16f));
             Text(new Rect(bar.x+16,bar.y+28,bar.width-32,textHeight),line.text,voice,text,Cream);
             float y=bar.yMax-30;
             if(QuietButton(new Rect(bar.x+6,y,29,25),"",Icon.Back,Cream,Petrol,fragment>0))MoveTranscript(-1,story);
             if(QuietButton(new Rect(bar.x+37,y,29,25),"",Icon.Forward,Cream,Petrol,fragment+1<story.fragments.Length))MoveTranscript(1,story);
             Text(new Rect(bar.x+71,y+3,98,23),$"{fragment+1} z {story.fragments.Length}",Face.Mono,12,Pale);
-            if(photo>=0&&photo!=fragment&&QuietButton(new Rect(bar.xMax-296,y,125,25),"Zapisz kadr",Icon.Photo,Cream,Petrol))
-                game.SaveFragment(photo);
-            if(QuietButton(new Rect(bar.xMax-170,y,163,25),saved?"Usuń zapis":"Zapisz fragment",saved?Icon.Check:Icon.Save,Cream,Petrol))
-                game.SaveFragment(fragment);
         }
 
         void MoveTranscript(int direction,Story story)

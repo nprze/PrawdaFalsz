@@ -18,7 +18,7 @@ namespace AreYouSure
         {
             if (!isActiveAndEnabled || !Application.isFocused || !game || game.Reviewing || game.HideGui ||
                 game.Round == null || !game.Station || game.Station.source != Source.Computer ||
-                deviceOpen != game.Station || game.player.Busy || game.Paused || game.Notebook ||
+                deviceOpen != game.Station || game.player.Busy || game.Paused ||
                 !PcBrowserVisible)
                 return null;
 

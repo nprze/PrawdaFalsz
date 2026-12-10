@@ -18,7 +18,6 @@ namespace AreYouSure
         public AYSSocialFeed CurrentFeed;
         public ScenarioRound Round { get; private set; }
         public AYSStation Station { get; private set; }
-        public bool Notebook { get; private set; }
         public bool Paused { get; private set; }
         public int Channel { get; private set; }
         public float Frequency { get; private set; }
@@ -32,10 +31,6 @@ namespace AreYouSure
         AYSStation phone,behindPhone;
         public AYSTelevision television { get; private set; }
         int behindChannel;
-        public string LastEvidenceAction { get; private set; }
-        public bool LastEvidenceStored { get; private set; }
-        public bool LastEvidencePhoto { get; private set; }
-        public float LastEvidenceAt { get; private set; }
 
         void Awake()
         {
@@ -62,7 +57,7 @@ namespace AreYouSure
 
         public void ResetRound(int seed)
         {
-            Station=null; Notebook=Paused=false; Channel=0; LastEvidenceAction=null;
+            Station=null; Paused=false; Channel=0;
             lastChannel=new int[6];
             Round=new ScenarioRound(database,seed);
             if(hud)hud.ResetPcPageTimes();
@@ -85,33 +80,31 @@ namespace AreYouSure
                 {
                     if(!hud || !hud.CloseAccess())SetPause(false);
                 }
-                else if(Notebook)ToggleNotebook();
                 else if(Station && (Station.source!=Source.Computer || !hud || !hud.PcBrowserVisible))
                 {
                     if(!hud || !hud.DeviceBack())ExitStation();
                 }
                 else SetPause(true);
             }
-            if(k.tabKey.wasPressedThisFrame && !Paused)ToggleNotebook();
-            if(k.qKey.wasPressedThisFrame && !Paused && !Notebook && !player.Busy)
+            if(k.qKey.wasPressedThisFrame && !Paused && !player.Busy)
             {
                 if(PhoneOpen)ExitStation();
                 else OpenPhone();
             }
             // E puts down the device in use; it does nothing while the phone is up or text is being typed.
-            if(k.eKey.wasPressedThisFrame && !Notebook && !Paused && Station && !PhoneOpen && !player.Busy &&
+            if(k.eKey.wasPressedThisFrame && !Paused && Station && !PhoneOpen && !player.Busy &&
                GUIUtility.keyboardControl==0)ExitStation();
-            else if(k.eKey.wasPressedThisFrame && !Notebook && !Paused && !Station && !player.Busy)
+            else if(k.eKey.wasPressedThisFrame && !Paused && !Station && !player.Busy)
             {
                 if(player.HoveredDoor)player.HoveredDoor.Toggle();
                 else TryStation(player.Hovered);
             }
-            if(Station && !Notebook && !Paused && Station.source==Source.Radio && Mouse.current!=null)
+            if(Station && !Paused && Station.source==Source.Radio && Mouse.current!=null)
             {
                 float scroll=Mouse.current.scroll.ReadValue().y;
                 if(Mathf.Abs(scroll)>.1f)SetFrequency(Frequency+Mathf.Sign(scroll)*.2f);
             }
-            if(Station && !Notebook && !Paused && !player.Busy)
+            if(Station && !Paused && !player.Busy)
             {
                 if(k.leftArrowKey.wasPressedThisFrame)ChangeStationBy(-1);
                 if(k.rightArrowKey.wasPressedThisFrame)ChangeStationBy(1);
@@ -143,7 +136,7 @@ namespace AreYouSure
         void UpdateInputMode()
         {
             if(!player)return;
-            var walking=!Station && !Notebook && !Paused && !Reviewing;
+            var walking=!Station && !Paused && !Reviewing;
             player.controls=walking;
             Cursor.lockState=walking?CursorLockMode.Locked:CursorLockMode.None;
             Cursor.visible=!walking;
@@ -155,7 +148,6 @@ namespace AreYouSure
             Paused=value;
             UpdateInputMode();
         }
-        public void ToggleNotebook() { Notebook=!Notebook; UpdateInputMode(); }
         public bool PhoneOpen => Station && Station==phone;
         // The device the player was using when the phone was raised; it is resumed when the phone is put away.
         public AYSStation BehindPhone => PhoneOpen ? behindPhone : null;
@@ -175,7 +167,7 @@ namespace AreYouSure
         // It takes priority over a device in use, which is only paused, not left.
         public bool OpenPhone()
         {
-            if(!phone || PhoneOpen || Notebook || Paused) return false;
+            if(!phone || PhoneOpen || Paused)return false;
             behindPhone=Station;
             behindChannel=Channel;
             Station=phone;
@@ -198,7 +190,7 @@ namespace AreYouSure
 
         public bool TryStation(AYSStation target)
         {
-            if(!target || target==phone || Station || Notebook || Paused || !player.BeginStation(target))return false;
+            if(!target || target==phone || Station || Paused || !player.BeginStation(target))return false;
             Station=target;
             SelectChannel(lastChannel[(int)Station.source]);
             UpdateInputMode();
@@ -248,32 +240,6 @@ namespace AreYouSure
             Station.Tune(Frequency);
             audioRig.Tune(Tuned?0:.65f);
             if(Tuned) Round.Note(Station.source,Round.Get(Station.source,Channel));
-        }
-        public void SaveFragment(int fragment)
-        {
-            var story=Current;
-            if(!Station || story==null || fragment<0 || fragment>=story.fragments.Length)return;
-            var source=Station.source;
-            bool had=Round.Contains(source,story,fragment);
-            Round.Toggle(source,story,fragment);
-            bool stored=Round.Contains(source,story,fragment);
-            if(had!=stored)AnnounceEvidence(stored,story.fragments[fragment].Visual);
-        }
-
-        public void RemoveEvidence(string id)
-        {
-            int before=Round.evidence.Count;
-            Round.Remove(id);
-            if(Round.evidence.Count!=before)AnnounceEvidence(false,false);
-        }
-
-        void AnnounceEvidence(bool stored,bool photo)
-        {
-            LastEvidenceAt=Time.unscaledTime;
-            LastEvidenceStored=stored;
-            LastEvidencePhoto=photo;
-            LastEvidenceAction=stored?(photo?"Zapisano kadr":"Zapisano fragment"):"Usunięto z materiałów";
-            audioRig.Evidence(stored,photo);
         }
     }
 }

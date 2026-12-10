@@ -204,11 +204,8 @@ namespace AreYouSure
                 }
                 float height=Height(part.text,localWidth-59,Face.System,ReaderSize(15))+25;
                 var bubble=new Rect(7,y,localWidth-29,height);
-                bool selected=game.Round.Contains(Source.Phone,story,i);
-                Shape(bubble,selected?new Color(.98f,.90f,.63f):bubble.Contains(Event.current.mousePosition)?new Color(.87f,.92f,.944f):new Color(.90f,.93f,.945f),10);
+                Shape(bubble,new Color(.90f,.93f,.945f),10);
                 Text(new Rect(bubble.x+12,bubble.y+9,bubble.width-33,bubble.height-12),part.text,Face.System,ReaderSize(15),PhoneInk);
-                if(selected)Glyph(Icon.Check,new Rect(bubble.xMax-17,bubble.yMax-18,12,12),PhoneBlue);
-                if(Hit(bubble))game.SaveFragment(i);
                 y+=height+9;
             }
             if(sent)

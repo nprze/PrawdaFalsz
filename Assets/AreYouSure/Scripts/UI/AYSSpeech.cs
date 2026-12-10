@@ -80,9 +80,6 @@ namespace AreYouSure
                 Fill(new Rect(tip-(17-i)*.51f,body.yMax-1+i,17-i,1),WithAlpha(BubblePaper,reveal));
             Text(new Rect(body.x+14,body.y+9,width-28,19),speaker==0?"Marta":"Kamil",Face.Mono,13,new Color(.34f,.23f,.16f),true);
             Text(new Rect(body.x+14,body.y+30,width-28,height-53),line,Face.Script,type,BubbleInk);
-            bool saved=game.Round.Contains(Source.Window,story,fragment);
-            if(QuietButton(new Rect(body.x+8,body.yMax-28,width-16,24),saved?"Usuń zapis":"Zapisz wypowiedź",saved?Icon.Check:Icon.Save,BubbleInk,new Color(.87f,.80f,.63f)))
-                game.SaveFragment(fragment);
         }
 
         internal void AdvanceWindow(int direction)

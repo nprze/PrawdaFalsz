@@ -143,14 +143,8 @@ namespace AreYouSure
         void ReadFragment(Rect r,Story story,int index,Face face,Color color,Color mark)
         {
             if(story==null || index<0 || index>=story.fragments.Length)return;
-            bool saved=game.Round.Contains(game.Station.source,story,index);
-            bool above=r.Contains(Event.current.mousePosition);
-            if(saved||above)
-                Fill(new Rect(r.x,r.y+2,r.width,r.height-4),WithAlpha(mark,saved?.7f:.34f));
             int font=ReaderSize(16);
             Text(new Rect(r.x+5,r.y+3,r.width-31,r.height-4),story.fragments[index].text,face,font,color);
-            if(saved||above)Glyph(saved?Icon.Check:Icon.Save,new Rect(r.xMax-23,r.y+5,16,16),color);
-            if(Hit(r))game.SaveFragment(index);
         }
 
         void Reader(Rect viewport,Story story,Face face,Color text,Color wash,Color rule,bool showTitle=false)
@@ -195,7 +189,6 @@ namespace AreYouSure
         void Photo(Rect art,Story story,int index,Color ink)
         {
             GUI.DrawTexture(art,game.quarry,ScaleMode.ScaleAndCrop);
-            if(game.Round.Contains(game.Station.source,story,index))CropMarks(art,new Color(.99f,.87f,.52f));
             if(Hit(art))
             {
                 photographed=index;
@@ -219,11 +212,7 @@ namespace AreYouSure
             if(enlargedStory==null)return;
             var photo=new Rect(area.x+18,area.y+47,area.width-36,area.height-154);
             GUI.DrawTexture(photo,game.quarry,ScaleMode.ScaleToFit);
-            bool saved=game.Round.Contains(game.Station.source,story,photographed);
-            if(saved)CropMarks(photo,Brass);
             Text(new Rect(photo.x,photo.yMax+8,photo.width,38),story.fragments[photographed].text,Face.Sans,ReaderSize(15),Pale);
-            if(QuietButton(new Rect(photo.x,area.yMax-46,218,35),saved?"Usuń zapisany kadr":"Zapisz kadr",saved?Icon.Check:Icon.Save,Cream,Petrol))
-                game.SaveFragment(photographed);
         }
 
         static void CropMarks(Rect r,Color color)

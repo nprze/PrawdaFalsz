@@ -57,7 +57,7 @@ namespace AreYouSure
             float w=Screen.width/scale,h=Screen.height/scale;
             GUI.matrix=Matrix4x4.TRS(Vector3.zero,Quaternion.identity,new Vector3(scale,scale,1));
             SetUiCursor(game.Station && game.Station.source==Source.Computer &&
-                !game.player.Busy && !game.Notebook && !game.Paused);
+                !game.player.Busy && !game.Paused);
             try
             {
                 SearchHud(w,h);
@@ -79,8 +79,7 @@ namespace AreYouSure
             try
             {
                 RoundHud(w,h);
-                if(game.Notebook)Notebook(w,h);
-                else if(game.Station && (!game.player.Busy || game.PhoneOpen))
+                if(game.Station && (!game.player.Busy || game.PhoneOpen))
                 {
                     if(game.BehindPhone)DeviceBehindPhone(w,h);
                     ShowDevice(w,h);
@@ -100,11 +99,7 @@ namespace AreYouSure
                 else if(graphicsPage!=0)GraphicsPanel(w,h);
                 else Pause(w,h);
             }
-            else
-            {
-                accessOpen=false;
-                EvidenceNotice(w,h);
-            }
+            else accessOpen=false;
         }
 
         static void Fill(Rect area,Color color)

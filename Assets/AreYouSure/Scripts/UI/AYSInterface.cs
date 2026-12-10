@@ -223,7 +223,8 @@ namespace AreYouSure
                 case Source.Computer:
                     keys=new[]{browser.clickKey,browser.scrollKey,browser.backKey};
                     labels=new[]{browser.openItemHint,browser.scrollHint,browser.backHint};break;
-                case Source.Newspaper: keys=new[]{"← →","LPM","Esc"};labels=new[]{"Strony",newspaperZoom?"Zaznacz fragment":"Otwórz artykuł","Wróć"};break;
+                case Source.Newspaper when newspaperZoom: keys=new[]{"← →","Esc"};labels=new[]{"Strony","Wróć"};break;
+                case Source.Newspaper: keys=new[]{"← →","LPM","Esc"};labels=new[]{"Strony","Otwórz artykuł","Wróć"};break;
                 case Source.Radio: keys=new[]{"Scroll","← →","Esc"};labels=new[]{"Strojenie","Częstotliwość","Wyjdź"};break;
                 case Source.TV: keys=new[]{"← →","Esc"};labels=new[]{"Kanały","Wyjdź"};break;
                 default: keys=new[]{"Spacja","Esc"};labels=new[]{"Następna wypowiedź","Wyjdź"};break;
