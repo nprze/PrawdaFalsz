@@ -27,6 +27,7 @@ MonoBehaviour:
       w centrum Doliny."
     destination: 0
     address: optykapolnoc.com/wypozyczalnia
+    pageArtwork: {fileID: 2800000, guid: fd482e3fc3d780245b25b65f71e6ba16, type: 3}
     icon: 12
   - site: Dom pod Gwiazdami
     title: Nocny spacer z przewodnikiem
@@ -34,6 +35,7 @@ MonoBehaviour:
       Wiatru."
     destination: 0
     address: dompodgwiazdami.com/spacery
+    pageArtwork: {fileID: 2800000, guid: 73ac42ea8c196f44e825e0867cdd1392, type: 3}
     icon: 21
   resultsHeading: Wyniki wyszukiwania
   results:
@@ -42,44 +44,8 @@ MonoBehaviour:
     description: "Co bada meteorologia, jak mierzy si\u0119 stan atmosfery i sk\u0105d
       bior\u0105 si\u0119 prognozy pogody."
     destination: 2
-    address: 
-    wikiArticle: {fileID: 11400000, guid: c2346b90df20ed34aa32c39f1a630f9b, type: 2}
-    icon: 12
-  - site: Pikiwedia
-    title: "Zjawisko alarmizmu kolorystycznego w meteorologii – Pikiwedia"
-    description: "Hasło o tak zwanym alarmizmie kolorystycznym. Zawiera porównanie map pogody i przypisy."
-    destination: 2
-    wikiArticle: {fileID: 11400000, guid: 40cb5660241f4d3da5607b141936ef6b, type: 2}
-    icon: 12
-  - site: Instytut Wiedzy w Makowiskach
-    title: "Instytut Wiedzy w Makowiskach – mapy pogodowe"
-    description: "Artykuły o tworzeniu map pogodowych i interpretacji ich kolorów."
-    destination: 1
-    address: 
-    icon: 8
-  - site: Onat
-    title: "Onat – artykuły o pogodzie"
-    description: "Artykuły o mapach pogodowych, ich kolorach i interpretacji prognoz."
-    destination: 3
     address:
-    icon: 5
-  - site: "Stacja P\xF3\u0142noc"
-    title: "Zapis z kamery p\xF3\u0142nocnej"
-    description: "Podgl\u0105d nagrania z kamery skierowanej na horyzont."
-    destination: 0
-    address: stacjapolnoc.com/niebo
-    icon: 13
-  - site: Forum Doliny
-    title: "Czy kto\u015B jeszcze widzia\u0142 ten b\u0142ysk?"
-    description: "Mieszka\u0144cy por\xF3wnuj\u0105 godziny i miejsca obserwacji."
-    destination: 0
-    address: forumdoliny.com/watek/rozblysk
-    icon: 18
-  - site: Mapa Doliny
-    title: "Punkty widokowe nad Dolin\u0105"
-    description: "Mapa wzg\xF3rz, polan i miejsc z otwartym widokiem na horyzont."
-    destination: 0
-    address: mapadoliny.com/punkty-widokowe
+    wikiArticle: {fileID: 11400000, guid: c2346b90df20ed34aa32c39f1a630f9b, type: 2}
     icon: 12
   - site: "Pogoda nad Dolin\u0105"
     title: Zachmurzenie 5 grudnia
@@ -87,41 +53,87 @@ MonoBehaviour:
       dzielnicach."
     destination: 0
     address: pogodanaddolina.com/archiwum
+    pageArtwork: {fileID: 2800000, guid: b9ba546f04f31af4792150ebdd6463b9, type: 3}
     icon: 8
+  - site: "Stacja P\xF3\u0142noc"
+    title: "Zapis z kamery p\xF3\u0142nocnej"
+    description: "Podgl\u0105d nagrania z kamery skierowanej na horyzont."
+    destination: 0
+    address: stacjapolnoc.com/niebo
+    pageArtwork: {fileID: 2800000, guid: a7ef6a4b766fc744caced2e2f8569b35, type: 3}
+    icon: 13
+  - site: Onat
+    title: "Onat – artykuły o pogodzie"
+    description: "Artykuły o mapach pogodowych, ich kolorach i interpretacji prognoz."
+    destination: 3
+    address:
+    icon: 5
+  - site: Mapa Doliny
+    title: "Punkty widokowe nad Dolin\u0105"
+    description: "Mapa wzg\xF3rz, polan i miejsc z otwartym widokiem na horyzont."
+    destination: 0
+    address: mapadoliny.com/punkty-widokowe
+    pageArtwork: {fileID: 2800000, guid: 63bef6364ccb4164abb17a6fc88433cc, type: 3}
+    icon: 12
+  - site: Instytut Wiedzy w Makowiskach
+    title: "Instytut Wiedzy w Makowiskach – mapy pogodowe"
+    description: "Artykuły o tworzeniu map pogodowych i interpretacji ich kolorów."
+    destination: 1
+    address:
+    icon: 8
+  - site: Biblioteka Doliny
+    title: "Jak rozpozna\u0107 meteor?"
+    description: "Materia\u0142y w czytelni o meteorach, bolidach i sztucznych satelitach."
+    destination: 0
+    address: bibliotekadoliny.com/czytelnia
+    pageArtwork: {fileID: 2800000, guid: 73ac42ea8c196f44e825e0867cdd1392, type: 3}
+    icon: 9
+  - site: Forum Doliny
+    title: "Czy kto\u015B jeszcze widzia\u0142 ten b\u0142ysk?"
+    description: "Mieszka\u0144cy por\xF3wnuj\u0105 godziny i miejsca obserwacji."
+    destination: 0
+    address: forumdoliny.com/watek/rozblysk
+    pageArtwork: {fileID: 2800000, guid: 287881ba3db442e47a3543df1d12d5d3, type: 3}
+    icon: 18
+  - site: Nocne Kadry
+    title: Grudniowe niebo w obiektywie
+    description: "Galeria zdj\u0119\u0107 nades\u0142anych przez lokalnych fotograf\xF3w."
+    destination: 0
+    address: nocnekadry.com/galeria
+    pageArtwork: {fileID: 2800000, guid: fd482e3fc3d780245b25b65f71e6ba16, type: 3}
+    icon: 13
+  - site: Pikiwedia
+    title: "Zjawisko alarmizmu kolorystycznego w meteorologii – Pikiwedia"
+    description: "Hasło o tak zwanym alarmizmie kolorystycznym. Zawiera porównanie map pogody i przypisy."
+    destination: 2
+    wikiArticle: {fileID: 11400000, guid: 40cb5660241f4d3da5607b141936ef6b, type: 2}
+    icon: 12
   - site: Radio Brzeg
     title: "Wieczorna audycja o rozb\u0142ysku"
     description: "Prowadz\u0105cy rozmawiaj\u0105 ze s\u0142uchaczami o tym, co widzieli
       po zmroku."
     destination: 0
     address: radiobrzeg.com/audycje
+    pageArtwork: {fileID: 2800000, guid: a7ef6a4b766fc744caced2e2f8569b35, type: 3}
     icon: 11
-  - site: Nocne Kadry
-    title: Grudniowe niebo w obiektywie
-    description: "Galeria zdj\u0119\u0107 nades\u0142anych przez lokalnych fotograf\xF3w."
-    destination: 0
-    address: nocnekadry.com/galeria
-    icon: 13
-  - site: Biblioteka Doliny
-    title: "Jak rozpozna\u0107 meteor?"
-    description: "Materia\u0142y w czytelni o meteorach, bolidach i sztucznych satelitach."
-    destination: 0
-    address: bibliotekadoliny.com/czytelnia
-    icon: 9
   - site: "G\u0142os Osiedla"
     title: "Co widzieli mieszka\u0144cy z blok\xF3w?"
     description: "Kr\xF3tkie relacje z balkon\xF3w, podw\xF3rek i przystank\xF3w."
     destination: 0
     address: glososiedla.com/relacje
+    pageArtwork: {fileID: 2800000, guid: b9ba546f04f31af4792150ebdd6463b9, type: 3}
     icon: 5
   - site: "Szlak P\xF3\u0142nocny"
     title: "Nocny spacer na Wzg\xF3rze Wiatru"
     description: "Opis trasy prowadz\u0105cej na punkt obserwacyjny nad miastem."
     destination: 0
     address: szlakpolnocny.com/nocny-spacer
+    pageArtwork: {fileID: 2800000, guid: 63bef6364ccb4164abb17a6fc88433cc, type: 3}
     icon: 12
   - site: Klub Kometka
     title: Dziennik obserwacji nocnego nieba
     description: "Notatki cz\u0142onk\xF3w klubu i terminy wsp\xF3lnych obserwacji."
     destination: 0
     address: klubkometka.com/obserwacje
+    pageArtwork: {fileID: 2800000, guid: 287881ba3db442e47a3543df1d12d5d3, type: 3}
     icon: 8

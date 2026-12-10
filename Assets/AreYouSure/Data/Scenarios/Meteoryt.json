@@ -4,18 +4,18 @@
   "actualEvent":"Jasny meteor rozpadł się w atmosferze. W mieście nie odnotowano uderzenia. Fotografia pokazywała zagłębienie po pracach w kamieniołomie.",
   "technique":"Fałszywy kontekst",
   "sms":"Ej, widziałeś ten krater? Podobno meteoryt spadł niedaleko nas. Mam ostrzec rodzinę?",
-  "verification":"Sprawdź, gdzie i kiedy zdjęcie opublikowano pierwszy raz. Potem porównaj nagłówek z niezależnym komunikatem źródłowym.",
+  "verification":"Sprawdź archiwalny protokół robót w kamieniołomie. Potem porównaj nagłówek z niezależnym komunikatem obserwatorium.",
   "correctResponse":1,
   "responsibleResponses":[1,3],
-  "keyEvidenceHints":["Najważniejszy pominięty dowód to archiwalne zdjęcie kamieniołomu z 2019 r.","Brakuje niezależnego komunikatu obserwatorium o braku uderzenia."],
+  "keyEvidenceHints":["Najważniejszy pominięty dowód to archiwalny protokół robót w kamieniołomie z 2019 r.","Brakuje niezależnego komunikatu obserwatorium o braku uderzenia."],
   "opening":{"id":"viral","credibility":2,"length":0,"summary":"Anonimowy wpis przypisuje zdjęcie zagłębienia rzekomemu uderzeniu meteorytu. Fotografia pochodzi z prac ziemnych w kamieniołomie.","title":"PILNE! Meteoryt uderzył w nasze miasto!","source":"Szybkie Wieści / anonimowy autor","date":"5 grudnia, 18:41","compatible":[0,1,2,4],"fragments":[
     {"text":"Ogromny krater odkryto niedaleko osiedla. Podajcie dalej, zanim usuną wpis."},
-    {"text":"Załącznik do wpisu • bez autora, miejsca i daty wykonania","asset":"quarry"},
+    {"text":"Wpis powołuje się na fotografię bez podania autora, miejsca ani daty wykonania."},
     {"text":"Komentarz: Czy ktoś ma adres albo informację od służb?"}
   ]},
   "keyEvidence":[
-    {"id":"archive","credibility":1,"length":0,"summary":"Archiwalne zdjęcie i protokół dokumentują zagłębienie powstałe podczas robót ziemnych w kamieniołomie w 2019 roku.","title":"Prace w dawnym kamieniołomie","source":"Archiwum Dziennika Doliny / M. Rudzka","date":"14 września 2019","compatible":[0,1,2,4],"fragments":[
-      {"text":"Archiwalny kadr: kamieniołom po robotach ziemnych, 2019. Porównaj szczegóły tego zdjęcia z fotografią we wpisie.","fact":"photo_origin","asset":"quarry"},
+    {"id":"archive","credibility":1,"length":0,"summary":"Archiwalny protokół dokumentuje zagłębienie powstałe podczas robót ziemnych w kamieniołomie w 2019 roku.","title":"Prace w dawnym kamieniołomie","source":"Archiwum Dziennika Doliny / M. Rudzka","date":"14 września 2019","compatible":[0,1,2,4],"fragments":[
+      {"text":"Archiwum Dziennika Doliny opisuje zagłębienie w kamieniołomie po robotach ziemnych z 2019 roku.","fact":"photo_origin"},
       {"text":"W protokole odbioru opisano wykonanie zagłębienia w trakcie robót ziemnych.","fact":"photo_origin"},
       {"text":"Publikacja należy do drukowanego wydania weekendowego."}
     ]},

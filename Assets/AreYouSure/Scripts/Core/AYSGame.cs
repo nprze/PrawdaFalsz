@@ -7,7 +7,7 @@ namespace AreYouSure
     public sealed class AYSGame : MonoBehaviour
     {
         public TextAsset scenario;
-        public Texture2D quarry;
+        public Texture2D storyIllustration;
         public AYSPlayer player;
         public AYSStyle style;
         public AYSAudio audioRig;
@@ -382,7 +382,7 @@ namespace AreYouSure
             if(story!=null)
             {
                 Round.Note(Station.source,story);
-                Station.Present(story,quarry,Channel);
+                Station.Present(story,storyIllustration,Channel);
             }
             SwitchFx=.16f;
             audioRig.UI(Station.source);

@@ -47,8 +47,10 @@ namespace AreYouSure
         public string description;
         [Tooltip("Wybiera stronę po kliknięciu tytułu, niezależnie od zapisanego adresu.")]
         public AYSBrowserSearchDestination destination;
-        [Tooltip("Adres strony zastępczej. Gotowe strony pobierają adresy z własnych assetów.")]
+        [Tooltip("Adres strony otwieranej z tego wyniku. Pikiwedia, IWM i Onat pobierają adresy z własnych assetów.")]
         public string address;
+        [Tooltip("Grafika strony wyświetlanej po kliknięciu wyniku zastępczego. Puste pole wyświetla komunikat o braku strony.")]
+        public Texture2D pageArtwork;
         [Tooltip("Hasło otwierane przez wynik typu Pikiwedia. Puste pole wybiera domyślne hasło przeglądarki.")]
         public AYSPikiwediaContent wikiArticle;
         [SerializeField]

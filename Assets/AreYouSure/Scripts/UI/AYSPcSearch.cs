@@ -14,13 +14,13 @@ namespace AreYouSure
 
         void PcSearch(Rect view)
         {
-            Fill(view,SearchBackground);
             if(pcPage==PcPage.SearchPlaceholder)
             {
-                PcSearchUnavailable(view);
+                PcSearchPlaceholder(view);
                 return;
             }
 
+            Fill(view,SearchBackground);
             var content = BrowserContent;
             var search = content.search;
             const float sidebarWidth = 205, listX = 19, listTop = 80, headingHeight = 28, sectionGap = 16;
@@ -147,10 +147,27 @@ namespace AreYouSure
             }
         }
 
-        void PcSearchUnavailable(Rect r)
+        void PcSearchPlaceholder(Rect r)
         {
-            var result = ActivePcTab.result;
+            var tab = ActivePcTab;
+            var result = tab.result;
             if(result==null)return;
+            var artwork = result.pageArtwork;
+            if(artwork)
+            {
+                // The first 54 pixels of the Fluff mockups (1080 px tall) contain their own browser bar.
+                const float pageHeightRatio = (1080f-54f)/1080f;
+                Fill(r,Color.white);
+                float width = r.width-17;
+                float height = width*artwork.height/artwork.width*pageHeightRatio;
+                tab.articleScroll = BeginPcPageScroll(r,tab.articleScroll,
+                    new Rect(0,0,width,Mathf.Max(r.height,height)),PcDomain.Latarnia);
+                GUI.DrawTextureWithTexCoords(new Rect(0,0,width,height),artwork,new Rect(0,0,1,pageHeightRatio));
+                GUI.EndScrollView();
+                return;
+            }
+
+            Fill(r,SearchBackground);
             var content = BrowserContent;
             var card = new Rect(r.center.x-207,r.center.y-114,414,228);
             Shape(card,SearchPanel,14);

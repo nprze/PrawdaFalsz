@@ -91,14 +91,14 @@ namespace AreYouSure
             ref Vector2 scroll=ref (source==Source.Phone?ref phoneScroll:ref readerScroll);
             float width=viewport.width-16,total=4;
             foreach(var part in story.fragments)
-                total+=part.Visual&&game.quarry?width*.52f+Height(part.text,width-17,face,ReaderSize(13))+32:
+                total+=part.Visual&&game.storyIllustration?width*.52f+Height(part.text,width-17,face,ReaderSize(13))+32:
                     Height(part.text,width-34,face,ReaderSize(16))+20;
             scroll=GUI.BeginScrollView(viewport,scroll,new Rect(0,0,width,Mathf.Max(total+8,viewport.height-2)));
             float y=4;
             for(int i=0;i<story.fragments.Length;i++)
             {
                 var part=story.fragments[i];
-                if(part.Visual&&game.quarry)
+                if(part.Visual&&game.storyIllustration)
                 {
                     var photo=new Rect(5,y,width-10,width*.49f);
                     Photo(photo,story,i,source);
@@ -120,7 +120,7 @@ namespace AreYouSure
 
         void Photo(Rect art,Story story,int index,Source source)
         {
-            GUI.DrawTexture(art,game.quarry,ScaleMode.ScaleAndCrop);
+            GUI.DrawTexture(art,game.storyIllustration,ScaleMode.ScaleAndCrop);
             if(Hit(art))
             {
                 if(source==Source.Phone)
@@ -146,7 +146,7 @@ namespace AreYouSure
             bool onPhone=source==Source.Phone;
             var story=onPhone?phonePhotoStory:enlargedStory;
             int index=onPhone?phonePhotoIndex:photographed;
-            if(story==null||!game.quarry)return;
+            if(story==null||!game.storyIllustration)return;
 
             Shape(area,Night,onPhone?10:0);
             Text(new Rect(area.x+18,area.y+11,area.width-142,29),"Załącznik • "+story.source,Face.Sans,16,Cream,true);
@@ -157,7 +157,7 @@ namespace AreYouSure
                 return;
             }
             var photo=new Rect(area.x+18,area.y+47,area.width-36,area.height-154);
-            GUI.DrawTexture(photo,game.quarry,ScaleMode.ScaleToFit);
+            GUI.DrawTexture(photo,game.storyIllustration,ScaleMode.ScaleToFit);
             Text(new Rect(photo.x,photo.yMax+8,photo.width,54),story.fragments[index].text,Face.Sans,ReaderSize(15),Pale);
         }
 

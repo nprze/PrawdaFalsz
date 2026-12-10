@@ -45,7 +45,7 @@ namespace AreYouSure
         public void Present(Story content,Texture2D photo,int channel)
         {
             if(!display || !bulletin)return;
-            bool visual=photo && System.Array.Exists(content.fragments,f=>f.Visual && f.asset=="quarry");
+            bool visual=photo && System.Array.Exists(content.fragments,f=>f.Visual);
             if(!visual)
             {
                 var colors=new Color32[96*64];

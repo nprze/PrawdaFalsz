@@ -145,7 +145,6 @@ namespace AreYouSure.Editor
             var game=systems.gameObject.AddComponent<AYSGame>();
             game.player=player;game.style=sceneStyle;game.audioRig=audio;game.stations=stations;
             game.scenario=AssetDatabase.LoadAssetAtPath<TextAsset>(Base+"/Data/Scenarios/Meteoryt.json");
-            game.quarry=AssetDatabase.LoadAssetAtPath<Texture2D>(Base+"/Art/Textures/Quarry.png");
             game.spawn=Node("POINT_Player_Start");
             game.spawn.rotation=Quaternion.LookRotation(Vector3.back);
             var hud=userInterface.gameObject.AddComponent<AYSHud>();hud.game=game;

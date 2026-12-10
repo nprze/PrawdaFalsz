@@ -270,11 +270,10 @@ namespace AreYouSure
             foreach(var part in story.fragments)
             {
                 if(r.yMax-y<24)break;
-                if(part.Visual)
+                if(part.Visual&&game.storyIllustration)
                 {
-                    if(!game.quarry)continue;
                     float photo=Mathf.Min(r.yMax-y-14,r.width*.55f);
-                    GUI.DrawTexture(new Rect(r.x+2,y,r.width-4,photo),game.quarry,ScaleMode.ScaleAndCrop);
+                    GUI.DrawTexture(new Rect(r.x+2,y,r.width-4,photo),game.storyIllustration,ScaleMode.ScaleAndCrop);
                     y+=photo+5;
                     continue;
                 }

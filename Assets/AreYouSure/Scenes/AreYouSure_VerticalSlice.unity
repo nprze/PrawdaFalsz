@@ -8210,7 +8210,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSGame
   scenario: {fileID: 4900000, guid: 78915ab9851c0a846b8e097c78bb8a1b, type: 3}
-  quarry: {fileID: 2800000, guid: 6a4a8058caa72ad439b10dbb28179675, type: 3}
   player: {fileID: 1976842276904418284}
   style: {fileID: 556281736}
   audioRig: {fileID: 2132218753}
