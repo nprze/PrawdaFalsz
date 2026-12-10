@@ -545,7 +545,7 @@ namespace AreYouSure
 
                 float CardHeight = PostPadding * 2;
 
-                float CreatorHeight = CreatorStyle.CalcHeight(new GUIContent(Post.Account.fullName), Width - (PostPadding * 2));
+                float CreatorHeight = CreatorStyle.CalcHeight(new GUIContent(Post.Account.nick), Width - (PostPadding * 2));
                 float ContentHeight = ContentStyle.CalcHeight(new GUIContent(Post.text), Width - (PostPadding * 2));
 
                 CurrentPostRect.UserRect = new Rect(StartingPosition.x + PostPadding + 10.0f, StartingPosition.y + OutAllPostsHeight + PostPadding, Width - (PostPadding * 2), CreatorHeight);
@@ -558,7 +558,7 @@ namespace AreYouSure
                     float YCursor = CurrentPostRect.UserRect.y + CreatorHeight + IntervalBetweenContentAndCreator + ContentHeight + IntervalBetweenCommentsAndContent;
                     for (int j = 0; j < Post.Comments.Length; j++)
                     {
-                        float commentAuthorHeight = ContentStyle.CalcHeight(new GUIContent(Post.Comments[j].Account.fullName), Width - (PostPadding * 2) - LeftCommentPadding);
+                        float commentAuthorHeight = ContentStyle.CalcHeight(new GUIContent(Post.Comments[j].Account.nick), Width - (PostPadding * 2) - LeftCommentPadding);
                         CurrentPostRect.CommentAuthorRects.Add(new Rect(StartingPosition.x + PostPadding + LeftCommentPadding, YCursor, Width - (PostPadding * 2), commentAuthorHeight));
                         CardHeight += commentAuthorHeight;
                         YCursor += commentAuthorHeight;
@@ -665,7 +665,7 @@ namespace AreYouSure
 
                 Fill(AvatarRect, SotialSeparator);
 
-                GUI.Label(PostRects[i].UserRect, Post.Account.fullName, CreatorStyle);
+                GUI.Label(PostRects[i].UserRect, Post.Account.nick, CreatorStyle);
 
                 if (Hit(PostRects[i].UserRect))
                 {
@@ -691,7 +691,7 @@ namespace AreYouSure
                     {
                         for (int j = 0; j < Post.Comments.Length; j++)
                         {
-                            GUI.Label(PostRects[i].CommentAuthorRects[j], Post.Comments[j].Account.fullName, CreatorStyle);
+                            GUI.Label(PostRects[i].CommentAuthorRects[j], Post.Comments[j].Account.nick, CreatorStyle);
                             if (Hit(PostRects[i].CommentAuthorRects[j]))
                             {
                                 CurrentlySelectedUser = Post.Comments[j].Account;
