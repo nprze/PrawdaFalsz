@@ -13,6 +13,9 @@ public class PostSO : ScriptableObject
     public string timeAgo;
     public int likes;
     public CommentSO[] Comments = new CommentSO[0];
+    [Tooltip("When this post appears in the feed, the TV switches from the ads to the news for TvNewsSeconds.")]
+    public bool StartsTvNews;
+    public float TvNewsSeconds = 60;
 
     // Runtime data
     private bool displayComments = false;

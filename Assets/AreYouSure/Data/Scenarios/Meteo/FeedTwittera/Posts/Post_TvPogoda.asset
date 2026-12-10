@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a98a82a4788dace49838ed32d5978d0c, type: 3}
+  m_Name: Post_TvPogoda
+  m_EditorClassIdentifier: Assembly-CSharp::PostSO
+  Id: ae3a3d08275e349478bdb80fd9dcd645
+  Account: {fileID: 11400000, guid: 1bd43ad79b554b5459e62343bd5affea, type: 2}
+  text: "W\u0141\u0104CZCIE TV, ZANIM TO ZDEJM\u0104!!! W\u0142a\u015Bnie lec\u0105
+    \u201Ewiadomo\u015Bci pogodowe\u201D. Mapa temperatur czerwona jak nigdy, a za
+    oknem normalny grudzie\u0144. Kto im p\u0142aci za te kolory? Nagrywajcie ekran,
+    bo jutro powiedz\u0105, \u017Ce nic takiego nie by\u0142o. Zobaczcie sami, p\xF3ki
+    mo\u017Cecie."
+  timeAgo: teraz
+  likes: 214
+  Comments: []
+  StartsTvNews: 1
+  TvNewsSeconds: 60
