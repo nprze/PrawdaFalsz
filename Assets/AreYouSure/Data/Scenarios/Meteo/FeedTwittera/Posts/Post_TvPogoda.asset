@@ -22,5 +22,6 @@ MonoBehaviour:
   timeAgo: teraz
   likes: 214
   Comments: []
+  Kind: 3
   StartsTvNews: 1
   TvNewsSeconds: 60

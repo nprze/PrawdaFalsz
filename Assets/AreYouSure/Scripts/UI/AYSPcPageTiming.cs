@@ -12,6 +12,11 @@ namespace AreYouSure
         readonly Dictionary<object, AYSBrowserPlaceholderPage> timedAuxiliaryPages = new();
         ScriptableObject timedPcPage;
         double pcPageSampleTime;
+        // Every page opened, with the round time it was opened at (for the reaction times in the play report).
+        readonly List<(float time,ScriptableObject page)> pcVisits = new();
+        // Search results clicked: sponsored ones and ordinary ones.
+        int sponsoredClicks, organicClicks;
+        internal void NoteSearchClick(bool sponsored){if(sponsored)sponsoredClicks++;else organicClicks++;}
 
         ScriptableObject VisiblePcPage()
         {
@@ -80,6 +85,7 @@ namespace AreYouSure
             if (timedPcPage && pcPageTimes.TryGetValue(timedPcPage, out double previous))
                 pcPageTimes[timedPcPage] = previous + now - pcPageSampleTime;
 
+            if (page && page != timedPcPage) pcVisits.Add((game ? game.RoundTime : 0, page));
             timedPcPage = page;
             pcPageSampleTime = now;
             if (page) pcPageTimes.TryAdd(page, 0);
@@ -96,6 +102,8 @@ namespace AreYouSure
         {
             timedPcPage = null;
             pcPageTimes.Clear();
+            pcVisits.Clear();
+            sponsoredClicks = organicClicks = 0;
             foreach (var page in timedAuxiliaryPages.Values) Destroy(page);
             timedAuxiliaryPages.Clear();
         }

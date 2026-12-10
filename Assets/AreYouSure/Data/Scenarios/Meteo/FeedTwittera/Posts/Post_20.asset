@@ -21,3 +21,6 @@ MonoBehaviour:
   likes: 211
   Comments:
   - {fileID: 11400000, guid: f244dc294ce2451c9e66bcefcedb76cd, type: 2}
+  Kind: 1
+  StartsTvNews: 0
+  TvNewsSeconds: 60

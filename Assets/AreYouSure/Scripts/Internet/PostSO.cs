@@ -1,5 +1,16 @@
 using UnityEngine;
 
+// What kind of content a post is; the end-of-round report weighs the time spent on each kind.
+public enum PostKind
+{
+    [InspectorName("Nieoznaczony")] Unclassified,
+    [InspectorName("Rzetelny")] Reliable,
+    [InspectorName("Dezinformacja")] Disinformation,
+    [InspectorName("Clickbait / sensacja")] Clickbait,
+    [InspectorName("Opinia / pytanie")] Opinion,
+    [InspectorName("Lekka treść")] Fluff
+}
+
 [CreateAssetMenu(fileName = "Post", menuName = "Internet/Post")]
 public class PostSO : ScriptableObject
 {
@@ -13,6 +24,8 @@ public class PostSO : ScriptableObject
     public string timeAgo;
     public int likes;
     public CommentSO[] Comments = new CommentSO[0];
+    [Tooltip("Content kind used by the end-of-round report.")]
+    public PostKind Kind;
     [Tooltip("When this post appears in the feed, the TV switches from the ads to the news for TvNewsSeconds.")]
     public bool StartsTvNews;
     public float TvNewsSeconds = 60;

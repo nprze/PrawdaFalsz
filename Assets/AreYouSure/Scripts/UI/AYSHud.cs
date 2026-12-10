@@ -154,6 +154,7 @@ namespace AreYouSure
                 if(pointerEvent&&!routeToPhone)input.type=typeAfterStation;
                 if(type==EventType.MouseUp)phoneHasPointerPress=null;
             }
+            if(playReport!=null)PlayReportPanel(phone,w,h);
         }
 
         void DrawStationUnderPointer(float w,float h,Event input,bool pointerEvent)

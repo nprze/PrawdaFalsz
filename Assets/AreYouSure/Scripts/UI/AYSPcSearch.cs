@@ -128,7 +128,11 @@ namespace AreYouSure
                 Text(new Rect(textX,titleY+titleHeight,textWidth,descriptionHeight),description,Face.System,descriptionSize,SearchMuted);
                 float rowEnd = titleY+titleHeight+descriptionHeight+2;
                 Rule(textX,rowEnd,textWidth,SearchBorder);
-                if(Hit(titleLink))clicked = result;
+                if(Hit(titleLink))
+                {
+                    clicked = result;
+                    NoteSearchClick(i<sponsorCount);
+                }
                 y = rowEnd+1;
             }
             GUI.EndScrollView();

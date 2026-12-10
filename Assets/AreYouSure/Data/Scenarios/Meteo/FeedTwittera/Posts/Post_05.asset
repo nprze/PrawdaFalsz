@@ -25,3 +25,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f324fda54f51426e867e7e33d3be0b9b, type: 2}
   - {fileID: 11400000, guid: e6c315825e844547a508f141ed1854f4, type: 2}
   - {fileID: 11400000, guid: 1bf1046496de46188bc8ce6ad4a51a37, type: 2}
+  Kind: 1
+  StartsTvNews: 0
+  TvNewsSeconds: 60

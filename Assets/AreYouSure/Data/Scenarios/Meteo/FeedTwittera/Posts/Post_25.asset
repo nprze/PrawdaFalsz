@@ -19,3 +19,6 @@ MonoBehaviour:
   timeAgo: 58 min
   likes: 26
   Comments: []
+  Kind: 5
+  StartsTvNews: 0
+  TvNewsSeconds: 60

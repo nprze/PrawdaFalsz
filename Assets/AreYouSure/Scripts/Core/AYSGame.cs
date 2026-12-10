@@ -53,6 +53,8 @@ namespace AreYouSure
         public const float GameDuration=300;
         public float TimeLeft { get; private set; }=GameDuration;
         public bool GameOver { get; private set; }
+        // Seconds of the round played so far (0 during the intro); events in the play report are stamped with it.
+        public float RoundTime => GameDuration-TimeLeft;
         bool timerRunning;
         // A restart asked for by the HUD (button on the end screen); done at the start of the next Update, outside OnGUI.
         bool restartPending;
@@ -143,7 +145,6 @@ namespace AreYouSure
                 audioRig.Tune(0);
                 player.Return();
             }
-            if(hud)hud.CreatePlayReport(GameDuration);
             IntroActive=true;
             if(hud)hud.BeginEnding();
             OpenPhone();

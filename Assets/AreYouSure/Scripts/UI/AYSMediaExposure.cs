@@ -15,6 +15,10 @@ namespace AreYouSure
         // How many times each profile was opened (a new visit starts whenever another profile, or the feed, was shown in between).
         readonly Dictionary<AccountSO,int> profileVisits=new();
         AccountSO lastProfileShown;
+        // When each post was first on screen (round time), and which posts had their comments opened.
+        readonly Dictionary<PostSO,float> postFirstSeen=new();
+        readonly HashSet<PostSO> commentsOpened=new();
+        internal void NoteCommentsOpened(PostSO post){if(post)commentsOpened.Add(post);}
         readonly HashSet<PostSO> shownPosts=new();
         (int channel,Story story) shownRadio;
         (int channel,VideoClip clip) shownFilm;
@@ -74,7 +78,10 @@ namespace AreYouSure
             for(int i=0;i<posts.Length;i++)
             {
                 if(!string.IsNullOrWhiteSpace(posts[i].text) && visible.Overlaps(postRects[i].ContentRect))
+                {
                     shownPosts.Add(posts[i]);
+                    postFirstSeen.TryAdd(posts[i],game.RoundTime);
+                }
             }
         }
 
@@ -129,6 +136,8 @@ namespace AreYouSure
             profileTimes.Clear();
             profileVisits.Clear();
             lastProfileShown=null;
+            postFirstSeen.Clear();
+            commentsOpened.Clear();
             phoneAloneSeconds=0;
             phoneOverlapTimes.Clear();
             towerAloneSeconds=0;

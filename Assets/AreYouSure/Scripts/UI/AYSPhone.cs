@@ -27,6 +27,14 @@ namespace AreYouSure
         // The brother's last message, which ends the game when the timer runs out (see AYSGame.EndGame).
         const string BrotherEndText="To jak z tymi mapami? To jest jakaś masakra, co?";
         bool ending, endingRead;
+        // The player's reply to the brother's last message (index in EndingAnswers), -1 until chosen.
+        int endingAnswer=-1;
+        internal static readonly string[] EndingAnswers=
+        {
+            "Masz rację, to manipulacja.",
+            "To tylko skala kolorów, nic nie ukrywają.",
+            "Nie wiem, trzeba to sprawdzić."
+        };
         IntroStep introStep;
         float introMessageAt;
         // The phone stays in the middle of the screen from the start of the game until it is put away for the first time.
@@ -102,6 +110,8 @@ namespace AreYouSure
             ReleasePhoneGame();
             ending=false;
             endingRead=false;
+            endingAnswer=-1;
+            playReport=null;
         }
 
         // The time is up: the phone comes back to the middle of the screen, close up, with the brother's new message.
@@ -315,7 +325,8 @@ namespace AreYouSure
                 // Move out of the player's line of sight as soon as walking is available.
                 phoneCenter=Mathf.MoveTowards(phoneCenter,game.IntroActive&&game.PhoneOpen?1:0,Time.unscaledDeltaTime*4.2f);
                 // The close up lasts until the brother's message has been read, then the phone eases back to normal size.
-                phoneZoom=Mathf.MoveTowards(phoneZoom,game.IntroActive&&game.PhoneOpen?1:0,Time.unscaledDeltaTime*2.2f);
+                // At the end of the game the close up lasts until the brother's last message has been read.
+                phoneZoom=Mathf.MoveTowards(phoneZoom,game.IntroActive&&game.PhoneOpen&&!(ending&&endingRead)?1:0,Time.unscaledDeltaTime*2.2f);
             }
             float height=Mathf.Min(h-79,641),width=height*.565f;
             float raised=(h-height-24)*.5f, lowered=h-PhonePeek;
@@ -651,9 +662,41 @@ namespace AreYouSure
                 }
             }
             else Text(new Rect(bubble.x,bubble.yMax+6,bubble.width,20),"Przeczytano",Face.System,12,PhoneMuted);
+            if(!endingRead)return;
+
+            // The player answers the brother with one of three replies; the round report is written from that moment.
+            float y2=bubble.yMax+26;
+            float replyWidth=localWidth-59;
+            if(endingAnswer<0)
+            {
+                Text(new Rect(r.x+19,y2,replyWidth,18),"Odpowiedz bratu:",Face.System,12,PhoneMuted,true);
+                y2+=22;
+                for(int i=0;i<EndingAnswers.Length;i++)
+                {
+                    float h=Height(EndingAnswers[i],replyWidth-24,Face.System,ReaderSize(14))+14;
+                    var option=new Rect(r.xMax-19-replyWidth,y2,replyWidth,h);
+                    bool overOption=option.Contains(Event.current.mousePosition);
+                    Shape(option,overOption?Color.Lerp(PhoneWhite,PhoneBlue,.22f):Color.Lerp(PhoneWhite,PhoneBlue,.08f),10);
+                    Stroke(option,WithAlpha(PhoneBlue,.55f),1);
+                    Text(new Rect(option.x+12,option.y+6,option.width-24,option.height-8),EndingAnswers[i],Face.System,ReaderSize(14),PhoneInk);
+                    if(Hit(option))
+                    {
+                        endingAnswer=i;
+                        game.audioRig?.UiTick();
+                        playReport=CreatePlayReport(game.RoundTime,i);
+                    }
+                    y2=option.yMax+6;
+                }
+                return;
+            }
+            float replyHeight=Height(EndingAnswers[endingAnswer],replyWidth-33,Face.System,ReaderSize(15))+25;
+            var reply=new Rect(r.xMax-19-replyWidth,y2,replyWidth,replyHeight);
+            Shape(reply,PhoneBlue,10);
+            Text(new Rect(reply.x+12,reply.y+9,reply.width-24,reply.height-12),EndingAnswers[endingAnswer],Face.System,ReaderSize(15),Cream);
+            Text(new Rect(reply.x,reply.yMax+6,reply.width,20),"Wysłano",Face.System,12,PhoneMuted,false,TextAnchor.UpperRight);
 
             // The game is over; the only way on is to start it again.
-            var restart=new Rect(r.center.x-90,bubble.yMax+34,180,40);
+            var restart=new Rect(r.center.x-90,reply.yMax+34,180,40);
             bool over=restart.Contains(Event.current.mousePosition);
             Shape(restart,over?Color.Lerp(PhoneBlue,Cream,.15f):PhoneBlue,10);
             Text(restart,"Zagraj od nowa",Face.System,15,Cream,true,TextAnchor.MiddleCenter);
@@ -1041,6 +1084,7 @@ namespace AreYouSure
                 {
                     Post.SetDisplayComments(!Post.GetDisplayComments());
                     Post.SetVisited(true);
+                    if (Post.GetDisplayComments()) NoteCommentsOpened(Post);
                 }
 
                 if (i < Posts.Length - 1)
