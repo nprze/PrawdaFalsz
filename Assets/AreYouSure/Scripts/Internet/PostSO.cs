@@ -24,6 +24,15 @@ public class PostSO : ScriptableObject
     {
         return displayComments;
     }
+    private bool visited = false;
+    public void SetVisited(bool visitedIn)
+    {
+        visited = visitedIn;
+    }
+    public bool GetVisited()
+    {
+        return visited;
+    }
 
 #if UNITY_EDITOR
     private void OnValidate()

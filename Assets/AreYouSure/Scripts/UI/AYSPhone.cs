@@ -537,13 +537,6 @@ namespace AreYouSure
                 normal = { textColor = WebInk }
             };
 
-            GUIStyle ContentStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 14,
-                wordWrap = true,
-                richText = true,
-                normal = { textColor = WebInk }
-            };
 
             for (int i = 0; i < Posts.Length; i++)
             {
@@ -557,8 +550,6 @@ namespace AreYouSure
                     Shape(label, PhoneBlue, 11);
                     Text(label, "Nowe posty", Face.System, 12, Cream, true, TextAnchor.MiddleCenter);
                 }
-
-                // Fill(PostRects[i].FullPostRect, new UnityEngine.Color(0.12f, 0.14f, 0.19f, 0.35f));
 
                 Rect AvatarRect = new Rect(
                     PostRects[i].UserRect.x - 10.0f,
@@ -575,6 +566,15 @@ namespace AreYouSure
                 {
                     CurrentlySelectedUser = Post.Account;
                 }
+
+                GUIStyle ContentStyle = new GUIStyle(GUI.skin.label)
+                {
+                    fontSize = 14,
+                    wordWrap = true,
+                    richText = true,
+                    normal = { textColor = !Post.GetVisited() ? new Color(1f, 0f, 0f, 0.5f + 0.5f * Mathf.Sin(Time.time * 4f)) : Color.black },
+                    hover = { textColor = new Color(0.5f, 0.5f, 0.5f) }
+                };
 
                 GUI.Label(PostRects[i].ContentRect, Post.text, ContentStyle);
 
@@ -605,6 +605,7 @@ namespace AreYouSure
                 if (Hit(PostRects[i].ContentRect))
                 {
                     Post.SetDisplayComments(!Post.GetDisplayComments());
+                    Post.SetVisited(true);
                 }
 
                 if (i < Posts.Length - 1)
