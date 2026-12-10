@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CommentSO
   Account: {fileID: 11400000, guid: 4e594d9172475c649a489e65eccc6a4f, type: 2}
   Post: {fileID: 11400000, guid: a263cecd3b980c745b4d68d031864480, type: 2}
-  text: "Fiolet, nie fiolet, w mie\u015Bcie na betonie i tak jest 40 stopni. Sprawd\u017Acie sami na przystanku."
+  text: "Fiolet, nie fiolet, latem w mie\u015Bcie na betonie i tak jest 40 stopni. Sprawd\u017Acie sami na przystanku w lipcu."

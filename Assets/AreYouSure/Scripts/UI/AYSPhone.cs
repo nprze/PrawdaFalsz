@@ -21,7 +21,7 @@ namespace AreYouSure
         // Opening of the game, played out on the phone: START GRY -> the brother's message arrives -> the player reads it.
         // Reply: the brother's message has been read and the player still has to answer it.
         enum IntroStep { Start, Waiting, Arrived, Reply, Done }
-        const string BrotherName="Brat", BrotherTime="18:53";
+        const string BrotherName="Braciak", BrotherTime="18:53";
         const string IntroReplyText="Nie wiem, ale się dowiem!";
         const string BrotherText="Ej! Ogarniasz, że media podkręcają na maxa kolory temperatury, żeby nami manipulować?!? WTF";
         const float BrotherDelay=1.6f;

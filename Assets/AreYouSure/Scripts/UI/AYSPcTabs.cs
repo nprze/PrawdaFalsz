@@ -16,7 +16,7 @@ namespace AreYouSure
             public readonly Stack<(PcPage page,int channel,AYSBrowserSearchResult result,AYSBrowserArticle article,Vector2 articleScroll,AYSResearchAuthor researchAuthor)> forward=new();
             public Vector2 searchScroll, researchScroll, newsScroll, newsIndexScroll, articleScroll, archiveScroll;
             // Year opened in the Onat archive (0 = none yet).
-            public int archiveYear;
+            public int archiveYear, archiveMonth;
             public string researchQuery, researchFilter;
             public bool focusResearchQuery;
         }

@@ -81,8 +81,8 @@ namespace AreYouSure
         [Header("Mapy temperatur")]
         [Tooltip("Mapa na stronie Pogoda (prognoza na dziś, 5 grudnia). Puste pole pokazuje szary prostokąt zamiast mapy.")]
         public AYSTemperatureMap weatherMap;
-        [Tooltip("Mapa na stronie Archiwum → 2005 → Czerwiec. Puste pole pokazuje szary prostokąt zamiast mapy.")]
-        public AYSTemperatureMap archiveMap;
+        [Tooltip("Archiwum map pogody: mapa dla każdego miesiąca w Archiwum Onatu. Puste pole wyszarza wszystkie miesiące.")]
+        public AYSMapArchive archive;
     }
 
     [Serializable]
