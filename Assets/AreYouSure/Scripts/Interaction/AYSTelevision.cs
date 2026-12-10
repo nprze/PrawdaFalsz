@@ -51,7 +51,18 @@ namespace AreYouSure
         public void ShowAdsOnAllChannels()
         {
             for(int i=0;i<newsOnChannel.Length;i++)newsOnChannel[i]=-1;
+            newsLeft=0;
         }
+
+        // Every channel shows the news (channel 1 the first film, channel 2 the second) for the given
+        // number of seconds of play, then goes back to the ads. Time does not run while the game is paused.
+        public void ShowNewsFor(float seconds)
+        {
+            if(!content || content.news.Length==0)return;
+            for(int i=0;i<newsOnChannel.Length;i++)ShowNews(i,i%content.news.Length);
+            newsLeft=seconds;
+        }
+        float newsLeft;
 
         public void Init(AYSGame owner,AYSStation tv)
         {
@@ -79,6 +90,51 @@ namespace AreYouSure
             player.audioOutputMode=VideoAudioOutputMode.AudioSource;
             player.SetTargetAudioSource(0,sound);
             player.loopPointReached+=FilmEnded;
+            still=new RenderTexture(640,360,0) {name="TV still"};
+            stillPlayer=gameObject.AddComponent<VideoPlayer>();
+            stillPlayer.playOnAwake=false;
+            stillPlayer.isLooping=false;
+            stillPlayer.renderMode=VideoRenderMode.RenderTexture;
+            stillPlayer.targetTexture=still;
+            stillPlayer.aspectRatio=VideoAspectRatio.FitInside;
+            stillPlayer.audioOutputMode=VideoAudioOutputMode.None;
+            stillPlayer.sendFrameReadyEvents=true;
+            stillPlayer.prepareCompleted+=StillPrepared;
+            stillPlayer.frameReady+=StillFrameReady;
+        }
+
+        // While nobody watches, the screen in the room shows one frame of what the selected channel plays:
+        // a frame of the news while they are on, a frame of the ads otherwise.
+        RenderTexture still;
+        VideoPlayer stillPlayer;
+        VideoClip stillClip;
+        bool stillReady;
+        const float StillAt=2;   // seconds into the film, past any black opening frames
+
+        void ShowStill(VideoClip clip)
+        {
+            if(clip!=stillClip)
+            {
+                stillClip=clip;
+                stillReady=false;
+                stillPlayer.Stop();
+                stillPlayer.clip=clip;
+                stillPlayer.Prepare();
+            }
+            if(stillReady)station.ShowPicture(still);
+        }
+
+        void StillPrepared(VideoPlayer source)
+        {
+            source.time=Mathf.Min(StillAt,(float)source.clip.length*.3f);
+            source.Play();
+        }
+
+        void StillFrameReady(VideoPlayer source,long frame)
+        {
+            if(stillReady || source.time<Mathf.Min(StillAt,(float)source.clip.length*.3f)-.2f)return;
+            source.Pause();
+            stillReady=true;
         }
 
         // While watching, the camera looks straight at the middle of the screen and zooms in,
@@ -109,17 +165,23 @@ namespace AreYouSure
 
         void Update()
         {
+            if(newsLeft>0 && !game.Paused)
+            {
+                newsLeft-=Time.unscaledDeltaTime;
+                if(newsLeft<=0)ShowAdsOnAllChannels();
+            }
             if(!station||newsOnChannel.Length==0)return;
             bool watching=game.Station==station||game.BehindPhone==station;
+            int channel=Mathf.Clamp(game.LastChannel(Source.TV),0,newsOnChannel.Length-1);
+            var clip=ClipFor(channel);
             if(!watching)
             {
                 if(playing>=0)player.Stop();
                 playing=-1;
                 playingClip=null;
+                if(clip)ShowStill(clip);
                 return;
             }
-            int channel=Mathf.Clamp(game.LastChannel(Source.TV),0,newsOnChannel.Length-1);
-            var clip=ClipFor(channel);
             if(!clip)return;
             if(channel!=playing || clip!=playingClip)
             {
@@ -138,10 +200,13 @@ namespace AreYouSure
         [ContextMenu("Test: wiadomości 1 na kanale 1")] void TestNews1() => ShowNews(0,0);
         [ContextMenu("Test: wiadomości 2 na kanale 2")] void TestNews2() => ShowNews(1,1);
         [ContextMenu("Test: reklamy na wszystkich kanałach")] void TestAds() => ShowAdsOnAllChannels();
+        [ContextMenu("Test: wiadomości przez minutę")] void TestNewsMinute() => ShowNewsFor(60);
 
         void OnDestroy()
         {
             if(player)player.loopPointReached-=FilmEnded;
+            if(stillPlayer){stillPlayer.prepareCompleted-=StillPrepared;stillPlayer.frameReady-=StillFrameReady;}
+            if(still){still.Release();Destroy(still);}
             if(picture)picture.Release();
             if(picture)Destroy(picture);
         }

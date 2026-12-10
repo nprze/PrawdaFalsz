@@ -204,6 +204,7 @@ namespace AreYouSure
             feedStartIn=-1;
             nextPostIn=UnityEngine.Random.Range(PostGapMin,PostGapMax);
             PublishPosts();
+            if(television)television.ShowAdsOnAllChannels();
         }
 
         void TickFeed(float dt)
@@ -223,6 +224,8 @@ namespace AreYouSure
             nextPostIn+=UnityEngine.Random.Range(PostGapMin,PostGapMax);
             LastPostAt=Time.unscaledTime;
             PublishPosts();
+            var post=VisiblePosts[publishedPosts-1];
+            if(post && post.StartsTvNews && television)television.ShowNewsFor(post.TvNewsSeconds);
         }
 
         // A post is published whole, with all of its comments at once.
