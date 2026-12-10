@@ -63,10 +63,9 @@ namespace AreYouSure
                 var folder=Path.Combine(Application.persistentDataPath,"Raporty");
                 Directory.CreateDirectory(folder);
                 var file=Path.Combine(folder,$"raport_{DateTime.Now:yyyyMMdd_HHmmss}");
-                File.WriteAllText(file+".txt",report.text,Encoding.UTF8);
                 File.WriteAllText(file+".html",HtmlReport(report),new UTF8Encoding(false));
                 report.file=file+".html";
-                Debug.Log($"Raport zapisany: {file}.html (i {file}.txt)",this);
+                Debug.Log($"Raport zapisany: {file}.html",this);
             }
             catch(Exception e)
             {
