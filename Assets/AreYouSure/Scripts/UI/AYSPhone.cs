@@ -694,8 +694,24 @@ namespace AreYouSure
             Text(new Rect(reply.x+12,reply.y+9,reply.width-24,reply.height-12),EndingAnswers[endingAnswer],Face.System,ReaderSize(15),Cream);
             Text(new Rect(reply.x,reply.yMax+6,reply.width,20),"Wysłano",Face.System,12,PhoneMuted,false,TextAnchor.UpperRight);
 
+            // The round summary is in the HTML report; this opens it in the browser.
+            float buttonsTop=reply.yMax+34;
+            if(playReport?.file!=null)
+            {
+                var open=new Rect(r.center.x-90,buttonsTop,180,40);
+                bool overOpen=open.Contains(Event.current.mousePosition);
+                Shape(open,overOpen?Color.Lerp(PhoneWhite,PhoneBlue,.22f):Color.Lerp(PhoneWhite,PhoneBlue,.08f),10);
+                Text(open,"Zobacz podsumowanie",Face.System,15,PhoneBlue,true,TextAnchor.MiddleCenter);
+                if(Hit(open))
+                {
+                    game.audioRig?.UiTick();
+                    Application.OpenURL(new Uri(playReport.file).AbsoluteUri);
+                }
+                buttonsTop=open.yMax+10;
+            }
+
             // The game is over; the only way on is to start it again.
-            var restart=new Rect(r.center.x-90,reply.yMax+34,180,40);
+            var restart=new Rect(r.center.x-90,buttonsTop,180,40);
             bool over=restart.Contains(Event.current.mousePosition);
             Shape(restart,over?Color.Lerp(PhoneBlue,Cream,.15f):PhoneBlue,10);
             Text(restart,"Zagraj od nowa",Face.System,15,Cream,true,TextAnchor.MiddleCenter);

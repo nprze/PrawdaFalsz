@@ -39,10 +39,20 @@ namespace AreYouSure
         {
             public string profile, profileDescription, text;
             public readonly List<Finding> findings=new();
+            // Infographic data (see AYSPlayInfographic).
+            public float round;
+            public ushort[] activity;
+            public string answer;
+            public readonly List<(string label,double seconds,Color color)> shares=new(), kinds=new();
+            public readonly List<(float time,bool reacted)> doubtful=new();
+            public readonly List<(string value,string label,string tip)> numbers=new();
+            public readonly List<string> data=new();
+            public readonly List<(float time,string what)> timeline=new();
+            // The HTML report file, once written.
+            public string file;
         }
 
         PlayReport playReport;
-        Vector2 playReportScroll;
 
         PlayReport CreatePlayReport(double roundSeconds,int answer)
         {
@@ -52,15 +62,16 @@ namespace AreYouSure
             {
                 var folder=Path.Combine(Application.persistentDataPath,"Raporty");
                 Directory.CreateDirectory(folder);
-                var file=Path.Combine(folder,$"raport_{DateTime.Now:yyyyMMdd_HHmmss}.txt");
-                File.WriteAllText(file,report.text,Encoding.UTF8);
-                Debug.Log($"Raport zapisany: {file}",this);
+                var file=Path.Combine(folder,$"raport_{DateTime.Now:yyyyMMdd_HHmmss}");
+                File.WriteAllText(file+".txt",report.text,Encoding.UTF8);
+                File.WriteAllText(file+".html",HtmlReport(report),new UTF8Encoding(false));
+                report.file=file+".html";
+                Debug.Log($"Raport zapisany: {file}.html (i {file}.txt)",this);
             }
             catch(Exception e)
             {
                 Debug.LogWarning($"Nie udało się zapisać raportu: {e.Message}",this);
             }
-            playReportScroll=Vector2.zero;
             return report;
         }
 
@@ -105,14 +116,21 @@ namespace AreYouSure
             var doubtfulSeen=postFirstSeen.Where(p=>p.Key.Kind is PostKind.Disinformation or PostKind.Clickbait)
                 .OrderBy(p=>p.Value).ToList();
             var reactions=new List<float>();
+            var doubtfulMarks=new List<(float time,bool reacted)>();
             foreach(var (post,seen) in doubtfulSeen)
             {
+                bool reacted=false;
                 foreach(var (time,page) in pcVisits)
                 {
                     if(time<seen || !IsSourcePage(page))continue;
-                    if(time-seen<=ReactionWindow)reactions.Add(time-seen);
+                    if(time-seen<=ReactionWindow)
+                    {
+                        reactions.Add(time-seen);
+                        reacted=true;
+                    }
                     break;
                 }
+                doubtfulMarks.Add((seen,reacted));
             }
             int checkedPosts=reactions.Count;
             bool verifiedAnywhere=pcVisits.Any(v=>IsSourcePage(v.page)) || tvNews>=TvNewsWatched;
@@ -125,7 +143,7 @@ namespace AreYouSure
             // the player had gathered enough to answer (sources beyond the feed) and how they answered.
             var sources=new List<string>();
             int pagesOpened=pcVisits.Where(v=>IsSourcePage(v.page)).Select(v=>v.page).Distinct().Count();
-            if(pagesOpened>0)sources.Add($"{pagesOpened} {(pagesOpened==1?"strona":"stron(y)")} w przeglądarce");
+            if(pagesOpened>0)sources.Add($"{pagesOpened} {(pagesOpened==1?"strona":pagesOpened%10 is >=2 and <=4 && pagesOpened%100 is <12 or >14?"strony":"stron")} w przeglądarce");
             if(tvNews>=TvNewsWatched)sources.Add("wiadomości w telewizji");
             if(profilesOpened>0)sources.Add("profile autorów");
             if(commentsOpened.Count>0)sources.Add("komentarze pod postami");
@@ -140,10 +158,10 @@ namespace AreYouSure
                     $"Gracz sprawdził: {checkedList}, ale nie rozstrzygnął sprawy. {answered}.");
             else if(decisive)
                 Add(false,"Zdecydowana odpowiedź bez sprawdzenia",
-                    $"Poza feedem gracz nie zajrzał do żadnego źródła{(sources.Count>0?$" (przejrzał tylko: {checkedList})":"")}, więc miał za mało informacji, by rozstrzygnąć sprawę. Mimo to odpowiedział zdecydowanie. {answered}.");
+                    $"Poza mediami społecznościowymi gracz nie zajrzał do żadnego źródła{(sources.Count>0?$" (przejrzał tylko: {checkedList})":"")}, więc miał za mało informacji, by rozstrzygnąć sprawę. Mimo to odpowiedział zdecydowanie. {answered}.");
             else
                 Add(true,"Przyznanie, że brakuje informacji",
-                    $"Gracz nie sprawdził źródeł poza feedem i nie rozstrzygał sprawy na ślepo. {answered}.");
+                    $"Gracz nie sprawdził źródeł poza mediami społecznościowymi i nie rozstrzygał sprawy na ślepo. {answered}.");
 
             // Reacting to doubtful posts.
             if(doubtfulSeen.Count>0)
@@ -177,20 +195,20 @@ namespace AreYouSure
 
             // Distraction: the mini game.
             if(tower>=MinigameLong || tower>=roundSeconds*MinigameShare)
-                Add(false,"Długi czas spędzony w minigrach",
-                    $"{tower:F0} s w Tower Stack ({Share(tower,roundSeconds)} rundy) – bardzo łatwe rozpraszanie się atrakcyjnymi lub zabawnymi treściami.");
+                Add(false,"Długi czas spędzony w grach",
+                    $"{tower:F0} s w grach ({Share(tower,roundSeconds)} rundy) – bardzo łatwe rozpraszanie się atrakcyjnymi lub zabawnymi treściami.");
             else if(tower>=MinigameNoticed)
-                Add(false,"Krótkie ucieczki w minigrę",$"{tower:F0} s w Tower Stack – chwilowe rozproszenie, bez dużego wpływu na resztę rundy.");
+                Add(false,"Krótkie ucieczki w gry",$"{tower:F0} s w grach – chwilowe rozproszenie, bez dużego wpływu na resztę rundy.");
             if(towerAlongside>=MinigameAlongside)
-                Add(false,"Minigra w trakcie innych czynności",
+                Add(false,"Gry w trakcie innych czynności",
                     $"{towerAlongside:F0} s gry przy otwartym innym urządzeniu – uwaga dzielona między rozrywkę a sprawdzanie informacji.");
 
             // Verification in trusted sources.
             if(reliableWiki>=WikiLong)
-                Add(true,"Długi czas na rzetelnych hasłach Pikiwedii",
+                Add(true,"Długi czas w wiarygodnej encyklopedii internetowej",
                     $"{reliableWiki:F0} s – sugeruje czytanie treści i weryfikację informacji o mapach pogodowych w zaufanym źródle.");
             if(computer<=0)
-                Add(false,"Brak weryfikacji w przeglądarce","Komputer nie został użyty – informacje z feedu i mediów nie były sprawdzane w innych źródłach.");
+                Add(false,"Brak weryfikacji w przeglądarce","Komputer nie został użyty – informacje z mediów społecznościowych i tradycyjnych nie były sprawdzane w innych źródłach.");
             else if(computer<VerificationShort)
                 Add(false,"Pobieżne sprawdzanie w przeglądarce",$"Tylko {computer:F0} s w przeglądarce – za mało, by porównać źródła.");
             if(truth>0 || disinformation>0)
@@ -218,7 +236,7 @@ namespace AreYouSure
 
             // How the feed was read.
             if(postsSkimmed>=PostsSkimmed && postsSkimmed*2>=postsSeen)
-                Add(false,"Szybkie przewijanie feedu",$"Posty widoczne krócej niż {PostSkim:F0} s: {postsSkimmed} z {postsSeen} – czytanie nagłówków zamiast treści.");
+                Add(false,"Szybkie przewijanie mediów społecznościowych",$"Posty widoczne krócej niż {PostSkim:F0} s: {postsSkimmed} z {postsSeen} – czytanie nagłówków zamiast treści.");
             if(phone>=roundSeconds*SocialShare && computer<roundSeconds*ComputerShareLow)
                 Add(false,"Większość rundy w telefonie",
                     $"{Share(phone,roundSeconds)} rundy na telefonie i {Share(computer,roundSeconds)} w przeglądarce – opieranie się na mediach społecznościowych bez sprawdzania gdzie indziej.");
@@ -230,6 +248,8 @@ namespace AreYouSure
                 Add(false,"Długie oglądanie reklam",$"{tvAds:F0} s reklam – bierne konsumowanie treści bez wartości informacyjnej.");
             if(radio>=RadioLong)
                 Add(true,"Słuchanie radia",$"{radio:F0} s audycji – korzystanie z kolejnego źródła informacji.");
+
+            FillInfographic(report,roundSeconds,answer,phone,tower,computer,tvNews,tvAds,radio,doubtfulMarks,checkedPosts,pagesOpened,profilesOpened);
 
             // The player profile: the strongest pattern among the conclusions.
             bool distracted=tower>=MinigameLong || tower>=roundSeconds*MinigameShare || (phone>0 && phoneAlongside>=phone*PhoneAlongsideShare);
@@ -257,22 +277,24 @@ namespace AreYouSure
                 text.AppendLine($"{(finding.good?"[+]":"[-]")} {finding.title}: {finding.detail}");
             text.AppendLine();
             text.AppendLine("DANE");
-            text.AppendLine($"Przeglądarka: {computer:F1} s (Pikiwedia {wiki:F1} s; materiały prawdziwe {truth:F1} s, dezinformacja {disinformation:F1} s, nie na temat {offTopic:F1} s)");
-            text.AppendLine($"Wyszukiwarka: kliknięcia sponsorowane {sponsoredClicks}, zwykłe {organicClicks}");
-            text.AppendLine($"Telefon: {phone:F1} s (w tym przy innym urządzeniu {phoneAlongside:F1} s)");
-            text.AppendLine($"Tower Stack: {tower:F1} s (w tym przy innym urządzeniu {towerAlongside:F1} s)");
-            text.AppendLine($"Feed: posty na ekranie {postsSeen}, w tym krócej niż {PostSkim:F0} s: {postsSkimmed}; komentarze otwarte pod {commentsOpened.Count} postami");
-            text.AppendLine($"Posty wg rodzaju: rzetelne {reliablePosts:F1} s, dezinformacja i clickbait {doubtfulPosts:F1} s, lekkie {fluffPosts:F1} s");
-            text.AppendLine($"Wątpliwe posty sprawdzone w ciągu {ReactionWindow:F0} s: {checkedPosts} z {doubtfulSeen.Count}");
-            text.AppendLine($"Profile: otwierane {profilesOpened} razy, {profileTime:F1} s łącznie");
-            text.AppendLine($"Telewizja: wiadomości {tvNews:F1} s, reklamy {tvAds:F1} s");
-            text.AppendLine($"Radio: {radio:F1} s");
+            report.data.Add($"Strony internetowe: {computer:F1} s (encyklopedia internetowa {wiki:F1} s; wiarygodne strony {truth:F1} s, dezinformacyjne strony {disinformation:F1} s, strony nie na temat {offTopic:F1} s)");
+            report.data.Add($"Wyszukiwarka: kliknięcia sponsorowane {sponsoredClicks}, zwykłe {organicClicks}");
+            report.data.Add($"Telefon: {phone:F1} s (w tym przy innym urządzeniu {phoneAlongside:F1} s)");
+            report.data.Add($"Gry: {tower:F1} s (w tym przy innym urządzeniu {towerAlongside:F1} s)");
+            report.data.Add($"Media społecznościowe: posty na ekranie {postsSeen}, w tym krócej niż {PostSkim:F0} s: {postsSkimmed}; komentarze otwarte pod {commentsOpened.Count} postami");
+            report.data.Add($"Posty wg rodzaju: rzetelne {reliablePosts:F1} s, dezinformacja i clickbait {doubtfulPosts:F1} s, lekkie {fluffPosts:F1} s");
+            report.data.Add($"Wątpliwe posty sprawdzone w ciągu {ReactionWindow:F0} s: {checkedPosts} z {doubtfulSeen.Count}");
+            report.data.Add($"Profile: otwierane {profilesOpened} razy, {profileTime:F1} s łącznie");
+            report.data.Add($"Telewizja: wiadomości {tvNews:F1} s, reklamy {tvAds:F1} s");
+            report.data.Add($"Radio: {radio:F1} s");
+            foreach(var line in report.data)text.AppendLine(line);
             text.AppendLine();
             text.AppendLine("OŚ CZASU");
-            var timeline=new List<(float time,string what)>();
-            foreach(var (post,seen) in postFirstSeen)timeline.Add((seen,$"post @{post.Account?.nick} ({KindLabel(post.Kind)})"));
-            foreach(var (time,page) in pcVisits)timeline.Add((time,$"strona: {(page is AYSReviewedArticle article?article.Title:page.name)}"));
-            foreach(var (time,what) in timeline.OrderBy(t=>t.time))text.AppendLine($"{time,6:F1} s  {what}");
+            var timeline=report.timeline;
+            foreach(var (post,seen) in postFirstSeen)timeline.Add((seen,PostRole(post.Kind)));
+            foreach(var (time,page) in pcVisits)timeline.Add((time,PageRole(page)));
+            timeline.Sort((a,b)=>a.time.CompareTo(b.time));
+            foreach(var (time,what) in timeline)text.AppendLine($"{time,6:F1} s  {what}");
             report.text=text.ToString();
             return report;
         }
@@ -292,49 +314,87 @@ namespace AreYouSure
             return total;
         }
 
-        static string KindLabel(PostKind kind)=>kind switch
+        // The report names roles, not the game's own names of sites, accounts or games.
+        static string PostRole(PostKind kind)=>kind switch
         {
-            PostKind.Reliable=>"rzetelny",PostKind.Disinformation=>"dezinformacja",PostKind.Clickbait=>"clickbait",
-            PostKind.Opinion=>"opinia",PostKind.Fluff=>"lekki",_=>"nieoznaczony"
+            PostKind.Reliable=>"wiarygodny post w mediach społecznościowych",
+            PostKind.Disinformation=>"dezinformacyjny post w mediach społecznościowych",
+            PostKind.Clickbait=>"sensacyjny post (clickbait) w mediach społecznościowych",
+            PostKind.Opinion=>"post z opinią w mediach społecznościowych",
+            PostKind.Fluff=>"lekki post w mediach społecznościowych",
+            _=>"post w mediach społecznościowych"
         };
+
+        string PageRole(ScriptableObject page)
+        {
+            if(page is AYSReviewedArticle article)
+                return article.credibility switch
+                {
+                    AYSMaterialClassification.Truth=>"wiarygodna strona internetowa",
+                    AYSMaterialClassification.Disinformation=>"dezinformacyjna strona internetowa",
+                    AYSMaterialClassification.OffTopic=>"strona internetowa nie na temat",
+                    _=>"strona internetowa"
+                };
+            var content=BrowserContent;
+            return content && page==content.search?"wyszukiwarka internetowa":"strona internetowa";
+        }
 
         static string Share(double part,double whole)=>whole>0?$"{part/whole*100:F0}%":"0%";
 
-        // The report next to the phone on the end screen: the player profile and the conclusions, scrollable.
-        void PlayReportPanel(Rect phone,float w,float h)
+        // The round summary as a standalone HTML page: profile, answer, conclusions, infographic, data and timeline.
+        static string HtmlReport(PlayReport r)
         {
-            float right=phone.x-28, left=Mathf.Max(24,right-560);
-            if(right-left<240)return;
-            var panel=new Rect(left,40,right-left,h-80);
-            Shape(panel,WithAlpha(Night,.92f),12);
-            float x=panel.x+22, width=panel.width-44, y=panel.y+20;
-            Text(new Rect(x,y,width,24),"PODSUMOWANIE RUNDY",Face.Sans,13,Pale,true);
-            y+=28;
-            Text(new Rect(x,y,width,36),playReport.profile,Face.Sans,28,Cream,true);
-            y+=40;
-            float descriptionHeight=Height(playReport.profileDescription,width,Face.Sans,15);
-            Text(new Rect(x,y,width,descriptionHeight),playReport.profileDescription,Face.Sans,15,Pale);
-            y+=descriptionHeight+14;
-            Rule(x,y,width,WithAlpha(Cream,.18f));
-            y+=12;
+            string Esc(string s)=>(s??"").Replace("&","&amp;").Replace("<","&lt;").Replace(">","&gt;").Replace("\"","&quot;");
+            string Hex(Color c)=>"#"+ColorUtility.ToHtmlStringRGB(c);
+            var good=new Color(.45f,.78f,.55f);
+            var bad=new Color(.93f,.47f,.42f);
+            var html=new StringBuilder();
+            html.Append("<!DOCTYPE html>\n<html lang=\"pl\">\n<head>\n<meta charset=\"utf-8\">\n");
+            html.Append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
+            html.Append($"<title>Podsumowanie rundy – {Esc(r.profile)}</title>\n<style>\n");
+            html.Append($"body{{margin:0;background:{Hex(Night)};color:{Hex(Pale)};font-family:'Segoe UI',Arial,sans-serif;line-height:1.45}}\n");
+            html.Append("main{max-width:1000px;margin:0 auto;padding:40px 24px 64px}\n");
+            html.Append($"h1{{color:{Hex(Cream)};font-size:40px;margin:4px 0 6px}}\n");
+            html.Append($"h2{{color:{Hex(Pale)};font-size:14px;letter-spacing:.08em;text-transform:uppercase;margin:40px 0 14px}}\n");
+            html.Append($".kicker{{font-size:14px;font-weight:600;letter-spacing:.08em;color:{Hex(Pale)}}}\n");
+            html.Append($".lead{{font-size:18px;margin:0}}\n.answer{{margin-top:14px;padding:12px 16px;border-left:4px solid {Hex(Brass)};background:rgba(255,255,255,.04)}}\n");
+            html.Append(".findings{list-style:none;padding:0;margin:0}\n.findings li{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}\n");
+            html.Append(".dot{flex:none;width:20px;height:20px;border-radius:50%;margin-top:2px;color:#162022;font-weight:700;font-size:16px;line-height:20px;text-align:center}\n");
+            html.Append($".findings b{{color:{Hex(Cream)}}}\n.findings p{{margin:2px 0 0}}\n");
+            html.Append("svg{display:block;width:100%;height:auto}\n.tip{cursor:help}\n.tip:hover{stroke:#fff;stroke-width:1.5}\ng.tip:hover{stroke:none}\ng.tip:hover rect{fill-opacity:.06}\n");
+            html.Append($"#tip{{position:fixed;display:none;max-width:320px;padding:8px 10px;border-radius:6px;background:{Hex(Cream)};color:{Hex(Night)};font-size:13px;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.4);z-index:10}}\n");
+            html.Append($"details{{margin-top:28px;border-top:1px solid rgba(255,255,255,.1)}}\nsummary{{cursor:pointer;padding:14px 0;color:{Hex(Pale)};font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}}\n");
+            html.Append(".data{margin:0;padding-left:20px}\n.data li{margin:4px 0}\n");
+            html.Append($"table{{border-collapse:collapse;width:100%}}\ntd{{padding:4px 8px;border-bottom:1px solid rgba(255,255,255,.06)}}\ntd:first-child{{color:{Hex(Dim)};white-space:nowrap;width:70px;text-align:right}}\n");
+            html.Append("</style>\n</head>\n<body>\n<main>\n");
 
-            var view=new Rect(x,y,width,panel.yMax-18-y);
-            float inner=width-16, contentHeight=0;
-            foreach(var f in playReport.findings)
-                contentHeight+=Height(f.title,inner-22,Face.Sans,15,true)+Height(f.detail,inner-22,Face.Sans,13)+14;
-            playReportScroll=GUI.BeginScrollView(view,playReportScroll,new Rect(0,0,inner,contentHeight));
-            float cy=0;
-            foreach(var f in playReport.findings)
-            {
-                var mark=f.good?new Color(.45f,.78f,.55f):new Color(.93f,.47f,.42f);
-                float titleHeight=Height(f.title,inner-22,Face.Sans,15,true);
-                float detailHeight=Height(f.detail,inner-22,Face.Sans,13);
-                Shape(new Rect(0,cy+5,10,10),mark,5);
-                Text(new Rect(22,cy,inner-22,titleHeight),f.title,Face.Sans,15,Cream,true);
-                Text(new Rect(22,cy+titleHeight,inner-22,detailHeight),f.detail,Face.Sans,13,Pale);
-                cy+=titleHeight+detailHeight+14;
-            }
-            GUI.EndScrollView();
+            html.Append($"<div class=\"kicker\">PODSUMOWANIE RUNDY · {Clock(r.round)}</div>\n");
+            html.Append($"<h1>{Esc(r.profile)}</h1>\n<p class=\"lead\">{Esc(r.profileDescription)}</p>\n");
+            html.Append($"<div class=\"answer\">Odpowiedź bratu: „{Esc(r.answer)}”</div>\n");
+
+            html.Append("<h2>Wnioski</h2>\n<ul class=\"findings\">\n");
+            if(r.findings.Count==0)html.Append("<li>Za mało danych, by wyciągnąć wnioski.</li>\n");
+            foreach(var f in r.findings)
+                html.Append($"<li><span class=\"dot\" style=\"background:{Hex(f.good?good:bad)}\">{(f.good?"+":"−")}</span><div><b>{Esc(f.title)}</b><p>{Esc(f.detail)}</p></div></li>\n");
+            html.Append("</ul>\n");
+
+            html.Append("<h2>Infografika</h2>\n");
+            html.Append(InfographicSvg(r));
+
+            html.Append("<details>\n<summary>Dane</summary>\n<ul class=\"data\">\n");
+            foreach(var line in r.data)html.Append($"<li>{Esc(line)}</li>\n");
+            html.Append("</ul>\n</details>\n");
+
+            html.Append("<details>\n<summary>Oś czasu</summary>\n<table>\n");
+            foreach(var (time,what) in r.timeline)html.Append($"<tr><td>{Clock(time)}</td><td>{Esc(what)}</td></tr>\n");
+            html.Append("</table>\n</details>\n</main>\n<div id=\"tip\"></div>\n");
+            // Explanations of the infographic's colours, shown next to the pointer.
+            html.Append("<script>\nconst tip=document.getElementById('tip');\n");
+            html.Append("document.addEventListener('mousemove',e=>{const t=e.target.closest('[data-tip]');");
+            html.Append("if(!t){tip.style.display='none';return;}tip.textContent=t.dataset.tip;tip.style.display='block';");
+            html.Append("const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8),y=e.clientY+18+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-10:e.clientY+18;");
+            html.Append("tip.style.left=x+'px';tip.style.top=y+'px';});\n</script>\n</body>\n</html>\n");
+            return html.ToString();
         }
     }
 }

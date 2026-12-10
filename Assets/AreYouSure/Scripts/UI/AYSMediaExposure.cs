@@ -91,6 +91,7 @@ namespace AreYouSure
             double seconds=now-mediaSampleTime;
             mediaSampleTime=now;
             if(seconds<=0)return;
+            RecordActivity(seconds);
 
             if(shownRadio.story!=null)AddMediaTime(radioTimes,shownRadio,seconds);
             if(shownFilm.clip)AddMediaTime(televisionTimes,shownFilm,seconds);
@@ -142,6 +143,7 @@ namespace AreYouSure
             phoneOverlapTimes.Clear();
             towerAloneSeconds=0;
             towerOverlapTimes.Clear();
+            ResetActivity();
         }
 
         internal void LogMediaExposure()
