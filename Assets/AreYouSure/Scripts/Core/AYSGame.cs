@@ -30,6 +30,7 @@ namespace AreYouSure
         int[] lastChannel;
         AYSHud hud;
         AYSStation phone,behindPhone;
+        public AYSTelevision television { get; private set; }
         int behindChannel;
         public string LastEvidenceAction { get; private set; }
         public bool LastEvidenceStored { get; private set; }
@@ -41,6 +42,12 @@ namespace AreYouSure
             hud=FindFirstObjectByType<AYSHud>();
             phone=Array.Find(stations,s=>s && s.source==Source.Phone);
             HidePhoneModel();
+            var tv=Array.Find(stations,s=>s && s.source==Source.TV);
+            if(tv)
+            {
+                television=gameObject.AddComponent<AYSTelevision>();
+                television.Init(this,tv);
+            }
             database=JsonUtility.FromJson<ScenarioData>(scenario.text);
             int seed=ReadNumber("--ays-seed",configuredSeed);
             ResetRound(seed==0?Environment.TickCount:seed);
@@ -121,8 +128,17 @@ namespace AreYouSure
             if(!Station)return;
             if(Station.source==Source.Radio)SetFrequency(Frequency+delta*.2f);
             else if(Station.source==Source.Newspaper)SelectChannel(Mathf.Clamp(Channel+delta,0,2));
-            else SelectChannel((Channel+3+delta)%3);
+            else
+            {
+                int count=ChannelCount(Station.source);
+                SelectChannel((Channel+count+delta)%count);
+            }
         }
+
+        // The TV has one channel per film; every other device has three.
+        public int ChannelCount(Source source) =>
+            source==Source.TV && television && television.ChannelCount>0 ? television.ChannelCount : 3;
+        public int LastChannel(Source source) => lastChannel[(int)source];
 
         void UpdateInputMode()
         {
@@ -211,7 +227,7 @@ namespace AreYouSure
         public void SelectChannel(int channel)
         {
             if(!Station)return;
-            Channel=Mathf.Clamp(channel,0,2);
+            Channel=Mathf.Clamp(channel,0,ChannelCount(Station.source)-1);
             lastChannel[(int)Station.source]=Channel;
             if(Station.source==Source.Radio)
             {
