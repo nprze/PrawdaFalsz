@@ -133,6 +133,17 @@ namespace AreYouSure
             UpdateInputMode();
         }
 
+        // The round's clock is counting down (after the intro, before the end).
+        internal bool RoundRunning=>timerRunning && !GameOver;
+
+        // From the pause menu: leave one second on the clock and resume, so the round ends at once.
+        internal void FinishRoundEarly()
+        {
+            if(!RoundRunning)return;
+            TimeLeft=Mathf.Min(TimeLeft,1);
+            SetPause(false);
+        }
+
         void TickTimer(float dt)
         {
             if(!timerRunning)return;

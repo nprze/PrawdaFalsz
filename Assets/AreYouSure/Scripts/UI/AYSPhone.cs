@@ -248,7 +248,12 @@ namespace AreYouSure
             game.FinishIntro();
         }
 
-        internal void OnPhoneClosed() => introPhone=false;
+        internal void OnPhoneClosed()
+        {
+            introPhone=false;
+            // A phone put away while in the messages opens next time on the home screen.
+            if(phonePage==PhonePage.Sms && !ending)ReturnPhoneToHome();
+        }
 
         void ReturnPhoneToHome()
         {
@@ -698,16 +703,20 @@ namespace AreYouSure
             float buttonsTop=reply.yMax+34;
             if(playReport?.file!=null)
             {
-                var open=new Rect(r.center.x-90,buttonsTop,180,40);
+                // Bright and pulsing, so the summary is the first thing the player notices.
+                var open=new Rect(r.center.x-110,buttonsTop,220,46);
                 bool overOpen=open.Contains(Event.current.mousePosition);
-                Shape(open,overOpen?Color.Lerp(PhoneWhite,PhoneBlue,.22f):Color.Lerp(PhoneWhite,PhoneBlue,.08f),10);
-                Text(open,"Zobacz podsumowanie",Face.System,15,PhoneBlue,true,TextAnchor.MiddleCenter);
+                var summaryColor=EndOrange;
+                float pulse=.5f+.5f*Mathf.Sin(Time.unscaledTime*3.2f);
+                Shape(new Rect(open.x-4,open.y-4,open.width+8,open.height+8),WithAlpha(summaryColor,.25f+.35f*pulse),14);
+                Shape(open,overOpen?Color.Lerp(summaryColor,Color.white,.2f):summaryColor,11);
+                Text(open,"Podsumowanie rozgrywki",Face.System,16,EndInk,true,TextAnchor.MiddleCenter);
                 if(Hit(open))
                 {
                     game.audioRig?.UiTick();
                     Application.OpenURL(new Uri(playReport.file).AbsoluteUri);
                 }
-                buttonsTop=open.yMax+10;
+                buttonsTop=open.yMax+14;
             }
 
             // The game is over; the only way on is to start it again.

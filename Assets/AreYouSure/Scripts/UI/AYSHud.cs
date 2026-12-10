@@ -11,6 +11,8 @@ namespace AreYouSure
         static readonly Color Ink=Color32From(36,43,44), Cream=Color32From(251,241,218);
         static readonly Color Pale=Color32From(204,214,209), Dim=Color32From(145,164,159), Night=Color32From(22,31,34);
         static readonly Color Brass=Color32From(230,197,122), Petrol=Color32From(25,75,78);
+        // Bright orange for the end-of-round actions, which have to stand out; EndInk is the text on it.
+        static readonly Color EndOrange=new(1f,.56f,.10f), EndInk=new(.13f,.09f,.04f);
         enum Face { Sans, Serif, Mono, System, Script }
         readonly Dictionary<(Face,int,Color,bool,TextAnchor,bool),GUIStyle> styles=new();
         Font[] fonts;
@@ -227,7 +229,7 @@ namespace AreYouSure
 
         void Pause(float w,float h,AYSDisplaySettings display)
         {
-            var r=Center(w,h,455,432);
+            var r=Center(w,h,455,474);
             Shape(r,Night,5);
             Text(new Rect(r.x+25,r.y+19,r.width-50,51),"Pauza",Face.Serif,34,Cream,true);
             float x=r.x+26, width=r.width-52;
@@ -239,7 +241,15 @@ namespace AreYouSure
             if(QuietButton(new Rect(x,r.y+70,width,35),"Wróć do gry",Icon.Forward,Cream,Petrol))game.SetPause(false);
             if(QuietButton(new Rect(x,r.y+110,width,34),"Dostępność",Icon.Person,Cream,Petrol))accessOpen=true;
             if(display)DrawPauseDisplay(new Rect(x+7,r.y+155,width-14,31),display);
-            if(QuietButton(new Rect(x,r.y+374,width,35),"Zakończ grę",Icon.Close,Pale,Petrol))
+            // Ends the round early: one second is left on the timer, so the ending follows right after the pause.
+            bool wasEnabled=GUI.enabled;
+            bool canFinish=game.RoundRunning;
+            GUI.enabled=wasEnabled && canFinish;
+            var finish=new Rect(x,r.y+374,width,35);
+            Shape(finish,canFinish?EndOrange:WithAlpha(EndOrange,.25f),3);
+            if(QuietButton(finish,"Zakończ rozgrywkę",Icon.Check,EndInk,Color.Lerp(EndOrange,Color.white,.25f),canFinish))game.FinishRoundEarly();
+            GUI.enabled=wasEnabled;
+            if(QuietButton(new Rect(x,r.y+416,width,35),"Zakończ grę",Icon.Close,Pale,Petrol))
             {
                 CommitMouseSensitivity();
 #if UNITY_EDITOR
