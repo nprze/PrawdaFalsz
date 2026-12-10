@@ -146,7 +146,7 @@ namespace AreYouSure
             fragment=Mathf.Clamp(fragment,0,story.fragments.Length-1);
             var line=story.fragments[fragment];
             float width=Mathf.Min(675,w*.59f);
-            int text=ReaderSize(16);
+            int text=16;
             var voice=game.Station.source==Source.Radio?Face.Script:Face.Sans;
             float textHeight=Height(line.text,width-36,voice,text)+3;
             var bar=new Rect((w-width)*.5f,h-(43+textHeight+66),width,textHeight+63);

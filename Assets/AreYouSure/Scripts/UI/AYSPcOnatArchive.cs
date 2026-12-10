@@ -92,8 +92,8 @@ namespace AreYouSure
             openMonth = 0;
             int firstYear = archive ? archive.firstYear : 2000, lastYear = archive ? archive.lastYear : 2026;
             var tab = ActivePcTab;
-            Text(At(86, 86, 900, 56), "Archiwum Onatu", Face.Sans, ReaderSize(Size(40)), Color.black, true);
-            Text(At(88, 142, 900, 28), "Wybierz rok, a potem miesiąc.", Face.Sans, ReaderSize(Size(18)), Ink);
+            Text(At(86, 86, 900, 56), "Archiwum Onatu", Face.Sans, Size(40), Color.black, true);
+            Text(At(88, 142, 900, 28), "Wybierz rok, a potem miesiąc.", Face.Sans, Size(18), Ink);
             Fill(At(86, 180, 1194, 2), KronikaMasthead);
 
             const int columns = 9;
@@ -107,14 +107,14 @@ namespace AreYouSure
                 float hover = PcHover(ArchiveYearHover + i, cell, 8f);
                 Fill(cell, selected ? KronikaMasthead : Color.Lerp(Color32From(246, 241, 236), Color32From(252, 228, 214), hover));
                 Stroke(cell, selected ? KronikaMasthead : KronikaImageBorder, 1);
-                Text(cell, year.ToString(), Face.Sans, ReaderSize(Size(20)),
+                Text(cell, year.ToString(), Face.Sans, Size(20),
                     selected ? Color.white : Color.Lerp(Color.black, KronikaMasthead, hover), true, TextAnchor.MiddleCenter);
                 if (Hit(cell)) openYear = year;
             }
 
             if (tab.archiveYear == 0) return;
             float monthsY = 202 + Mathf.Ceil(count / (float)columns) * (yearHeight + yearGap) + 26;
-            Text(At(86, monthsY, 900, 36), $"Rok {tab.archiveYear}", Face.Sans, ReaderSize(Size(26)), Color.black, true);
+            Text(At(86, monthsY, 900, 36), $"Rok {tab.archiveYear}", Face.Sans, Size(26), Color.black, true);
             const float monthWidth = 186, monthHeight = 54, monthGap = 15;
             for (int m = 0; m < 12; m++)
             {
@@ -123,7 +123,7 @@ namespace AreYouSure
                 float hover = available ? PcHover(ArchiveMonthHover + m, cell, 8f) : 0;
                 Fill(cell, available ? Color.Lerp(Color.white, Color32From(252, 228, 214), hover) : Color32From(244, 244, 244));
                 Stroke(cell, available ? KronikaMasthead : Color32From(222, 222, 222), 1);
-                Text(cell, ArchiveMonths[m], Face.Sans, ReaderSize(Size(19)),
+                Text(cell, ArchiveMonths[m], Face.Sans, Size(19),
                     available ? Color.Lerp(Color.black, KronikaMasthead, hover) : Color32From(170, 170, 170), available, TextAnchor.MiddleCenter);
                 if (available && Hit(cell)) openMonth = m + 1;
             }
@@ -134,16 +134,16 @@ namespace AreYouSure
         {
             var crumb = At(88, 76, 120, 30);
             float hover = PcHover(ArchiveYearHover - 1, crumb, 8f);
-            Text(crumb, "Archiwum", Face.Sans, ReaderSize(Size(17)), Color.Lerp(KronikaMasthead, Color.black, hover), true, TextAnchor.MiddleLeft);
+            Text(crumb, "Archiwum", Face.Sans, Size(17), Color.Lerp(KronikaMasthead, Color.black, hover), true, TextAnchor.MiddleLeft);
             Fill(new Rect(crumb.x, crumb.yMax - 3, crumb.width * .72f, 1), WithAlpha(KronikaMasthead, .5f + .5f * hover));
             var tab = ActivePcTab;
             int year = tab.archiveYear, month = Mathf.Clamp(tab.archiveMonth, 1, 12);
-            Text(At(196, 76, 600, 30), $"›   {year}   ›   {ArchiveMonths[month - 1]}", Face.Sans, ReaderSize(Size(17)), Ink, false, TextAnchor.MiddleLeft);
+            Text(At(196, 76, 600, 30), $"›   {year}   ›   {ArchiveMonths[month - 1]}", Face.Sans, Size(17), Ink, false, TextAnchor.MiddleLeft);
 
-            Text(At(86, 116, 1100, 56), "Pogoda", Face.Sans, ReaderSize(Size(40)), Color.black, true);
+            Text(At(86, 116, 1100, 56), "Pogoda", Face.Sans, Size(40), Color.black, true);
             var archived = site.archive ? site.archive.MapFor(year, month) : null;
             Text(At(88, 172, 1100, 26), $"Materiał archiwalny z {ArchiveMonthsGenitive[month - 1]} {year} r.{CaptionSuffix(archived)}",
-                Face.Sans, ReaderSize(Size(16)), Ink);
+                Face.Sans, Size(16), Ink);
 
             OnatWeatherMap(archived, At(86, 214, 1194, 672), At(86, 900, 1194, 70), Size);
             return Hit(crumb);
@@ -152,8 +152,8 @@ namespace AreYouSure
         // Today's forecast.
         void OnatWeather(AYSKronikaContent site, System.Func<float, float, float, float, Rect> At, System.Func<float, int> Size)
         {
-            Text(At(86, 86, 1100, 56), "Pogoda", Face.Sans, ReaderSize(Size(40)), Color.black, true);
-            Text(At(88, 142, 1100, 26), $"Prognoza na dziś, {OnatToday}{CaptionSuffix(site.weatherMap)}", Face.Sans, ReaderSize(Size(16)), Ink);
+            Text(At(86, 86, 1100, 56), "Pogoda", Face.Sans, Size(40), Color.black, true);
+            Text(At(88, 142, 1100, 26), $"Prognoza na dziś, {OnatToday}{CaptionSuffix(site.weatherMap)}", Face.Sans, Size(16), Ink);
             Fill(At(86, 180, 1194, 2), KronikaMasthead);
             OnatWeatherMap(site.weatherMap, At(86, 214, 1194, 672), At(86, 900, 1194, 70), Size);
         }
@@ -169,7 +169,7 @@ namespace AreYouSure
             {
                 Fill(frame, Color32From(242, 242, 242));
                 Stroke(frame, KronikaImageBorder, 1);
-                Text(frame, "Mapa pogody — do uzupełnienia (Onat → Weather Map)", Face.Sans, ReaderSize(Size(18)),
+                Text(frame, "Mapa pogody — do uzupełnienia (Onat → Weather Map)", Face.Sans, Size(18),
                     Color32From(150, 150, 150), false, TextAnchor.MiddleCenter);
                 return;
             }
@@ -200,7 +200,7 @@ namespace AreYouSure
             // Legend: one swatch per band of the map's own scale.
             var bands = map.scale ? map.scale.bands : null;
             if (bands == null || bands.Length == 0) return;
-            int legendSize = ReaderSize(Size(16));
+            int legendSize = Size(16);
             float x = legend.x, swatch = legend.height * .34f;
             var title = string.IsNullOrEmpty(map.scale.legendTitle) ? "" : map.scale.legendTitle + ":";
             if (title.Length > 0)

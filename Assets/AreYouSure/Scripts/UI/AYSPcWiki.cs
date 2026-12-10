@@ -30,7 +30,7 @@ namespace AreYouSure
             float figureX = x+contentWidth-sidebarWidth;
             float bodyWidth = wiki.illustration || wiki.additionalIllustration
                 ? contentWidth-columnGap-sidebarWidth : contentWidth;
-            int bodySize = ReaderSize(16), sectionSize = ReaderSize(19), captionSize = ReaderSize(13);
+            int bodySize = 16, sectionSize = 19, captionSize = 13;
             float titleY = headerHeight+23;
             float titleHeight = Height(wiki.Title,contentWidth,Face.System,34,true);
             bool showAuthor = !string.IsNullOrEmpty(wiki.author);
@@ -62,7 +62,7 @@ namespace AreYouSure
             if(secondFigure.height>0)endOfBody = Mathf.Max(endOfBody,secondFigure.yMax+sectionGap);
 
             bool verified = !string.IsNullOrEmpty(wiki.verificationTitle);
-            int noticeTitleSize = ReaderSize(16), noticeDescriptionSize = ReaderSize(13);
+            int noticeTitleSize = 16, noticeDescriptionSize = 13;
             float noticeWidth = contentWidth-75;
             float noticeTitleHeight = verified ? Height(wiki.verificationTitle,noticeWidth,Face.System,noticeTitleSize,true) : 0;
             float noticeDescriptionHeight = verified && !string.IsNullOrEmpty(wiki.verificationDescription)
@@ -75,7 +75,7 @@ namespace AreYouSure
             float referenceBodyHeight = showReferences
                 ? headingHeight+WikiReferenceListHeight(wiki.references,contentWidth,bodySize,null) : 0;
             float noteHeight = !string.IsNullOrEmpty(wiki.referencesNote)
-                ? Height(wiki.referencesNote,contentWidth,Face.System,ReaderSize(14))+10 : 0;
+                ? Height(wiki.referencesNote,contentWidth,Face.System,14)+10 : 0;
             float linksY = referencesY+referenceBodyHeight+noteHeight+sectionGap;
             float end = showLinks ? linksY+headingHeight+WikiReferenceListHeight(wiki.externalLinks,contentWidth,bodySize,wiki.linkSuffix)
                 : referencesY+referenceBodyHeight+noteHeight;
@@ -134,7 +134,7 @@ namespace AreYouSure
                 }
             }
             Text(new Rect(x,referencesY+referenceBodyHeight+4,contentWidth,noteHeight),
-                wiki.referencesNote,Face.System,ReaderSize(14),WikiMuted,true);
+                wiki.referencesNote,Face.System,14,WikiMuted,true);
 
             if(showLinks)
             {
@@ -175,7 +175,7 @@ namespace AreYouSure
             float innerWidth = width-2*padding;
             return 2*padding+WikiImageHeight(image,innerWidth)
                 +(string.IsNullOrEmpty(caption)?0:Height(caption,innerWidth,Face.System,captionSize,true)+5)
-                +(string.IsNullOrEmpty(credit)?0:Height(credit,innerWidth,Face.System,ReaderSize(11))+5);
+                +(string.IsNullOrEmpty(credit)?0:Height(credit,innerWidth,Face.System,11)+5);
         }
 
         void DrawWikiFigure(Rect figure,Texture2D image,float padding,string caption,string credit,int captionSize)
@@ -194,7 +194,7 @@ namespace AreYouSure
                 y += height+5;
             }
             if(!string.IsNullOrEmpty(credit))
-                Text(new Rect(picture.x,y+5,width,figure.yMax-y-padding-5),credit,Face.System,ReaderSize(11),WikiMuted);
+                Text(new Rect(picture.x,y+5,width,figure.yMax-y-padding-5),credit,Face.System,11,WikiMuted);
         }
 
         static void PcWikiGlobe(Rect icon,float hover)
@@ -221,7 +221,7 @@ namespace AreYouSure
 
         float WikiReferenceHeight(AYSWikiReference reference,float width,int bodySize,string suffix) =>
             Height(reference.title+suffix,width-31,Face.System,bodySize,true)
-            +(string.IsNullOrEmpty(reference.source)?0:Height(reference.source,width-31,Face.System,ReaderSize(13)))+3;
+            +(string.IsNullOrEmpty(reference.source)?0:Height(reference.source,width-31,Face.System,13))+3;
 
         float PcWikiReference(float x,float y,float width,string marker,AYSWikiReference reference,string suffix,int bodySize)
         {
@@ -230,7 +230,7 @@ namespace AreYouSure
             Text(new Rect(x,y,31,titleHeight),marker,Face.System,bodySize,WikiLink,true);
             Text(new Rect(x+31,y,width-31,titleHeight),title,Face.System,bodySize,WikiLink,true);
             float height = WikiReferenceHeight(reference,width,bodySize,suffix);
-            Text(new Rect(x+31,y+titleHeight,width-31,height-titleHeight),reference.source,Face.System,ReaderSize(13),WikiMuted);
+            Text(new Rect(x+31,y+titleHeight,width-31,height-titleHeight),reference.source,Face.System,13,WikiMuted);
             return height;
         }
 

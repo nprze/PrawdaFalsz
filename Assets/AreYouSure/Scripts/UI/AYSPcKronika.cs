@@ -27,7 +27,7 @@ namespace AreYouSure
             float columnWidth = Mathf.Min(930, width - 72);
             float x = (width - columnWidth) * .5f;
             float top = NewsHeaderHeight * scale + 18, y = top;
-            int titleSize = ReaderSize(28), leadSize = ReaderSize(16);
+            int titleSize = 28, leadSize = 16;
             foreach (var article in site.articles)
                 y += Height(article.title, columnWidth - 60, Face.Sans, titleSize, true)
                     + Height(article.lead, columnWidth - 60, Face.Sans, leadSize) + 35;
@@ -69,8 +69,8 @@ namespace AreYouSure
             float scale = Mathf.Min(width / designWidth, 1);
             float left = (width - designWidth * scale) * .5f;
             float mastheadHeight = NewsHeaderHeight * Mathf.Min(width / NewsDesignWidth, 1);
-            int featuredFontSize = ReaderSize(Mathf.RoundToInt(51 * scale));
-            int teaserFontSize = ReaderSize(Mathf.RoundToInt(38 * scale));
+            int featuredFontSize = Mathf.RoundToInt(51 * scale);
+            int teaserFontSize = Mathf.RoundToInt(38 * scale);
             var heights = new (float featured, float upper, float lower, float section)[site.homeSections.Length];
 
             float totalHeight = mastheadHeight + sectionBottomMargin * scale;
@@ -196,7 +196,7 @@ namespace AreYouSure
             Rect At(float x, float y, float w, float h) => new(left + x * scale, y * scale, w * scale, h * scale);
             int Size(float points) => Mathf.Max(1, Mathf.RoundToInt(points * scale));
 
-            int titleSize = ReaderSize(Size(51)), bodySize = ReaderSize(Size(19));
+            int titleSize = Size(51), bodySize = Size(19);
             float titleY = topAd ? 193 : 86;
             float categoryHeight = selected != null || string.IsNullOrEmpty(article.category) ? 0 :
                 Height(article.category, mainWidth * scale, Face.Sans, bodySize, true) / scale + 4;

@@ -6,7 +6,6 @@ namespace AreYouSure
     {
         void RoundHud(float w,float h)
         {
-            ReadUiSettings();
             if(!game.player.controls||game.player.Busy)return;
             Markers(w,h);
             var focus=new Vector2(w*.5f,h*.5f);

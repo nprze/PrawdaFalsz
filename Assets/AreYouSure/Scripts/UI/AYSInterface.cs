@@ -7,8 +7,7 @@ namespace AreYouSure
     public sealed partial class AYSHud
     {
         internal enum Icon { Close, Back, Forward, Home, Mail, Feed, Phone, Bell, Archive, Paper, Tv, Radio, Globe, Photo, Check, Save, Expand, Person, Comments, Share, Heart, Arrow, Volume, Search, Minus, Pause, Plus, TabClose, NavigateBack, NavigateForward, Stack }
-        static float typeScale=1,markerStrength=.8f,interfaceVolume=.72f;
-        static bool showHints=true,loadedUi;
+        static bool showHints => AYSAccessibility.Current.hints;
         readonly RaycastHit[] visibilityHits=new RaycastHit[32];
         readonly float[] markerFade=new float[6];
         static readonly Texture2D[] glyphs=new Texture2D[(int)Icon.Stack+1];
@@ -16,22 +15,7 @@ namespace AreYouSure
         Texture2D phoneBackdrop,cursorTexture;
         bool usingPcCursor;
 
-        static void ReadUiSettings()
-        {
-            if(loadedUi)return;
-            loadedUi=true;
-            typeScale=Mathf.Clamp(PlayerPrefs.GetFloat("AYS07.text",1),1,1.25f);
-            markerStrength=Mathf.Clamp01(PlayerPrefs.GetFloat("AYS07.markers",.8f));
-            interfaceVolume=Mathf.Clamp01(PlayerPrefs.GetFloat("AYS07.volume",.72f));
-            showHints=PlayerPrefs.GetInt("AYS07.hints",1)!=0;
-        }
-
-        internal static float InterfaceVolume { get { ReadUiSettings();return interfaceVolume; } }
-        static int ReaderSize(int points)
-        {
-            ReadUiSettings();
-            return Mathf.RoundToInt(points*typeScale);
-        }
+        internal static float InterfaceVolume => AYSAccessibility.Current.interfaceVolume;
 
         void SetUiCursor(bool active)
         {
@@ -45,7 +29,7 @@ namespace AreYouSure
         {
             if(r.width<=0||r.height<=0)return;
             if(radius<=0)Fill(r,color);
-            else GUI.DrawTexture(r,Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,color,0,radius);
+            else GUI.DrawTexture(r,Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,AYSAccessibility.ContrastColor(color),0,radius);
         }
 
         static void Rule(float x,float y,float width,Color color)=>Fill(new Rect(x,y,width,1),color);
@@ -62,7 +46,7 @@ namespace AreYouSure
         static void DrawGlyphTexture(Texture2D texture,Rect r,Color c)
         {
             var previous=GUI.color;
-            GUI.color=c;
+            GUI.color=AYSAccessibility.ContrastColor(c,text:true);
             GUI.DrawTexture(r,texture);
             GUI.color=previous;
         }
@@ -211,7 +195,6 @@ namespace AreYouSure
 
         void DeviceHints(float w,float h,Source source)
         {
-            ReadUiSettings();
             var browser=source==Source.Computer?BrowserContent:null;
             if(source==Source.Computer&&!browser)return;
             string[] keys,labels;
@@ -251,23 +234,16 @@ namespace AreYouSure
 
         void Accessibility(float w,float h)
         {
-            ReadUiSettings();
-            var r=PauseBounds(w,h,315);
+            var r=PauseBounds(w,h,294);
             Text(new Rect(r.x,r.y,r.width,46),"Dostępność",Face.Sans,32,PausePaper);
-            float y=r.y+70;
-            Vector3 before=new(typeScale,markerStrength,interfaceVolume);
-            typeScale=Slider7(r,ref y,"Wielkość tekstu treści",typeScale,1,1.25f);
-            markerStrength=Slider7(r,ref y,"Widoczność znaczników",markerStrength,0,1);
-            float oldVolume=interfaceVolume;
-            interfaceVolume=Slider7(r,ref y,"Głośność interfejsu",interfaceVolume,0,1);
-            if(!Mathf.Approximately(oldVolume,interfaceVolume))game.audioRig?.UiTick();
-            if(PauseAction(new Rect(r.x,r.yMax-40,r.width,34),"Wróć do pauzy"))accessOpen=false;
-            if(before!=new Vector3(typeScale,markerStrength,interfaceVolume))
-            {
-                PlayerPrefs.SetFloat("AYS07.text",typeScale);
-                PlayerPrefs.SetFloat("AYS07.markers",markerStrength);
-                PlayerPrefs.SetFloat("AYS07.volume",interfaceVolume);
-            }
+            var next=AYSAccessibility.Current;
+            Text(new Rect(r.x,r.y+63,r.width,27),"Rozmiar tekstu",Face.Sans,16,PausePaper);
+            var sizes=new Rect(r.x,r.y+96,r.width,34);
+            next.textScale=ChooseTextSize(sizes,next.textScale);
+            next.highContrast=AccessibilityToggle(new Rect(r.x,r.y+151,r.width,36),"Wysoki kontrast",next.highContrast);
+            next.reduceMotion=AccessibilityToggle(new Rect(r.x,r.y+196,r.width,36),"Ogranicz ruch i błyski",next.reduceMotion);
+            AYSAccessibility.Apply(next);
+            if(PauseAction(new Rect(r.x,r.yMax-34,r.width,34),"Wróć do pauzy",primary:true))CloseAccess();
         }
 
         bool accessOpen;
@@ -275,15 +251,35 @@ namespace AreYouSure
         {
             if(!accessOpen)return false;
             accessOpen=false;
+            PlayerPrefs.Save();
             return true;
         }
-        float Slider7(Rect panel,ref float y,string name,float value,float min,float max)
+
+        static readonly float[] textPresets={1f,AYSAccessibility.LargeText,AYSAccessibility.MaxTextScale};
+
+        float ChooseTextSize(Rect row,float current)
         {
-            Text(new Rect(panel.x,y,panel.width-85,24),name,Face.Sans,16,PausePaper);
-            Text(new Rect(panel.xMax-74,y,74,24),$"{value:P0}",Face.Sans,15,PauseMuted,false,TextAnchor.UpperRight);
-            float next=PauseSlider(new Rect(panel.x,y+22,panel.width,24),value,min,max);
-            y+=59;
+            const float gap=6;
+            float width=(row.width-gap*(textPresets.Length-1))/textPresets.Length;
+            float next=current;
+            for(int i=0;i<textPresets.Length;i++)
+            {
+                float size=textPresets[i];
+                var button=new Rect(row.x+i*(width+gap),row.y,width,row.height);
+                Shape(button,PauseRail,3);
+                bool selected=Mathf.Approximately(size,current);
+                if(Link(button,size.ToString("0%"),Face.Sans,16,selected?PausePaper:PauseMuted,PauseHover,selected,center:true))
+                    next=size;
+            }
             return next;
+        }
+
+        bool AccessibilityToggle(Rect row,string name,bool value)
+        {
+            var control=new Rect(row.xMax-84,row.y+2,84,row.height-4);
+            Text(new Rect(row.x,row.y,row.width-93,row.height),name,Face.Sans,16,PausePaper,false,TextAnchor.MiddleLeft);
+            Shape(control,PauseRail,3);
+            return Link(control,value?"Wł.":"Wył.",Face.Sans,15,PausePaper,PauseHover,value,center:true) ? !value : value;
         }
 
         internal bool CanSeeWorld(Vector3 from,Vector3 to,Transform target=null)
@@ -311,6 +307,8 @@ namespace AreYouSure
 
         void Markers(float w,float h)
         {
+            var settings=AYSAccessibility.Current;
+            float markerStrength=settings.markers;
             if(Event.current.type!=EventType.Repaint||markerStrength<=.001f)return;
             var cam=game.player.eye;
             bool step=markerFrame!=Time.frameCount;
@@ -321,7 +319,8 @@ namespace AreYouSure
             {
                 if(!station||!station.markerPoint||station.source==Source.Phone)continue;
                 int idx=(int)station.source;
-                var point=station.markerPoint.position+Vector3.up*(Mathf.Sin(Time.unscaledTime*2.52f+idx*.73f)*.031f);
+                float movement=settings.reduceMotion?0:Mathf.Sin(Time.unscaledTime*2.52f+idx*.73f)*.031f;
+                var point=station.markerPoint.position+Vector3.up*movement;
                 var viewport=cam.WorldToViewportPoint(point);
                 float distance=Vector3.Distance(from,point);
                 if(viewport.z<=0||viewport.x<-.025f||viewport.x>1.025f||viewport.y<-.025f||viewport.y>1.025f||

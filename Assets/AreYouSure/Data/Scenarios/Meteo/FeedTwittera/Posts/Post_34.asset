@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a98a82a4788dace49838ed32d5978d0c, type: 3}
+  m_Name: Post_34
+  m_EditorClassIdentifier: Assembly-CSharp::PostSO
+  Id: ca00bdb55f17b6940af2418eb79b981a
+  Account: {fileID: 11400000, guid: a7abf8c247f65dc4f8896004e0676105, type: 2}
+  text: "Dla tych, co pytaj\u0105, sk\u0105d si\u0119 bierze prognoza: has\u0142o
+    \u201EMeteorologia\u201D na Pikiwedii (pikiwedia.com) jest naprawd\u0119 porz\u0105dne.
+    Stacje, radary, satelity, modele. Wszystko z przypisami."
+  timeAgo: 5 godz.
+  likes: 96
+  Comments: []
+  Kind: 1
+  StartsTvNews: 0
+  TvNewsSeconds: 60
