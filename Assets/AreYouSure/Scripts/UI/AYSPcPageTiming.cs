@@ -17,7 +17,7 @@ namespace AreYouSure
         ScriptableObject VisiblePcPage()
         {
             if (!isActiveAndEnabled || !Application.isFocused || !game || game.Reviewing || game.HideGui ||
-                game.Round?.Phase != RoundPhase.Search || !game.Station || game.Station.source != Source.Computer ||
+                game.Round == null || !game.Station || game.Station.source != Source.Computer ||
                 deviceOpen != game.Station || game.player.Busy || game.Paused || game.Notebook ||
                 !PcBrowserVisible)
                 return null;

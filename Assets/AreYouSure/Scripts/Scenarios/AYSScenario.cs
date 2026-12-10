@@ -5,7 +5,6 @@ using System.Linq;
 namespace AreYouSure
 {
     public enum Source { Phone, Computer, TV, Radio, Newspaper, Window }
-    public enum RoundPhase { Search, Message, Feedback }
 
     [Serializable] public sealed class Fragment
     {
@@ -25,13 +24,9 @@ namespace AreYouSure
     }
     [Serializable] public sealed class ScenarioData
     {
-        public string id, name, actualEvent, technique, sms, verification;
+        public string id, name;
         public Story opening;
         public Story[] keyEvidence, supporting, filler;
-        public string[] responses, consequences;
-        public int correctResponse = 1;
-        public int[] responsibleResponses = {1,3};
-        public string[] keyEvidenceHints;
         public AYSSocialFeed Feed;
     }
     [Serializable] public sealed class StorySlot
@@ -44,7 +39,6 @@ namespace AreYouSure
     [Serializable] public sealed class EvidenceRecord
     {
         public string id, scenarioId, sourceId, materialId, fragment, type, factId, asset;
-        public float seconds;
     }
     [Serializable] public sealed class ArticleReadingSummary
     {
@@ -52,16 +46,6 @@ namespace AreYouSure
         public double seconds;
     }
 
-    [Serializable] public sealed class RoundReport
-    {
-        public string scenarioId, dateUtc, technique, recommendation, outcome, response, cause;
-        public int seed;
-        public bool correct, responsible, supported;
-        public string[] visited, opened, omitted;
-        public StorySlot[] placement;
-        public EvidenceRecord[] evidence;
-        public ArticleReadingSummary[] readArticles = Array.Empty<ArticleReadingSummary>();
-    }
     public sealed class ScenarioRound
     {
         public readonly ScenarioData data;
@@ -72,17 +56,11 @@ namespace AreYouSure
         public readonly HashSet<Source> visited = new();
         public readonly HashSet<string> opened = new();
         readonly System.Random random;
-        public RoundPhase Phase { get; private set; }
-        public float Remaining { get; private set; }
-        public float Duration { get; }
-        public RoundReport Result { get; private set; }
 
-        public ScenarioRound(ScenarioData data, int seed, float duration = 180)
+        public ScenarioRound(ScenarioData data, int seed)
         {
             this.data = data ?? throw new ArgumentNullException(nameof(data));
             this.seed = seed;
-            Duration = MathfMax(duration,1);
-            Remaining = Duration;
             random = new(seed);
             var layout = new List<StorySlot>();
             foreach (Source source in Enum.GetValues(typeof(Source)))
@@ -109,7 +87,6 @@ namespace AreYouSure
                 used[slot.source].Add(slot.story);
             }
             slots.AddRange(layout);
-            Phase = RoundPhase.Search;
             Note(openingSource,data.opening);
         }
 
@@ -130,18 +107,10 @@ namespace AreYouSure
             return false;
         }
 
-        static float MathfMax(float a,float b) => Math.Max(a,b);
         static void Put(StorySlot p, Story story) { p.content = story; p.story = story?.id; }
         public Story Get(Source source,int slot) => slots.Single(p => p.source==source && p.slot==slot).content;
-        public void Tick(float seconds)
-        {
-            if (Phase!=RoundPhase.Search || seconds<=0) return;
-            Remaining=Math.Max(0,Remaining-seconds);
-            if (Remaining<=0) Phase=RoundPhase.Message;
-        }
         public void Note(Source source,Story s)
         {
-            if (Phase!=RoundPhase.Search) return;
             visited.Add(source);
             opened.Add(source + "/" + s.id);
         }
@@ -149,39 +118,17 @@ namespace AreYouSure
         public bool Contains(Source source,Story story,int part) => evidence.Any(e=>e.id==EvidenceId(source,story,part));
         public void Toggle(Source source,Story story,int part)
         {
-            if (Phase!=RoundPhase.Search || part<0 || part>=story.fragments.Length || !slots.Any(s=>s.source==source && s.content==story)) return;
+            if (part<0 || part>=story.fragments.Length || !slots.Any(s=>s.source==source && s.content==story)) return;
             string id=EvidenceId(source,story,part);
             int previous=evidence.FindIndex(x=>x.id==id);
             if(previous>=0){ evidence.RemoveAt(previous); return; }
             var f=story.fragments[part];
             evidence.Add(new EvidenceRecord { id=id, scenarioId=data.id, sourceId=source.ToString(), materialId=story.id,
-                fragment=f.text, type=f.Visual?"kadr":"tekst", factId=f.fact, asset=f.asset, seconds=Duration-Remaining });
+                fragment=f.text, type=f.Visual?"kadr":"tekst", factId=f.fact, asset=f.asset });
         }
         public void Remove(string id)
         {
-            if (Phase==RoundPhase.Search) evidence.RemoveAll(x=>x.id==id);
-        }
-        public RoundReport Answer(int choice)
-        {
-            if(Phase!=RoundPhase.Message || choice<0 || choice>=data.responses.Length) return null;
-            var required=data.keyEvidence.SelectMany(s=>s.fragments).Select(f=>f.fact)
-                .Where(f=>!string.IsNullOrEmpty(f)).Distinct().ToArray();
-            var omissions=required.Where(f=>!evidence.Any(e=>e.factId==f)).ToArray();
-            bool correct=choice==data.correctResponse, responsible=data.responsibleResponses.Contains(choice), supported=omissions.Length==0;
-            string cause=data.consequences[choice];
-            if(!supported)
-            {
-                int missing=Array.FindIndex(data.keyEvidence,s=>s.fragments.Any(f=>omissions.Contains(f.fact)));
-                cause+=" "+(data.keyEvidenceHints!=null && missing>=0 && missing<data.keyEvidenceHints.Length
-                    ? data.keyEvidenceHints[missing] : "Brakuje jednego z kluczowych materiałów.");
-            }
-            else cause+=" Zapisano dowody pozwalające odtworzyć przebieg zdarzenia.";
-            Result=new RoundReport { scenarioId=data.id,seed=seed,dateUtc=DateTime.UtcNow.ToString("O"), technique=data.technique,
-                recommendation=data.verification,outcome=data.actualEvent,response=data.responses[choice],cause=cause,
-                correct=correct,responsible=responsible,supported=supported,visited=visited.Select(a=>a.ToString()).OrderBy(x=>x).ToArray(),
-                opened=opened.OrderBy(x=>x).ToArray(),omitted=omissions,placement=slots.ToArray(),evidence=evidence.ToArray() };
-            Phase=RoundPhase.Feedback;
-            return Result;
+            evidence.RemoveAll(x=>x.id==id);
         }
     }
 }

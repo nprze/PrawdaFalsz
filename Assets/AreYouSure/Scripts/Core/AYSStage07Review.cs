@@ -30,13 +30,12 @@ namespace AreYouSure
             {
                 AYSGraphics.Bypass=true;
                 int seed=SampleSeed();
-                game.ResetRound(seed,180);
+                game.ResetRound(seed);
                 game.HideGui=false;
                 yield return ReviewPoses();
                 foreach(var source in Enum.GetValues(typeof(Source)).Cast<Source>())
                     yield return Interact(source);
                 yield return CaptureArchive();
-                yield return CaptureAnalysis();
                 yield return CaptureNewsPhoto();
                 if(!quick)yield return EffectsAndSizes();
             }
@@ -74,7 +73,7 @@ namespace AreYouSure
                 seed=i;channel=pos.slot;break;
             }
             if(seed==0)yield break;
-            game.ResetRound(seed,180);
+            game.ResetRound(seed);
             var station=At(Source.Newspaper);
             Approach(station);
             if(!game.TryStation(station))yield break;
@@ -314,25 +313,9 @@ namespace AreYouSure
             game.ToggleNotebook();
         }
 
-        IEnumerator CaptureAnalysis()
-        {
-            var station=At(Source.Phone);
-            Approach(station);
-            bool opened=game.TryStation(station);
-            yield return new WaitForSecondsRealtime(.72f);
-            game.Advance(game.Round.Remaining+1);
-            review.Check("Upływ czasu podczas telefonu kończy interakcję",opened&&!game.Station&&!game.Notebook&&
-                game.Round.Phase==RoundPhase.Message&&!game.player.Busy);
-            yield return review.Capture("Decyzja_SMS");
-            game.Round.Answer(1);
-            yield return review.Capture("Analiza");
-            review.Check("Prawidłowa odpowiedź zachowuje informację o podstawie dowodowej",game.Round.Result!=null&&
-                game.Round.Result.correct&&game.Round.Result.placement.Length==18&&game.Round.Result.evidence.Length==game.Round.evidence.Count);
-        }
-
         IEnumerator EffectsAndSizes()
         {
-            game.ResetRound(742,180);
+            game.ResetRound(742);
             if(!Application.isEditor)
             {
                 foreach(var size in new[]{new Vector2Int(1280,720),new Vector2Int(1366,768),new Vector2Int(1920,1080),new Vector2Int(1457,817)})

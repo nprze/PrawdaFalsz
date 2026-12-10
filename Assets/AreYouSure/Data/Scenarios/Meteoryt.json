@@ -1,13 +1,6 @@
 {
   "id":"meteoryt",
   "name":"Meteoryt",
-  "actualEvent":"Jasny meteor rozpadł się w atmosferze. W mieście nie odnotowano uderzenia. Fotografia pokazywała zagłębienie po pracach w kamieniołomie.",
-  "technique":"Fałszywy kontekst",
-  "sms":"Ej, widziałeś ten krater? Podobno meteoryt spadł niedaleko nas. Mam ostrzec rodzinę?",
-  "verification":"Sprawdź, gdzie i kiedy zdjęcie opublikowano pierwszy raz. Potem porównaj nagłówek z niezależnym komunikatem źródłowym.",
-  "correctResponse":1,
-  "responsibleResponses":[1,3],
-  "keyEvidenceHints":["Najważniejszy pominięty dowód to archiwalne zdjęcie kamieniołomu z 2019 r.","Brakuje niezależnego komunikatu obserwatorium o braku uderzenia."],
   "opening":{"id":"viral","credibility":2,"length":0,"summary":"Anonimowy wpis przypisuje zdjęcie zagłębienia rzekomemu uderzeniu meteorytu. Fotografia pochodzi z prac ziemnych w kamieniołomie.","title":"PILNE! Meteoryt uderzył w nasze miasto!","source":"Szybkie Wieści / anonimowy autor","date":"5 grudnia, 18:41","compatible":[0,1,2,4],"fragments":[
     {"text":"Ogromny krater odkryto niedaleko osiedla. Podajcie dalej, zanim usuną wpis."},
     {"text":"Załącznik do wpisu • bez autora, miejsca i daty wykonania","asset":"quarry"},
@@ -37,17 +30,5 @@
     {"id":"concert","credibility":1,"length":0,"summary":"Dom kultury zapowiada otwarcie sali o 17:30 i koncert uczniów o 18:00.","title":"Koncert uczniów szkoły muzycznej","source":"Dom kultury","date":"5 grudnia","compatible":[0,1,2,3,4,5],"fragments":[{"text":"Sala koncertowa otworzy się o 17:30. Występ rozpocznie się o 18:00."}]},
     {"id":"shop","credibility":1,"length":0,"summary":"Ogłoszenie dotyczy sprzedaży używanego odtwarzacza kaset i możliwości obejrzenia go w sobotę.","title":"Odtwarzacz kaset w promocyjnej cenie","source":"Ogłoszenie sklepu","date":"5 grudnia","compatible":[0,1,2,3,4,5],"fragments":[{"text":"Używany odtwarzacz kaset można obejrzeć w sobotę."}]},
     {"id":"road","credibility":1,"length":0,"summary":"Zarząd dróg zapowiada od poniedziałku ruch wahadłowy na ulicy Modrzewiowej.","title":"Remont ulicy Modrzewiowej","source":"Zarząd dróg","date":"5 grudnia","compatible":[0,1,2,3,4,5],"fragments":[{"text":"W poniedziałek na Modrzewiowej zacznie obowiązywać ruch wahadłowy."}]}
-  ],
-  "responses":[
-    "Tak, meteoryt spadł na miasto. Ostrzeż wszystkich.",
-    "Meteor był widoczny, ale zdjęcie krateru pochodzi z innego wydarzenia.",
-    "To bzdury. Żadnego meteoru nie było.",
-    "Nie mam wystarczających dowodów. Na razie tego nie udostępniaj."
-  ],
-  "consequences":[
-    "Potwierdzenie uderzenia mogłoby rozpowszechnić niepotwierdzoną informację.",
-    "Rozróżniasz rzeczywisty rozbłysk od nieprawdziwego podpisu pod zdjęciem.",
-    "Odrzucenie historii o kraterze nie oznacza, że należy odrzucić obserwację meteoru.",
-    "Wstrzymanie udostępnienia to odpowiedzialna decyzja, kiedy brakuje potwierdzenia."
   ]
 }

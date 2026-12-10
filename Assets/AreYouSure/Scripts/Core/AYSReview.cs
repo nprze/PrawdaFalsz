@@ -181,29 +181,7 @@ namespace AreYouSure
             }
             Check("180 seedów • dostępność i zgodność formatów, "+opening.Count+" źródła startu, "+firstProof.Count+" pozycje dowodu A",
                   valid && opening.Count>2 && firstProof.Count>2);
-            foreach(var i in new[]{0,1,2,3})
-            {
-                var r=new ScenarioRound(data,101);
-                r.Tick(180);
-                var report=r.Answer(i);
-                Check("Odpowiedź "+(char)('A'+i)+" bez dowodów",report!=null && !report.supported && report.responsible==(i==1 || i==3));
-            }
-            var wrong=new ScenarioRound(data,909);
-            foreach(var slot in wrong.slots.Where(s=>data.keyEvidence.Contains(s.content)))
-            {
-                int idx=Array.FindIndex(slot.content.fragments,f=>!string.IsNullOrEmpty(f.fact));
-                wrong.Toggle(slot.source,slot.content,idx);
-            }
-            wrong.Tick(180);
-            var incorrect=wrong.Answer(0);
-            Check("Odpowiedź błędna mimo obu dowodów",incorrect.supported && !incorrect.correct && !incorrect.responsible);
-            var filler=new ScenarioRound(data,910);
-            var fillerSlot=filler.slots.First(s=>data.filler.Contains(s.content));
-            filler.Toggle(fillerSlot.source,fillerSlot.content,0);
-            filler.Tick(180);
-            var hold=filler.Answer(3);
-            Check("Ostrożna reakcja po zapisaniu wypełniacza",hold.responsible && !hold.supported && hold.evidence.Length==1);
-            game.ResetRound(742,180);
+            game.ResetRound(742);
             var c=game.player.eye;c.orthographic=false;
             foreach(var studio in game.stations)
             {
@@ -266,18 +244,7 @@ namespace AreYouSure
             game.ToggleNotebook();
             yield return Capture("22_Zebranie_dowodu");
             Check("Dwa istotne fakty w notatniku",game.Round.evidence.Select(e=>e.factId).Distinct().Count()==2);
-            var phone=game.stations.First(x=>x.source==Source.Phone);
             game.ToggleNotebook();
-            var p=phone.playerPoint.position;
-            game.player.PlaceForReview(p,phone.transform.position-p);
-            game.TryStation(phone);
-            game.Advance(180);
-            Check("Timer wygasza interakcję z urządzeniem",game.Round.Phase==RoundPhase.Message && !game.Station);
-            yield return Capture("23_Koncowy_SMS");
-            game.Answer(1);
-            Check("Ocena i rzeczywisty zapis raportu",game.Round.Result.correct && game.Round.Result.supported && File.Exists(game.ReportPath));
-            if(File.Exists(game.ReportPath))File.Copy(game.ReportPath,Path.Combine(destination,"Raport_nauczyciela_przyklad.json"),true);
-            yield return Capture("24_Analiza");
         }
 
         IEnumerator CheckDoors()
@@ -334,7 +301,7 @@ namespace AreYouSure
                 foreach(var station in game.stations)
                 {
                     var scenario=SampleSource(data,station.source,out int displayChannel);
-                    game.ResetRound(scenario.seed,180);
+                    game.ResetRound(scenario.seed);
                     var p=station.playerPoint.position+Vector3.up*.015f;
                     game.player.PlaceForReview(p,station.transform.position-(p+Vector3.up*game.player.eyeHeight));
                     if(!game.TryStation(station)){Check($"UI {station.source} {size.x}",false);continue;}

@@ -30,7 +30,7 @@ namespace AreYouSure
             try
             {
                 AYSGraphics.ResetAll();
-                game.ResetRound(742,180);
+                game.ResetRound(742);
                 game.style.Apply(1);
                 game.style.SetSchool(false);
                 QualitySettings.vSyncCount=0;
@@ -199,11 +199,7 @@ namespace AreYouSure
                 yield return new WaitForSecondsRealtime(.55f);
             }
             AYSGraphics.Pixelation=false;
-            game.Advance(180);
-            yield return review.Capture("UI_SMS_koncowy_Mocny");
-            game.Round.Answer(1);
-            yield return review.Capture("UI_Analiza_Mocny");
-            game.ResetRound(742,180);
+            game.ResetRound(742);
         }
 
         IEnumerator VerifyControls()

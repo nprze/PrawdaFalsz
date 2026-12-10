@@ -68,7 +68,7 @@ namespace AreYouSure
             review.Check("Poprzednia dodatkowa tafla CRT jest wyłączona",!GameObject.Find("S04V_CRT_TV_Glazing").GetComponent<Renderer>().enabled);
 
             game.HideGui=false;
-            game.ResetRound(742,180);
+            game.ResetRound(742);
             var station=game.stations.Single(s=>s.source==Source.TV);
             var start=station.playerPoint.position+Vector3.up*.016f;
             game.player.PlaceForReview(start,station.lookAt.position-start-Vector3.up*game.player.eyeHeight);

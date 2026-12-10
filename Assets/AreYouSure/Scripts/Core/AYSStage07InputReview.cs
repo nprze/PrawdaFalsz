@@ -25,7 +25,7 @@ namespace AreYouSure
         internal IEnumerator Run()
         {
             float initialRadio=game.audioRig.RadioVolume;
-            game.ResetRound(742,180);
+            game.ResetRound(742);
             yield return Open(Source.Phone);
             State("ready");
             string seen="";

@@ -56,16 +56,11 @@ namespace AreYouSure
             if(scale<.01f)return;
             float w=Screen.width/scale,h=Screen.height/scale;
             GUI.matrix=Matrix4x4.TRS(Vector3.zero,Quaternion.identity,new Vector3(scale,scale,1));
-            SetUiCursor(game.Round.Phase==RoundPhase.Search && game.Station && game.Station.source==Source.Computer &&
+            SetUiCursor(game.Station && game.Station.source==Source.Computer &&
                 !game.player.Busy && !game.Notebook && !game.Paused);
             try
             {
-                switch(game.Round.Phase)
-                {
-                    case RoundPhase.Message: DecisionMessage(w,h); break;
-                    case RoundPhase.Feedback: DecisionReview(w,h); break;
-                    default: SearchHud(w,h); break;
-                }
+                SearchHud(w,h);
             }
             finally { GUI.matrix=transform; }
         }

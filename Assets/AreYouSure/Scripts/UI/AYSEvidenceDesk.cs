@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -9,19 +8,13 @@ namespace AreYouSure
     {
         static readonly Color DeskPaper=new(.923f,.899f,.818f), DeskRule=new(.27f,.25f,.19f,.32f);
         static readonly Color DeskText=new(.14f,.177f,.171f), DeskGreen=new(.18f,.31f,.29f);
-        Vector2 notebookScroll, evidenceScroll, reviewScroll, replyScroll;
+        Vector2 notebookScroll, evidenceScroll;
         string selectedEvidence;
-        RoundReport renderedReport;
 
         void RoundHud(float w,float h)
         {
             ReadUiSettings();
-            int seconds=Mathf.CeilToInt(game.Round.Remaining);
-            var timer=new Rect(22,17,100,35);
-            Shape(timer,WithAlpha(Night,.87f),4);
-            Fill(new Rect(timer.x+6,timer.y+5,2,timer.height-10),seconds<30?new Color(.83f,.62f,.35f):WithAlpha(Pale,.53f));
-            Text(new Rect(timer.x+12,timer.y,81,timer.height),$"{seconds/60:00}:{seconds%60:00}",Face.Mono,19,Cream,true,TextAnchor.MiddleCenter);
-            var count=new Rect(129,17,100,35);
+            var count=new Rect(22,17,100,35);
             if(QuietButton(count,game.Round.evidence.Count.ToString(),Icon.Archive,Cream,Petrol))game.ToggleNotebook();
             if(showHints&&!game.Station&&!game.Paused&&!game.Notebook&&count.Contains(Event.current.mousePosition))
                 Text(new Rect(count.x+62,24,112,23),"Tab · Materiały",Face.Sans,13,Pale);
@@ -33,7 +26,7 @@ namespace AreYouSure
                 WalkPrompt(focus,AYSStation.Label(game.player.Hovered.source),true);
             else if(game.player.HoveredDoor)
                 WalkPrompt(focus,game.player.HoveredDoor.Prompt.Replace("[E]","").Trim(),!game.player.HoveredDoor.Locked);
-            else if(showHints&&game.Round.visited.Count<=1&&game.Round.Duration-game.Round.Remaining<13)
+            else if(showHints&&game.Round.visited.Count<=1)
             {
                 var hint=new Rect((w-371)*.5f,h-54,371,29);
                 Shape(hint,WithAlpha(Night,.78f),3);
@@ -160,137 +153,6 @@ namespace AreYouSure
                 selectedEvidence=null;
                 evidenceScroll=Vector2.zero;
             }
-        }
-
-        void DecisionMessage(float w,float h)
-        {
-            Fill(new Rect(0,0,w,h),WithAlpha(Night,.61f));
-            var r=Center(w,h,455,650);
-            Shape(r,PhoneWhite,17);
-            PhoneHeader(r,"Kasia","Wiadomości",Icon.Person);
-            Text(new Rect(r.x+15,r.y+139,r.width-30,25),"Dzisiaj · 19:04",Face.System,13,PhoneMuted,false,TextAnchor.MiddleCenter);
-            int font=ReaderSize(17);
-            float incoming=Height(game.Round.data.sms,r.width-101,Face.System,font)+23;
-            var msg=new Rect(r.x+20,r.y+171,r.width-67,incoming);
-            Shape(msg,new Color(.88f,.92f,.943f),12);
-            Text(new Rect(msg.x+13,msg.y+9,msg.width-26,msg.height-15),game.Round.data.sms,Face.System,font,PhoneInk);
-            float y=msg.yMax+20;
-            Text(new Rect(r.x+22,y,r.width-44,29),"Wybierz odpowiedź",Face.System,15,PhoneBlue,true);y+=34;
-            var view=new Rect(r.x+16,y,r.width-31,r.yMax-y-19);
-            float ww=view.width-17, total=0;
-            foreach(var response in game.Round.data.responses)total+=Height(response,ww-76,Face.System,font)+32;
-            replyScroll=GUI.BeginScrollView(view,replyScroll,new Rect(0,0,ww,Mathf.Max(total,view.height-2)));
-            y=0;
-            for(int i=0;i<game.Round.data.responses.Length;i++)
-            {
-                var response=game.Round.data.responses[i];
-                float height=Height(response,ww-76,Face.System,font)+22;
-                var row=new Rect(20,y,ww-20,height);
-                bool hover=row.Contains(Event.current.mousePosition);
-                Shape(row,hover?PhoneBlue:new Color(.89f,.925f,.944f),10);
-                Text(new Rect(row.x+12,row.y+8,row.width-46,row.height-10),response,Face.System,font,hover?Color.white:PhoneInk);
-                Glyph(Icon.Forward,new Rect(row.xMax-22,row.center.y-7,14,14),hover?Cream:PhoneBlue);
-                if(Hit(row))game.Answer(i);
-                y+=height+10;
-            }
-            GUI.EndScrollView();
-        }
-
-        void DecisionReview(float w,float h)
-        {
-            var result=game.Round.Result;
-            if(result==null)return;
-            if(renderedReport!=result){reviewScroll=Vector2.zero;renderedReport=result;}
-            Fill(new Rect(0,0,w,h),WithAlpha(Night,.58f));
-            var r=Center(w,h,Mathf.Min(w-92,1066),Mathf.Min(h-72,641));
-            Fill(r,DeskPaper);
-            Text(new Rect(r.x+30,r.y+22,r.width-60,48),"Analiza decyzji",Face.Script,34,DeskText,true);
-            string status=result.correct?(result.supported?"Trafna odpowiedź oparta na dowodach":"Trafna odpowiedź przy niepełnych dowodach"):
-                result.responsible?"Odpowiedzialne wstrzymanie udostępnienia":"Odpowiedź wymagała weryfikacji";
-            Text(new Rect(r.x+31,r.y+80,r.width-62,29),status,Face.System,19,DeskGreen,true);
-            Rule(r.x+29,r.y+116,r.width-58,DeskGreen);
-            var viewport=new Rect(r.x+26,r.y+129,r.width-52,r.height-189);
-            float ww=viewport.width-16,col=(ww-30)*.5f;
-            var decision=new List<(string heading,string body,bool emphasized)>
-            {
-                ("Otrzymana informacja",game.Round.data.opening.title,true),
-                ("Twoja odpowiedź",result.response,false),
-                ("Technika dezinformacji",result.technique,false)
-            };
-            if(result.omitted.Length>0)
-            {
-                var missed=Array.Find(game.Round.data.keyEvidence,s=>Array.Exists(s.fragments,f=>result.omitted.Contains(f.fact)));
-                if(missed!=null)decision.Add(("Najważniejszy pominięty materiał",missed.title+" • "+missed.source,false));
-            }
-            decision.Add(("Na przyszłość",result.recommendation,true));
-            var evidence=new List<(string heading,string body,bool emphasized)>
-            {
-                ("Co się wydarzyło",result.outcome,true),
-                ("Weryfikacja i reakcja",result.cause,false)
-            };
-            foreach(var item in result.evidence)
-                evidence.Add((TypeOf(item),item.fragment,false));
-            if(result.evidence.Length==0)
-                evidence.Add(("Zebrane materiały","W tej rundzie nie zapisano fragmentów.",false));
-
-            var articles=result.readArticles??Array.Empty<ArticleReadingSummary>();
-            int reportSize=ReaderSize(17), articleTitleSize=ReaderSize(20), articleBodySize=ReaderSize(16);
-            float articleWidth=ww-14, articleTextWidth=articleWidth-32;
-            float leftHeight=decision.Sum(item=>43+Height(item.body,col-23,Face.Serif,reportSize,item.emphasized));
-            float rightHeight=evidence.Sum(item=>43+Height(item.body,col-23,Face.Serif,reportSize,item.emphasized));
-            float articlesStart=3+Mathf.Max(leftHeight,rightHeight)+12;
-            float content=articlesStart;
-            if(articles.Length>0)
-            {
-                content+=43;
-                foreach(var article in articles)
-                    content+=Height(article.title,articleTextWidth,Face.Serif,articleTitleSize,true)
-                        +Height(article.summary,articleTextWidth,Face.Sans,articleBodySize)+52;
-            }
-
-            reviewScroll=GUI.BeginScrollView(viewport,reviewScroll,new Rect(0,0,ww,Mathf.Max(content,viewport.height)));
-            float left=3,right=3;
-            foreach(var item in decision)ReviewSection(7,ref left,col,item.heading,item.body,item.emphasized);
-            foreach(var item in evidence)ReviewSection(col+29,ref right,col,item.heading,item.body,item.emphasized);
-            if(articles.Length>0)
-            {
-                float y=articlesStart;
-                Rule(7,y,articleWidth,DeskGreen);
-                Text(new Rect(7,y+9,articleWidth,30),"Przeczytane artykuły",Face.Serif,23,DeskGreen,true);
-                y+=43;
-                foreach(var article in articles)
-                {
-                    float titleHeight=Height(article.title,articleTextWidth,Face.Serif,articleTitleSize,true);
-                    float bodyHeight=Height(article.summary,articleTextWidth,Face.Sans,articleBodySize);
-                    float cardHeight=titleHeight+bodyHeight+42;
-                    var card=new Rect(7,y,articleWidth,cardHeight);
-                    Shape(card,new Color(.884f,.866f,.783f),4);
-                    Text(new Rect(card.x+16,y+10,articleTextWidth,titleHeight),
-                        article.title,Face.Serif,articleTitleSize,DeskText,true);
-                    Text(new Rect(card.x+16,y+12+titleHeight,articleTextWidth,18),
-                        $"Czas czytania — {article.seconds:F2} s",Face.System,13,DeskGreen);
-                    Text(new Rect(card.x+16,y+30+titleHeight,articleTextWidth,bodyHeight),
-                        article.summary,Face.Sans,articleBodySize,DeskText);
-                    y+=cardHeight+10;
-                }
-            }
-            GUI.EndScrollView();
-            if(QuietButton(new Rect(r.x+29,r.yMax-47,164,34),"Powtórz próbę",Icon.Forward,DeskText,new Color(.81f,.81f,.71f)))
-                game.ResetRound(Environment.TickCount,game.timerSeconds);
-            if(articles.Length>0&&QuietButton(new Rect(r.x+205,r.yMax-47,212,34),"Przeczytane artykuły",
-                Icon.Feed,DeskText,new Color(.81f,.81f,.71f)))
-                reviewScroll.y=articlesStart;
-            if(QuietButton(new Rect(r.xMax-136,r.yMax-47,107,34),"Zakończ",Icon.Close,DeskText,new Color(.81f,.81f,.71f)))Application.Quit();
-        }
-
-        void ReviewSection(float x,ref float y,float width,string heading,string body,bool emphasized)
-        {
-            Text(new Rect(x,y,width,23),heading,Face.System,14,DeskGreen,true);y+=25;
-            int size=ReaderSize(17);
-            float height=Height(body,width-23,Face.Serif,size,emphasized);
-            if(emphasized)Fill(new Rect(x-3,y-3,width-4,height+8),new Color(.88f,.846f,.705f,.67f));
-            Text(new Rect(x+1,y,width-22,height),body,Face.Serif,size,DeskText,emphasized);
-            y+=height+18;
         }
     }
 }

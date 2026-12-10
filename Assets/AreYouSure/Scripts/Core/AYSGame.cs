@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -15,7 +14,7 @@ namespace AreYouSure
         public AYSAudio audioRig;
         public AYSStation[] stations;
         public Transform spawn;
-        public int configuredSeed, timerSeconds=180;
+        public int configuredSeed;
         public AYSSocialFeed CurrentFeed;
         public ScenarioRound Round { get; private set; }
         public AYSStation Station { get; private set; }
@@ -24,7 +23,6 @@ namespace AreYouSure
         public int Channel { get; private set; }
         public float Frequency { get; private set; }
         public float SwitchFx { get; private set; }
-        public string ReportPath { get; private set; }
         public bool Reviewing { get; set; }
         public bool HideGui { get; set; }
         public static readonly float[] Frequencies={88.4f,94.2f,103.6f};
@@ -41,8 +39,7 @@ namespace AreYouSure
             hud=FindFirstObjectByType<AYSHud>();
             database=JsonUtility.FromJson<ScenarioData>(scenario.text);
             int seed=ReadNumber("--ays-seed",configuredSeed);
-            int requestedDuration=ReadNumber("--ays-timer",timerSeconds);
-            ResetRound(seed==0?Environment.TickCount:seed,requestedDuration);
+            ResetRound(seed==0?Environment.TickCount:seed);
         }
 
         static int ReadNumber(string key,int def)
@@ -52,11 +49,11 @@ namespace AreYouSure
             return i>=0 && i+1<args.Length && int.TryParse(args[i+1],out var n)?n:def;
         }
 
-        public void ResetRound(int seed,float seconds=180)
+        public void ResetRound(int seed)
         {
-            Station=null; Notebook=Paused=false; Channel=0; ReportPath=null; LastEvidenceAction=null;
+            Station=null; Notebook=Paused=false; Channel=0; LastEvidenceAction=null;
             lastChannel=new int[6];
-            Round=new ScenarioRound(database,seed,seconds);
+            Round=new ScenarioRound(database,seed);
             if(hud)hud.ResetPcPageTimes();
             if(spawn && player)player.PlaceForReview(spawn.position,spawn.forward);
             UpdateInputMode();
@@ -65,44 +62,40 @@ namespace AreYouSure
         void Update()
         {
             if(Round==null) return;
-            if(!Paused && !Reviewing) Advance(Time.unscaledDeltaTime);
             SwitchFx=Mathf.MoveTowards(SwitchFx,0,Time.unscaledDeltaTime);
             if(Reviewing) return;
             var k=Keyboard.current;
             if(k==null) return;
-            if(Round.Phase==RoundPhase.Search)
+            if(k.escapeKey.wasPressedThisFrame)
             {
-                if(k.escapeKey.wasPressedThisFrame)
+                if(hud)hud.LogPcPageTimes();
+                if(AYSDisplaySettings.Instance && AYSDisplaySettings.Instance.Pending)AYSDisplaySettings.Instance.Revert();
+                else if(Paused)
                 {
-                    if(hud)hud.LogPcPageTimes();
-                    if(AYSDisplaySettings.Instance && AYSDisplaySettings.Instance.Pending)AYSDisplaySettings.Instance.Revert();
-                    else if(Paused)
-                    {
-                        if(!hud || !hud.CloseAccess())SetPause(false);
-                    }
-                    else if(Notebook)ToggleNotebook();
-                    else if(Station && (Station.source!=Source.Computer || !hud || !hud.PcBrowserVisible))
-                    {
-                        if(!hud || !hud.DeviceBack())ExitStation();
-                    }
-                    else SetPause(true);
+                    if(!hud || !hud.CloseAccess())SetPause(false);
                 }
-                if(k.tabKey.wasPressedThisFrame && !Paused)ToggleNotebook();
-                if(k.eKey.wasPressedThisFrame && !Notebook && !Paused && !Station && !player.Busy)
+                else if(Notebook)ToggleNotebook();
+                else if(Station && (Station.source!=Source.Computer || !hud || !hud.PcBrowserVisible))
                 {
-                    if(player.HoveredDoor)player.HoveredDoor.Toggle();
-                    else TryStation(player.Hovered);
+                    if(!hud || !hud.DeviceBack())ExitStation();
                 }
-                if(Station && !Notebook && !Paused && Station.source==Source.Radio && Mouse.current!=null)
-                {
-                    float scroll=Mouse.current.scroll.ReadValue().y;
-                    if(Mathf.Abs(scroll)>.1f)SetFrequency(Frequency+Mathf.Sign(scroll)*.2f);
-                }
-                if(Station && !Notebook && !Paused && !player.Busy)
-                {
-                    if(k.leftArrowKey.wasPressedThisFrame)ChangeStationBy(-1);
-                    if(k.rightArrowKey.wasPressedThisFrame)ChangeStationBy(1);
-                }
+                else SetPause(true);
+            }
+            if(k.tabKey.wasPressedThisFrame && !Paused)ToggleNotebook();
+            if(k.eKey.wasPressedThisFrame && !Notebook && !Paused && !Station && !player.Busy)
+            {
+                if(player.HoveredDoor)player.HoveredDoor.Toggle();
+                else TryStation(player.Hovered);
+            }
+            if(Station && !Notebook && !Paused && Station.source==Source.Radio && Mouse.current!=null)
+            {
+                float scroll=Mouse.current.scroll.ReadValue().y;
+                if(Mathf.Abs(scroll)>.1f)SetFrequency(Frequency+Mathf.Sign(scroll)*.2f);
+            }
+            if(Station && !Notebook && !Paused && !player.Busy)
+            {
+                if(k.leftArrowKey.wasPressedThisFrame)ChangeStationBy(-1);
+                if(k.rightArrowKey.wasPressedThisFrame)ChangeStationBy(1);
             }
         }
 
@@ -119,24 +112,10 @@ namespace AreYouSure
             else SelectChannel((Channel+3+delta)%3);
         }
 
-        public void Advance(float dt)
-        {
-            bool searching=Round.Phase==RoundPhase.Search;
-            Round.Tick(dt);
-            if(searching && Round.Phase==RoundPhase.Message)
-            {
-                if(hud)hud.UpdatePcPageTiming();
-                Station=null; Notebook=Paused=false;
-                player.Return(true);
-                audioRig.Tune(0); audioRig.Sms();
-                UpdateInputMode();
-            }
-        }
-
         void UpdateInputMode()
         {
             if(!player)return;
-            var walking=Round.Phase==RoundPhase.Search && !Station && !Notebook && !Paused && !Reviewing;
+            var walking=!Station && !Notebook && !Paused && !Reviewing;
             player.controls=walking;
             Cursor.lockState=walking?CursorLockMode.Locked:CursorLockMode.None;
             Cursor.visible=!walking;
@@ -151,7 +130,7 @@ namespace AreYouSure
         public void ToggleNotebook() { Notebook=!Notebook; UpdateInputMode(); }
         public bool TryStation(AYSStation target)
         {
-            if(!target || Round.Phase!=RoundPhase.Search || Station || Notebook || Paused || !player.BeginStation(target))return false;
+            if(!target || Station || Notebook || Paused || !player.BeginStation(target))return false;
             Station=target;
             SelectChannel(lastChannel[(int)Station.source]);
             UpdateInputMode();
@@ -170,7 +149,7 @@ namespace AreYouSure
         public Story Current => Station && Tuned ? Round.Get(Station.source,Channel) : null;
         public void SelectChannel(int channel)
         {
-            if(!Station || Round.Phase!=RoundPhase.Search)return;
+            if(!Station)return;
             Channel=Mathf.Clamp(channel,0,2);
             lastChannel[(int)Station.source]=Channel;
             if(Station.source==Source.Radio)
@@ -196,7 +175,7 @@ namespace AreYouSure
         public void SaveFragment(int fragment)
         {
             var story=Current;
-            if(!Station || story==null || fragment<0 || fragment>=story.fragments.Length || Round.Phase!=RoundPhase.Search)return;
+            if(!Station || story==null || fragment<0 || fragment>=story.fragments.Length)return;
             var source=Station.source;
             bool had=Round.Contains(source,story,fragment);
             Round.Toggle(source,story,fragment);
@@ -218,22 +197,6 @@ namespace AreYouSure
             LastEvidencePhoto=photo;
             LastEvidenceAction=stored?(photo?"Zapisano kadr":"Zapisano fragment"):"Usunięto z materiałów";
             audioRig.Evidence(stored,photo);
-        }
-        public void Answer(int index)
-        {
-            var report=Round.Answer(index);
-            if(report==null)return;
-            if(hud)report.readArticles=hud.GetReadArticleSummaries();
-            try
-            {
-                var folder=Path.Combine(Application.persistentDataPath,"Reports");
-                Directory.CreateDirectory(folder);
-                ReportPath=Path.Combine(folder,$"meteoryt_{DateTime.UtcNow:yyyyMMdd_HHmmss_fff}_{report.seed}.json");
-                File.WriteAllText(ReportPath,JsonUtility.ToJson(report,true),System.Text.Encoding.UTF8);
-            }
-            catch(IOException ex){ Debug.LogError("Nie udało się zapisać lokalnego raportu. "+ex.Message); }
-            catch(UnauthorizedAccessException ex){ Debug.LogError("Brak dostępu do katalogu raportów. "+ex.Message); }
-            UpdateInputMode();
         }
     }
 }
