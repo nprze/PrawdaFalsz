@@ -754,6 +754,8 @@ namespace AreYouSure
         }
 
 
+        const float PostMetadataIconSize = 30;
+
         class PostRect
         {
             public Rect FullPostRect;
@@ -787,7 +789,7 @@ namespace AreYouSure
             const float IntervalBetweenPosts = 24;
             const float IntervalBetweenContentAndCreator = 12;
             const float IntervalBetweenMetadataAndContent = 8;
-            const float MetadataHeight = 18;
+            const float MetadataHeight = PostMetadataIconSize + 3;
             const float PostPadding = 16;
             const float LeftCommentPadding = 16;
             const float MetadataGap = 4;
@@ -831,13 +833,13 @@ namespace AreYouSure
                 CurrentPostRect.TimeRect = new Rect(
                     CurrentPostRect.UserRect.x,
                     metadataY,
-                    92,
+                    PostMetadataIconSize + 77,
                     MetadataHeight);
 
                 CurrentPostRect.LikesRect = new Rect(
                     CurrentPostRect.TimeRect.xMax + 8,
                     metadataY,
-                    82,
+                    PostMetadataIconSize + 67,
                     MetadataHeight);
 
                 float contentY = metadataY + MetadataHeight + IntervalBetweenMetadataAndContent;
@@ -1235,16 +1237,14 @@ namespace AreYouSure
 
         void DrawPostMetadata(PostSO Post, PostRect PostRect)
         {
-            const float IconSize = 15;
-
             if (TimeAnim.CurrentImage != null)
             {
                 GUI.DrawTexture(
                     new Rect(
                         PostRect.TimeRect.x,
-                        PostRect.TimeRect.y + 1,
-                        IconSize,
-                        IconSize),
+                        PostRect.TimeRect.center.y - PostMetadataIconSize * .5f,
+                        PostMetadataIconSize,
+                        PostMetadataIconSize),
                     TimeAnim.CurrentImage,
                     ScaleMode.ScaleToFit,
                     true);
@@ -1252,9 +1252,9 @@ namespace AreYouSure
 
             Text(
                 new Rect(
-                    PostRect.TimeRect.x + IconSize + 5,
+                    PostRect.TimeRect.x + PostMetadataIconSize + 5,
                     PostRect.TimeRect.y,
-                    PostRect.TimeRect.width - IconSize - 5,
+                    PostRect.TimeRect.width - PostMetadataIconSize - 5,
                     PostRect.TimeRect.height),
                 Post.timeAgo,
                 Face.System,
@@ -1268,9 +1268,9 @@ namespace AreYouSure
                 GUI.DrawTexture(
                     new Rect(
                         PostRect.LikesRect.x,
-                        PostRect.LikesRect.y + 1,
-                        IconSize,
-                        IconSize),
+                        PostRect.LikesRect.center.y - PostMetadataIconSize * .5f,
+                        PostMetadataIconSize,
+                        PostMetadataIconSize),
                     HeartAnim.CurrentImage,
                     ScaleMode.ScaleToFit,
                     true);
@@ -1278,9 +1278,9 @@ namespace AreYouSure
 
             Text(
                 new Rect(
-                    PostRect.LikesRect.x + IconSize + 5,
+                    PostRect.LikesRect.x + PostMetadataIconSize + 5,
                     PostRect.LikesRect.y,
-                    PostRect.LikesRect.width - IconSize - 5,
+                    PostRect.LikesRect.width - PostMetadataIconSize - 5,
                     PostRect.LikesRect.height),
                 Post.likes.ToString("N0"),
                 Face.System,

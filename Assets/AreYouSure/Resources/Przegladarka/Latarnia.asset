@@ -77,7 +77,7 @@ MonoBehaviour:
     icon: 12
   - site: Instytut Wiedzy w Makowiskach
     title: "Instytut Wiedzy w Makowiskach – mapy pogodowe"
-    description: "Artykuły o tworzeniu map pogodowych i interpretacji ich kolorów."
+    description: "Serwis z artykułami naukowymi o meteorologii, mapach pogodowych i wizualizacji danych atmosferycznych."
     destination: 1
     address:
     icon: 8
