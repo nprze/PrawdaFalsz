@@ -3,20 +3,25 @@ using UnityEngine.Video;
 
 namespace AreYouSure
 {
-    // Plays the film of the selected TV channel while the TV is in use (also behind the raised phone),
-    // with its sound, looped, onto a texture drawn by the HUD and on the TV screen in the room.
+    // Plays the TV while it is in use (also behind the raised phone), with sound, onto a texture drawn
+    // by the HUD and on the TV screen in the room.
+    // Every channel loops through the ads until ShowNews puts a news film on it; ShowAds switches it back.
     public sealed class AYSTelevision : MonoBehaviour
     {
         AYSGame game;
         AYSStation station;
-        VideoClip[] clips=new VideoClip[0];
+        AYSTvChannels content;
         VideoPlayer player;
         AudioSource sound;
         RenderTexture picture;
+        int[] newsOnChannel=new int[0];  // -1 = ads
+        int[] adOnChannel=new int[0];    // which ad each channel is at
         int playing=-1;
+        VideoClip playingClip;
 
-        public int ChannelCount => clips.Length;
+        public int ChannelCount => newsOnChannel.Length;
         public Texture Picture => playing>=0 && player.isPrepared ? picture : null;
+        public int NewsCount => content ? content.news.Length : 0;
 
         internal bool TryGetPlayingFilm(out int channel,out VideoClip clip)
         {
@@ -27,25 +32,53 @@ namespace AreYouSure
             return clip;
         }
 
+        // The news film shown on a channel, or -1 when it plays ads.
+        public int NewsOn(int channel) => channel>=0 && channel<newsOnChannel.Length ? newsOnChannel[channel] : -1;
+
+        // Puts news film `news` (index in TvChannels.news) on a channel. It loops until ShowAds is called.
+        public void ShowNews(int channel,int news)
+        {
+            if(channel<0 || channel>=newsOnChannel.Length || !content || news<0 || news>=content.news.Length)return;
+            newsOnChannel[channel]=news;
+        }
+
+        // Switches a channel back to the ads.
+        public void ShowAds(int channel)
+        {
+            if(channel>=0 && channel<newsOnChannel.Length)newsOnChannel[channel]=-1;
+        }
+
+        public void ShowAdsOnAllChannels()
+        {
+            for(int i=0;i<newsOnChannel.Length;i++)newsOnChannel[i]=-1;
+        }
+
         public void Init(AYSGame owner,AYSStation tv)
         {
             game=owner;
             station=tv;
             FrameScreen();
-            var list=Resources.Load<AYSTvChannels>("TV/TvChannels");
-            if(list)clips=list.channels;
+            content=Resources.Load<AYSTvChannels>("TV/TvChannels");
+            int channels=content?Mathf.Max(1,content.channelCount):0;
+            newsOnChannel=new int[channels];
+            adOnChannel=new int[channels];
+            for(int i=0;i<channels;i++)
+            {
+                newsOnChannel[i]=-1;
+                adOnChannel[i]=content.ads.Length>0 ? i%content.ads.Length : 0;
+            }
             picture=new RenderTexture(1280,720,0) {name="TV picture"};
             sound=gameObject.AddComponent<AudioSource>();
             sound.playOnAwake=false;
             sound.spatialBlend=0;
             player=gameObject.AddComponent<VideoPlayer>();
             player.playOnAwake=false;
-            player.isLooping=true;
             player.renderMode=VideoRenderMode.RenderTexture;
             player.targetTexture=picture;
             player.aspectRatio=VideoAspectRatio.FitInside;
             player.audioOutputMode=VideoAudioOutputMode.AudioSource;
             player.SetTargetAudioSource(0,sound);
+            player.loopPointReached+=FilmEnded;
         }
 
         // While watching, the camera looks straight at the middle of the screen and zooms in,
@@ -59,31 +92,56 @@ namespace AreYouSure
             station.fieldOfView=WatchingFieldOfView;
         }
 
+        VideoClip ClipFor(int channel)
+        {
+            int news=newsOnChannel[channel];
+            if(news>=0)return content.news[news];
+            return content.ads.Length>0 ? content.ads[adOnChannel[channel]%content.ads.Length] : null;
+        }
+
+        // The next ad starts when one ends; a single ad or a news film simply loops.
+        void FilmEnded(VideoPlayer source)
+        {
+            if(playing<0 || newsOnChannel[playing]>=0 || content.ads.Length<2)return;
+            adOnChannel[playing]=(adOnChannel[playing]+1)%content.ads.Length;
+            playingClip=null;
+        }
+
         void Update()
         {
-            if(!station||clips.Length==0)return;
+            if(!station||newsOnChannel.Length==0)return;
             bool watching=game.Station==station||game.BehindPhone==station;
             if(!watching)
             {
                 if(playing>=0)player.Stop();
                 playing=-1;
+                playingClip=null;
                 return;
             }
-            int channel=Mathf.Clamp(game.LastChannel(Source.TV),0,clips.Length-1);
-            if(channel!=playing)
+            int channel=Mathf.Clamp(game.LastChannel(Source.TV),0,newsOnChannel.Length-1);
+            var clip=ClipFor(channel);
+            if(!clip)return;
+            if(channel!=playing || clip!=playingClip)
             {
-                player.clip=clips[channel];
+                player.clip=clip;
+                player.isLooping=newsOnChannel[channel]>=0 || content.ads.Length<2;
                 player.EnableAudioTrack(0,true);
                 player.Play();
                 playing=channel;
+                playingClip=clip;
             }
             if(game.Paused&&player.isPlaying)player.Pause();
             else if(!game.Paused&&!player.isPlaying)player.Play();
             station.ShowPicture(picture);
         }
 
+        [ContextMenu("Test: wiadomości 1 na kanale 1")] void TestNews1() => ShowNews(0,0);
+        [ContextMenu("Test: wiadomości 2 na kanale 2")] void TestNews2() => ShowNews(1,1);
+        [ContextMenu("Test: reklamy na wszystkich kanałach")] void TestAds() => ShowAdsOnAllChannels();
+
         void OnDestroy()
         {
+            if(player)player.loopPointReached-=FilmEnded;
             if(picture)picture.Release();
             if(picture)Destroy(picture);
         }
