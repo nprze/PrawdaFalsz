@@ -64,6 +64,7 @@ namespace AreYouSure
             ResetPcPageTimes();
             ResetMediaExposure();
             ReleasePcScrollbarSkin();
+            if (pauseFade) Destroy(pauseFade);
             if(fonts!=null)foreach(var font in fonts)if(font)Destroy(font);
         }
 
@@ -115,17 +116,11 @@ namespace AreYouSure
 
             if(paused)
             {
-                Fill(new Rect(0,0,w,h),WithAlpha(Night,.38f));
+                DrawPauseBackdrop(w, h);
                 var display=AYSDisplaySettings.Instance;
-                bool confirmingDisplay=display && display.Pending;
-                if(accessOpen && !confirmingDisplay)Accessibility(w,h);
-                else
-                {
-                    GUI.enabled=wasEnabled && !confirmingDisplay;
-                    try { Pause(w,h,display); }
-                    finally { GUI.enabled=wasEnabled; }
-                    if(confirmingDisplay)DrawDisplayConfirmation(w,h,display);
-                }
+                if(display && display.Pending)DrawDisplayConfirmation(w,h,display);
+                else if(accessOpen)Accessibility(w,h);
+                else Pause(w,h,display);
             }
             else
             {
@@ -229,27 +224,29 @@ namespace AreYouSure
 
         void Pause(float w,float h,AYSDisplaySettings display)
         {
-            var r=Center(w,h,455,474);
-            Shape(r,Night,5);
-            Text(new Rect(r.x+25,r.y+19,r.width-50,51),"Pauza",Face.Serif,34,Cream,true);
-            float x=r.x+26, width=r.width-52;
-            Text(new Rect(x+7,r.y+280,width-14,22),"Czułość myszy",Face.Sans,15,Pale);
-            var field=new Rect(x+width-104,r.y+305,97,30);
-            DrawMouseSensitivity(new Rect(x+7,field.center.y-8,field.x-x-23,16),field);
-            Text(new Rect(x+7,r.y+337,width-14,20),
-                $"Zakres {FormatMouseSensitivity(MouseSensitivityMin)}–{FormatMouseSensitivity(MouseSensitivityMax)}",Face.Sans,12,Dim);
-            if(QuietButton(new Rect(x,r.y+70,width,35),"Wróć do gry",Icon.Forward,Cream,Petrol))game.SetPause(false);
-            if(QuietButton(new Rect(x,r.y+110,width,34),"Dostępność",Icon.Person,Cream,Petrol))accessOpen=true;
-            if(display)DrawPauseDisplay(new Rect(x+7,r.y+155,width-14,31),display);
-            // Ends the round early: one second is left on the timer, so the ending follows right after the pause.
-            bool wasEnabled=GUI.enabled;
-            bool canFinish=game.RoundRunning;
-            GUI.enabled=wasEnabled && canFinish;
-            var finish=new Rect(x,r.y+374,width,35);
-            Shape(finish,canFinish?EndOrange:WithAlpha(EndOrange,.25f),3);
-            if(QuietButton(finish,"Zakończ rozgrywkę",Icon.Check,EndInk,Color.Lerp(EndOrange,Color.white,.25f),canFinish))game.FinishRoundEarly();
-            GUI.enabled=wasEnabled;
-            if(QuietButton(new Rect(x,r.y+416,width,35),"Zakończ grę",Icon.Close,Pale,Petrol))
+            var panel = PauseBounds(w, h, display ? 457 : 337);
+            float x = panel.x, width = panel.width;
+            Text(new Rect(x, panel.y, width, 49), "Pauza", Face.Sans, 36, PausePaper);
+            if (PauseAction(new Rect(x, panel.y+61, width, 34), "Wróć do gry", primary: true))
+                game.SetPause(false);
+            if (PauseAction(new Rect(x, panel.y+100, width, 34), "Dostępność"))
+                accessOpen = true;
+
+            float controlsTop = panel.y+157;
+            if (display)
+            {
+                DrawPauseDisplay(new Rect(x, controlsTop, width, 30), display);
+                controlsTop += 120;
+            }
+            Text(new Rect(x, controlsTop, width, 24), "Czułość myszy", Face.Sans, 16, PausePaper);
+            var field = new Rect(x+width-68, controlsTop+27, 68, 31);
+            var slider = new Rect(x, field.center.y-12, field.x-x-16, 24);
+            DrawMouseSensitivity(slider, field);
+
+            if (PauseAction(new Rect(x, panel.yMax-78, width, 34), "Zakończ rozgrywkę",
+                primary: true, enabled: game.RoundRunning))
+                game.FinishRoundEarly();
+            if (PauseAction(new Rect(x, panel.yMax-37, width, 34), "Zakończ grę"))
             {
                 CommitMouseSensitivity();
 #if UNITY_EDITOR
@@ -270,13 +267,14 @@ namespace AreYouSure
             if(submit || !focused || clickOutside)CommitMouseSensitivity();
             if(submit)inputEvent.Use();
 
-            game.player.sensitivity=GUI.HorizontalSlider(slider,game.player.sensitivity,MouseSensitivityMin,MouseSensitivityMax);
-            Fill(field,Petrol);
-            Stroke(field,focused && !submit && !clickOutside ? Brass : Dim);
+            game.player.sensitivity=PauseSlider(slider,game.player.sensitivity,MouseSensitivityMin,MouseSensitivityMax);
+            Shape(field, PauseRail, 3);
+            if (focused && !submit && !clickOutside)
+                Stroke(field, PauseControl);
             var textArea=new Rect(field.x+8,field.y,field.width-16,field.height);
             var draft=mouseSensitivityInput ?? FormatMouseSensitivity(game.player.sensitivity);
             GUI.SetNextControlName(MouseSensitivityControl);
-            draft=GUI.TextField(textArea,draft,12,Style(Face.Mono,15,Cream,false,TextAnchor.MiddleLeft,false));
+            draft=GUI.TextField(textArea,draft,12,Style(Face.Sans,16,PausePaper,false,TextAnchor.MiddleCenter,false));
             if(GUI.GetNameOfFocusedControl()==MouseSensitivityControl)
             {
                 mouseSensitivityInput=draft;

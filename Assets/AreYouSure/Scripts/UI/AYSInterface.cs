@@ -252,18 +252,16 @@ namespace AreYouSure
         void Accessibility(float w,float h)
         {
             ReadUiSettings();
-            var r=Center(w,h,455,344);
-            Shape(r,Night,5);
-            Text(new Rect(r.x+24,r.y+21,390,40),"Dostępność",Face.Serif,29,Cream,true);
-            if(QuietButton(new Rect(r.xMax-45,r.y+15,29,30),"",Icon.Close,Cream,Petrol))accessOpen=false;
-            float y=r.y+79;
+            var r=PauseBounds(w,h,315);
+            Text(new Rect(r.x,r.y,r.width,46),"Dostępność",Face.Sans,32,PausePaper);
+            float y=r.y+70;
             Vector3 before=new(typeScale,markerStrength,interfaceVolume);
             typeScale=Slider7(r,ref y,"Wielkość tekstu treści",typeScale,1,1.25f);
             markerStrength=Slider7(r,ref y,"Widoczność znaczników",markerStrength,0,1);
             float oldVolume=interfaceVolume;
             interfaceVolume=Slider7(r,ref y,"Głośność interfejsu",interfaceVolume,0,1);
             if(!Mathf.Approximately(oldVolume,interfaceVolume))game.audioRig?.UiTick();
-            if(QuietButton(new Rect(r.x+23,r.yMax-53,r.width-46,32),"Wróć do pauzy",Icon.Back,Cream,Petrol))accessOpen=false;
+            if(PauseAction(new Rect(r.x,r.yMax-40,r.width,34),"Wróć do pauzy"))accessOpen=false;
             if(before!=new Vector3(typeScale,markerStrength,interfaceVolume))
             {
                 PlayerPrefs.SetFloat("AYS07.text",typeScale);
@@ -281,10 +279,10 @@ namespace AreYouSure
         }
         float Slider7(Rect panel,ref float y,string name,float value,float min,float max)
         {
-            Text(new Rect(panel.x+23,y,310,25),name,Face.Sans,16,Cream);
-            Text(new Rect(panel.xMax-105,y,82,25),$"{value:P0}",Face.Mono,14,Brass,false,TextAnchor.UpperRight);
-            float next=GUI.HorizontalSlider(new Rect(panel.x+23,y+28,panel.width-46,18),value,min,max);
-            y+=65;
+            Text(new Rect(panel.x,y,panel.width-85,24),name,Face.Sans,16,PausePaper);
+            Text(new Rect(panel.xMax-74,y,74,24),$"{value:P0}",Face.Sans,15,PauseMuted,false,TextAnchor.UpperRight);
+            float next=PauseSlider(new Rect(panel.x,y+22,panel.width,24),value,min,max);
+            y+=59;
             return next;
         }
 
