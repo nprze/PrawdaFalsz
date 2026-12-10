@@ -29,7 +29,7 @@ namespace AreYouSure
             Source.Computer=>new[]{"Serwis lokalny","Archiwum","Komunikaty"},
             Source.TV=>new[]{"Kanał 1","Kanał 2"},
             Source.Radio=>new[]{"88,4 FM","94,2 FM","103,6 FM"},
-            Source.Newspaper=>new[]{"Pierwsza strona","Strona 2","Strona 3"},
+            Source.Newspaper=>new[]{"Pierwsza strona"},
             _=>new[]{"Pierwsza wypowiedź","Druga wypowiedź","Dalsza rozmowa"}
         };
         Vector3 pointerRest;

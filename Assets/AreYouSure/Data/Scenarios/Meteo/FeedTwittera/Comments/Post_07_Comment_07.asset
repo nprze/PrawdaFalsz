@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CommentSO
   Account: {fileID: 11400000, guid: 6dd9dc267c9ba744d91981c5cf697332, type: 2}
   Post: {fileID: 11400000, guid: fc4498d16de22f24197601c12f052a8f, type: 2}
-  text: "Ja tam wiem, kto sponsoruje moj\u0105 prognoz\u0119. Browar. I pokazuje 30 stopni, wi\u0119c si\u0119 zgadza \U0001F37A"
+  text: "Ja tam wiem, kto sponsoruje moj\u0105 prognoz\u0119. Browar. I latem zawsze pokazuje 30 stopni, wi\u0119c si\u0119 zgadza \U0001F37A"

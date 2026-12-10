@@ -13,12 +13,14 @@ namespace AreYouSure
         static readonly UnityEngine.Color GazetteInk=new(.15f,.145f,.117f), GazetteRule=new(.27f,.25f,.19f,.43f);
         static readonly UnityEngine.Color NewsRed=new(.43f,.19f,.165f);
         bool pcBrowserMinimized;
+        Texture2D NewspaperImage;
         PcPage PcVisiblePage=>pcBrowserMinimized?PcPage.Desktop:pcPage;
         bool PcDesktopVisible=>PcVisiblePage==PcPage.Desktop;
         internal bool PcBrowserVisible=>PcVisiblePage is not (PcPage.Desktop);
         AYSBrowserContent browserContent;
         AYSBrowserContent BrowserContent => browserContent ? browserContent :
             browserContent=Resources.Load<AYSBrowserContent>("Przegladarka/Przeglądarka");
+
 
         void SetPcBrowserMinimized(bool minimized)
         {
@@ -28,8 +30,12 @@ namespace AreYouSure
 
         void OpenPcBrowser()
         {
-            if(pcBrowserMinimized)SetPcBrowserMinimized(false);
-            else GoPc(PcPage.Search,game.Channel);
+            if (pcBrowserMinimized) SetPcBrowserMinimized(false);
+            else GoPc(PcPage.Search, game.Channel);
+        }
+        void LoadNewspaperImage()
+        {
+            NewspaperImage = Resources.Load<Texture2D>("Gazeta/gazeta");
         }
 
 
@@ -229,56 +235,12 @@ namespace AreYouSure
 
         void Newspaper(float w,float h,Story story)
         {
-            if(story==null)return;
-            var focus=game.GetComponent<AYSInteractionFocus>();
-            var projected=focus?focus.PageRect:Rect.zero;
-            var left=new Rect(projected.x*w,projected.y*h,projected.width*w,projected.height*h);
-            if(left.width>100)
-            {
-                float pad=left.width*.06f;
-                float y=left.y+left.height*.067f;
-                int mast=Mathf.RoundToInt(left.width*.083f);
-                Text(new Rect(left.x+pad,y,left.width-2*pad,42),"Dziennik Doliny",Face.Serif,mast,GazetteInk,true,TextAnchor.MiddleCenter);
-                y+=42;
-                Rule(left.x+pad,y,left.width-2*pad,GazetteInk);
-                Text(new Rect(left.x+pad,y+3,left.width-2*pad,22),$"{story.date}  ·  Wydanie lokalne  ·  3,50 zł",
-                    Face.Mono,11,GazetteInk,false,TextAnchor.MiddleCenter);
-                y+=29;
-                float column=(left.width-2.7f*pad)*.5f;
-                for(int i=0;i<3;i++)
-                {
-                    var item=game.Round.Get(Source.Newspaper,i);
-                    bool main=i==game.Channel;
-                    int slot=(i-game.Channel+3)%3;
-                    var r=main?new Rect(left.x+pad,y,column,left.yMax-y-pad):
-                        new Rect(left.x+left.width*.527f,y+(slot-1)*(left.yMax-y-pad)*.50f,column,(left.yMax-y-pad)*.48f);
-                    if(r.Contains(Event.current.mousePosition))Fill(r,WithAlpha(NewsRed,.10f));
-                    if(Hit(r)){NewspaperPage(i);SetNewspaperZoom(true);}
-                    OutlineArticle(r,item,main);
-                }
-                Vertical(left.center.x,y,left.yMax-y-pad,GazetteRule);
-            }
+            if (NewspaperImage == null) LoadNewspaperImage();
+            var focus = game.GetComponent<AYSInteractionFocus>();
+            var projected = focus ? focus.PageRect : Rect.zero;
 
-            var body=new Rect(w*.535f,h*.129f,w*.409f,h*.702f);
-            float bx=body.x+21, bw=body.width-42, by=body.y+14;
-            Shape(new Rect(body.x,body.y,body.width,body.height),new  UnityEngine.Color(.060f,.061f,.050f,.85f),4);
-            Rule(bx,by,bw,WithAlpha(Cream,.40f));by+=11;
-            var (publisher,author)=Byline(story);
-            Text(new Rect(bx,by,bw,24),publisher,Face.Serif,17,Cream,true);by+=29;
-            int titleSize=28;
-            float headline=Height(story.title,bw,Face.Serif,titleSize,true);
-            Text(new Rect(bx,by,bw,headline),story.title,Face.Serif,titleSize,Cream,true);
-            by+=headline+7;
-            Text(new Rect(bx,by,bw,32),(author.Length>0?author+"  ·  ":"")+story.date,Face.Sans,13,Pale);
-            by+=33;
-            Rule(bx,by,bw,WithAlpha(Cream,.28f));by+=8;
-            Reader(new Rect(bx-5,by,bw+10,Mathf.Max(80,body.yMax-by-46)),story,Face.Serif,Cream,WithAlpha(Cream,.16f),Source.Newspaper);
-            var strip=new Rect(bx,body.yMax-35,bw,28);
-            var middle=new Rect(strip.x,strip.y,158,28);
-            if(QuietButton(new Rect(middle.x,middle.y,27,27),"",Icon.Back,Cream,Petrol,game.Channel>0))NewspaperPage(game.Channel-1);
-            Text(middle,$"{game.Channel+1} / 3",Face.Mono,12,Pale,true,TextAnchor.MiddleCenter);
-            if(QuietButton(new Rect(middle.xMax-27,middle.y,27,27),"",Icon.Forward,Cream,Petrol,game.Channel<2))NewspaperPage(game.Channel+1);
-            if(QuietButton(new Rect(strip.xMax-90,strip.y,90,27),"Odłóż",Icon.Close,Cream,Petrol))game.ExitStation();
+            var left = new Rect(projected.x * w, projected.y * h, projected.width * w, projected.height * h);
+            GUI.DrawTexture(left, NewspaperImage);
         }
 
         void OutlineArticle(Rect r,Story story,bool main)

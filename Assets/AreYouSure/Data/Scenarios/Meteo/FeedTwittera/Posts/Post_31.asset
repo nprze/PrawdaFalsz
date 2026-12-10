@@ -15,11 +15,12 @@ MonoBehaviour:
   Id: 387f7fbc42604517a4111f743d49c8c9
   Account: {fileID: 11400000, guid: 1bd43ad79b554b5459e62343bd5affea, type: 2}
   text: "Sprawdzi\u0142em w\u0142a\u015Bnie historyczn\u0105 prognoz\u0119 pogody
-    na Onacie (z czerwca 2005) i tam jak w\xF3\u0142 wida\u0107, \u017Ce by\u0142y
+    na Onacie (z grudnia 2005) i tam jak w\xF3\u0142 wida\u0107, \u017Ce by\u0142y
     takie temperatury jak teraz, a kolory by\u0142y du\u017Co bardziej stonowane!"
   timeAgo: 12 min
   likes: 312
-  Comments: []
+  Comments:
+  - {fileID: 11400000, guid: 255b32dc047b4e20b46c34e83742dc12, type: 2}
   Kind: 2
   StartsTvNews: 0
   TvNewsSeconds: 60

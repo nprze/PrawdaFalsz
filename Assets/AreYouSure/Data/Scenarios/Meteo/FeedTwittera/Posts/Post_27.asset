@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PostSO
   Id: 918e55c4d14521247aeff4116a58997f
   Account: {fileID: 11400000, guid: 6dd9dc267c9ba744d91981c5cf697332, type: 2}
-  text: "Pogodynka w telewizji ma czerwie\u0144 jak nasz klub. Mecz jutro w 30 stopniach,
-    kibice grzej\u0105! \U0001F525"
+  text: "Pogodynka w telewizji ma czerwie\u0144 jak nasz klub. Mecz jutro przy minus dw\u00F3ch, ale kibice i tak grzej\u0105! \U0001F525"
   timeAgo: 35 min
   likes: 61
   Comments:

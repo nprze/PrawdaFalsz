@@ -211,11 +211,11 @@ namespace AreYouSure
                 case Source.Computer:
                     keys=new[]{browser.clickKey,browser.scrollKey,browser.backKey};
                     labels=new[]{browser.openItemHint,browser.scrollHint,browser.backHint};break;
-                case Source.Newspaper when newspaperZoom: keys=new[]{"← →","Esc"};labels=new[]{"Strony","Wróć"};break;
-                case Source.Newspaper: keys=new[]{"← →","LPM","Esc"};labels=new[]{"Strony","Otwórz artykuł","Wróć"};break;
+                case Source.Newspaper: keys=new[]{"Esc"};labels=new[]{"Wróć"};break;
                 case Source.Radio: keys=new[]{"Scroll","← →","Esc"};labels=new[]{"Strojenie","Częstotliwość","Wyjdź"};break;
                 case Source.TV: keys=new[]{"← →","Esc"};labels=new[]{"Kanały","Wyjdź"};break;
                 default: keys=new[]{"Spacja","Esc"};labels=new[]{"Następna wypowiedź","Wyjdź"};break;
+
             }
             float width=0;
             for(int i=0;i<keys.Length;i++)width+=keys[i].Length*8+23+Style(Face.Sans,13,Cream,false,TextAnchor.MiddleLeft,false).CalcSize(new GUIContent(labels[i])).x;

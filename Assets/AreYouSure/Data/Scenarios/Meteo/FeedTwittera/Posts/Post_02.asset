@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PostSO
   Id: 7b61d5ded3d06dc41beb5d5c892b862a
   Account: {fileID: 11400000, guid: 4e3578c0dcca1884f8b37c1250d5780a, type: 2}
-  text: "Na jednej stronie 30 stopni jest pomara\u0144czowe, na drugiej ciemnoczerwone.
-    Kto\u015B tu k\u0142amie."
+  text: "Ten sam lipcowy upa\u0142: na jednej stronie 30 stopni jest pomara\u0144czowe, na drugiej ciemnoczerwone. Kto\u015B tu k\u0142amie."
   timeAgo: 2 dni
   likes: 7
   Comments:
