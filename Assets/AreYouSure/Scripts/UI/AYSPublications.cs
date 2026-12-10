@@ -69,6 +69,9 @@ namespace AreYouSure
             var content=BrowserContent;
             float x=r.x+26,y=r.y+23;
             if(PcDesktopShortcut(new Rect(x,y,119,76),content.browserButton,Icon.Globe,14))OpenPcBrowser();
+            if(game.useSceneStorySlots && game.Station.readableSlots>0 &&
+                PcDesktopShortcut(new Rect(x,y+88,119,76),"Materiały lokalne",Icon.Paper,14))
+                GoPc(PcPage.ScenarioArticle,0);
             var mark=new Rect(r.x+r.width*.42f,r.y+117,r.width*.50f,241);
             Shape(new Rect(mark.x+12,mark.y+4,90,90),WithAlpha(Cream,.16f),45);
             Shape(new Rect(mark.x+56,mark.y+19,67,67),new  UnityEngine.Color(.27f,.49f,.49f),34);
@@ -144,6 +147,24 @@ namespace AreYouSure
                 Style(Face.Sans,14,BrowserText,false,TextAnchor.MiddleLeft,false));
             var paper=Rect.MinMaxRect(frame.x,tabs.yMax+1,frame.xMax,frame.yMax);
             BeginPcHover(paper);
+            if(pcPage==PcPage.ScenarioArticle)
+            {
+                var story=game.Current;
+                if(story==null)return;
+                Fill(paper,ResearchPaper);
+                float slotLeft=paper.x+18;
+                for(int slot=0;slot<game.Station.readableSlots;slot++){
+                    var item=game.Round.Get(Source.Computer,slot);
+                    if(item!=null && QuietButton(new Rect(slotLeft,paper.y+12,148,30),"Materiał "+(slot+1),Icon.Paper,DesktopInk,DesktopGlass))
+                        GoPc(PcPage.ScenarioArticle,slot);
+                    slotLeft+=154;
+                }
+                Text(new Rect(paper.x+20,paper.y+56,paper.width-40,46),story.title,Face.Serif,24,WebInk,true);
+                Text(new Rect(paper.x+20,paper.y+104,paper.width-40,26),story.source+"   "+story.date,Face.Sans,14,WebInk);
+                Reader(new Rect(paper.x+18,paper.y+138,paper.width-36,paper.height-150),story,Face.Serif,WebInk,GazetteRule,Source.Computer);
+                if(Event.current.type==EventType.Repaint && !game.Paused && !game.player.Busy)game.Round.Note(Source.Computer,story);
+                return;
+            }
             if(pcPage is PcPage.ResearchArchive or PcPage.WeatherReport or PcPage.ResearchAuthor)
             {
                 PcResearchPage(paper);
@@ -185,6 +206,7 @@ namespace AreYouSure
 
         string PcPageAddress(AYSBrowserContent content) => pcPage switch
         {
+            PcPage.ScenarioArticle=>"Materiały lokalne",
             PcPage.Search=>content.search.address,
             PcPage.SearchPlaceholder=>ActivePcTab.result?.address,
             PcPage.ResearchArchive=>content.research.address,

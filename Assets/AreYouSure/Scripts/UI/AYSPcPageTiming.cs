@@ -10,6 +10,7 @@ namespace AreYouSure
     {
         readonly Dictionary<ScriptableObject, double> pcPageTimes = new();
         readonly Dictionary<object, AYSBrowserPlaceholderPage> timedAuxiliaryPages = new();
+        readonly Dictionary<Story,AYSBrowserArticle> timedStories=new();
         ScriptableObject timedPcPage;
         double pcPageSampleTime;
 
@@ -26,6 +27,20 @@ namespace AreYouSure
             var content = BrowserContent;
             if (!content || !content.search || !content.research || !content.wiki) return null;
 
+            if(pcPage==PcPage.ScenarioArticle && game.Current is Story article)
+            {
+                if(!timedStories.TryGetValue(article,out var page)){
+                    page=ScriptableObject.CreateInstance<AYSBrowserArticle>();
+                    page.hideFlags=HideFlags.HideAndDontSave;
+                    page.name=page.title=article.title;
+                    page.credibility=article.credibility;
+                    page.length=article.length;
+                    page.summary=article.summary;
+                    page.lead=article.fragments.Length>0?article.fragments[0].text:string.Empty;
+                    timedStories.Add(article,page);
+                }
+                return page;
+            }
             var tab = ActivePcTab;
             return pcPage switch
             {
@@ -98,6 +113,8 @@ namespace AreYouSure
             pcPageTimes.Clear();
             foreach (var page in timedAuxiliaryPages.Values) Destroy(page);
             timedAuxiliaryPages.Clear();
+            foreach(var page in timedStories.Values)Destroy(page);
+            timedStories.Clear();
         }
 
         internal ArticleReadingSummary[] GetReadArticleSummaries()

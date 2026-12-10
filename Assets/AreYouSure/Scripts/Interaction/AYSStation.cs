@@ -11,7 +11,13 @@ namespace AreYouSure
         public Vector3 pointerTravelAxis=Vector3.right;
         public float pointerTravelSpan=.109f;
         public float fieldOfView = 52;
+        public Renderer screenRenderer;
+        public int screenMaterialSlot;
+        public Vector3 knobLocalAxis=Vector3.forward;
+        public Vector3 volumeLocalAxis=Vector3.forward;
+        public int readableSlots=3;
         Renderer display;
+        public Renderer ScreenRenderer => screenRenderer ? screenRenderer : display;
         MaterialPropertyBlock displayBlock;
         Texture2D bulletin;
         public static string Label(Source s) => s switch {
@@ -36,7 +42,9 @@ namespace AreYouSure
             if(volumeKnob)volumeRest=volumeKnob.localRotation;
             SetVolume(PlayerPrefs.GetFloat("AYS07.radio",.7f));
             string screen=source switch { Source.Phone=>"Phone_Screen",Source.Computer=>"PC_Monitor_Screen",Source.TV=>"TV_Screen",_=>null };
-            if(screen!=null && GameObject.Find(screen) is GameObject go && go.TryGetComponent(out display))
+            display=screenRenderer;
+            if(!display && screen!=null && GameObject.Find(screen) is GameObject go)go.TryGetComponent(out display);
+            if(display)
             {
                 displayBlock=new MaterialPropertyBlock();
                 bulletin=new Texture2D(96,64,TextureFormat.RGB24,false) {name="Local bulletin raster"};
@@ -58,26 +66,41 @@ namespace AreYouSure
                 }
                 bulletin.SetPixels32(colors);bulletin.Apply();
             }
-            display.GetPropertyBlock(displayBlock);
+            ReadScreenBlock();
             displayBlock.SetTexture("_BaseMap",visual?photo:bulletin);
             displayBlock.SetColor("_BaseColor",Color.white);
             displayBlock.SetFloat("_ScreenStrength",.83f);
-            display.SetPropertyBlock(displayBlock);
+            WriteScreenBlock();
         }
         // Puts a live picture (the TV film) on the device screen in the room.
+        void ReadScreenBlock()
+        {
+            if(screenRenderer)display.GetPropertyBlock(displayBlock,screenMaterialSlot);
+            else display.GetPropertyBlock(displayBlock);
+        }
+        void WriteScreenBlock()
+        {
+            if(screenRenderer){
+                var content=displayBlock.GetTexture("_BaseMap");
+                if(content)displayBlock.SetFloat("_ImageAspect",(float)content.width/content.height);
+                display.SetPropertyBlock(displayBlock,screenMaterialSlot);
+                display.enabled=true;
+            }
+            else display.SetPropertyBlock(displayBlock);
+        }
         public void ShowPicture(Texture picture)
         {
             if(!display||!picture)return;
-            display.GetPropertyBlock(displayBlock);
+            ReadScreenBlock();
             displayBlock.SetTexture("_BaseMap",picture);
             displayBlock.SetColor("_BaseColor",Color.white);
             displayBlock.SetFloat("_ScreenStrength",.83f);
-            display.SetPropertyBlock(displayBlock);
+            WriteScreenBlock();
         }
         void OnDestroy(){if(bulletin)Destroy(bulletin);}
         public void SetVolume(float value)
         {
-            if(volumeKnob)volumeKnob.localRotation=volumeRest*Quaternion.AngleAxis(Mathf.Lerp(-106,106,Mathf.Clamp01(value)),Vector3.forward);
+            if(volumeKnob)volumeKnob.localRotation=volumeRest*Quaternion.AngleAxis(Mathf.Lerp(-106,106,Mathf.Clamp01(value)),volumeLocalAxis);
         }
 
         public void Tune(float mhz) => targetFrequency=Mathf.Clamp(mhz,87.5f,108f);
@@ -87,7 +110,7 @@ namespace AreYouSure
             if(source!=Source.Radio)return;
             visualFrequency=Mathf.SmoothDamp(visualFrequency,targetFrequency,ref frequencyVelocity,.11f);
             float t=Mathf.InverseLerp(87.5f,108,visualFrequency);
-            if(tuningKnob) tuningKnob.localRotation=knobRest * Quaternion.AngleAxis(Mathf.Lerp(-130,130,t),Vector3.forward);
+            if(tuningKnob) tuningKnob.localRotation=knobRest * Quaternion.AngleAxis(Mathf.Lerp(-130,130,t),knobLocalAxis);
             if(frequencyPointer) frequencyPointer.localPosition=pointerRest + pointerTravelAxis*((t-.5f)*pointerTravelSpan);
         }
 

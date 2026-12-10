@@ -11,12 +11,14 @@ namespace AreYouSure
         public Volume volume;
         public int activeProfile = 1;
         public bool school;
+        public bool preserveApartmentBaseline;
         public bool worldDither=true;
         [Range(0,1)] public float ditherIntensity=.68f;
         [Range(1,4)] public int ditherPixelSize=2;
         [Range(0,1)] public float ditherToneFocus=.87f;
         UniversalRenderPipelineAsset runtimePipeline;
         RenderPipelineAsset originalPipeline;
+        bool restoreApartmentGrading;
         public FullScreenPassRendererFeature inkFeature;
         public static readonly string[] Names = { "Sketchbook", "B · Graphic Analog", "C · Cinematic Retro", "URP Lit" };
 
@@ -60,8 +62,9 @@ namespace AreYouSure
             Shader.SetGlobalColor("_AYSShadowTint",p.shadowTint);
             Shader.SetGlobalColor("_AYSMidTint",p.midTint);
             Shader.SetGlobalColor("_AYSHighlightTint",p.highlightTint);
-            if (Application.isPlaying && volume && volume.profile)
+            if (Application.isPlaying && volume && volume.profile && !(baseline && preserveApartmentBaseline))
             {
+                restoreApartmentGrading=preserveApartmentBaseline;
                 if (volume.profile.TryGet<FilmGrain>(out var grainFx))
                     grainFx.intensity.Override(0);
                 if (volume.profile.TryGet<ColorAdjustments>(out var grading))
@@ -69,8 +72,21 @@ namespace AreYouSure
                 if (volume.profile.TryGet<Bloom>(out var bloom))
                     bloom.intensity.Override(school ? .05f : .11f);
             }
+            else if(Application.isPlaying && restoreApartmentGrading && volume && volume.sharedProfile)
+            {
+                if(volume.sharedProfile.TryGet<FilmGrain>(out var grain) && volume.profile.TryGet<FilmGrain>(out var appliedGrain))Restore(appliedGrain.intensity,grain.intensity);
+                if(volume.sharedProfile.TryGet<ColorAdjustments>(out var color) && volume.profile.TryGet<ColorAdjustments>(out var appliedColor))Restore(appliedColor.saturation,color.saturation);
+                if(volume.sharedProfile.TryGet<Bloom>(out var bloom) && volume.profile.TryGet<Bloom>(out var appliedBloom))Restore(appliedBloom.intensity,bloom.intensity);
+                restoreApartmentGrading=false;
+            }
             if (Application.isPlaying && runtimePipeline)
                 runtimePipeline.renderScale = 1;
+        }
+
+        static void Restore(VolumeParameter<float> current,VolumeParameter<float> authored)
+        {
+            current.value=authored.value;
+            current.overrideState=authored.overrideState;
         }
 
         public void SetDither(bool enabled)
@@ -92,9 +108,15 @@ namespace AreYouSure
             }
             if (runtimePipeline)
             {
+                if(!preserveApartmentBaseline || value){
                 runtimePipeline.shadowDistance = value ? 14 : 27;
                 runtimePipeline.shadowCascadeCount = value ? 1 : 2;
                 runtimePipeline.msaaSampleCount = value ? 1 : 2;
+                }else if(GraphicsSettings.defaultRenderPipeline is UniversalRenderPipelineAsset original){
+                    runtimePipeline.shadowDistance=original.shadowDistance;
+                    runtimePipeline.shadowCascadeCount=original.shadowCascadeCount;
+                    runtimePipeline.msaaSampleCount=original.msaaSampleCount;
+                }
             }
             Apply(activeProfile);
         }

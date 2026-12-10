@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 
 namespace AreYouSure
@@ -152,7 +151,7 @@ namespace AreYouSure
             var frames = new List<Texture2D>();
             var delays = new List<float>();
 
-            using (var decoder = new MG.GIF.Decoder(System.IO.File.ReadAllBytes(path)))
+            using (var decoder = new MG.GIF.Decoder(Resources.Load<TextAsset>(path).bytes))
             {
                 var img = decoder.NextImage();
 
@@ -172,10 +171,10 @@ namespace AreYouSure
             LogoAnim = new GifAnim();
             TimeAnim = new GifAnim();
             HeartAnim = new GifAnim();
-            LogoAnim.Frames = LoadGif("Assets/AreYouSure/Resources/Phone/logo.gif");
-            TimeAnim.Frames = LoadGif("Assets/AreYouSure/Resources/Phone/time.gif");
-            HeartAnim.Frames = LoadGif("Assets/AreYouSure/Resources/Phone/heart.gif");
-            UserImage = Resources.Load<Texture2D>("Phone/user");
+            LogoAnim.Frames = LoadGif("Phone/logo");
+            TimeAnim.Frames = LoadGif("Phone/time");
+            HeartAnim.Frames = LoadGif("Phone/heart");
+            UserImage = Resources.Load<Texture2D>("Phone/User");
 
             if (game != null)
             {

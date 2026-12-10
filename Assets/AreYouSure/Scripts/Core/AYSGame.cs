@@ -14,6 +14,7 @@ namespace AreYouSure
         public AYSStation[] stations;
         public Transform spawn;
         public int configuredSeed;
+        public bool useSceneStorySlots;
         public AYSSocialFeed CurrentFeed;
         // Feed posts published so far, oldest first. Two are there from the start, then one more every 5-9 seconds.
         // New posts wait for the intro: the first one comes FeedStartDelay seconds after the phone is first put away,
@@ -94,7 +95,15 @@ namespace AreYouSure
         {
             Station=null; PhoneOpen=false; Paused=false; Channel=0;
             lastChannel=new int[6];
-            Round=new ScenarioRound(database,seed);
+            System.Collections.Generic.Dictionary<Source,int> slots=null;
+            if (useSceneStorySlots)
+            {
+                slots=new();
+                foreach (var station in stations)
+                    if (station && station.source!=Source.Phone && station.readableSlots>0)
+                        slots.Add(station.source,station.readableSlots);
+            }
+            Round=new ScenarioRound(database,seed,slots);
             if(hud)
             {
                 hud.ResetPcPageTimes();
@@ -381,7 +390,7 @@ namespace AreYouSure
             var story=Round.Get(Station.source,Channel);
             if(story!=null)
             {
-                Round.Note(Station.source,story);
+                if(!useSceneStorySlots)Round.Note(Station.source,story);
                 Station.Present(story,storyIllustration,Channel);
             }
             SwitchFx=.16f;
@@ -396,7 +405,7 @@ namespace AreYouSure
             Channel=nearest;
             Station.Tune(Frequency);
             audioRig.Tune(Tuned?0:.65f);
-            if(Tuned && Round.Get(Station.source,Channel)!=null) Round.Note(Station.source,Round.Get(Station.source,Channel));
+            if(!useSceneStorySlots && Tuned && Round.Get(Station.source,Channel)!=null) Round.Note(Station.source,Round.Get(Station.source,Channel));
         }
     }
 }

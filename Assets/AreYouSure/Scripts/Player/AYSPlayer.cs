@@ -116,7 +116,18 @@ namespace AreYouSure
             return flags;
         }
 
-        static bool IsTile(Vector3 p)=>(-p.z<4 && -p.x>6.65f)||(-p.z<2.6f && -p.x<2.9f);
+        bool IsTile(Vector3 p)
+        {
+            if(Physics.Raycast(p+Vector3.up*.12f,Vector3.down,out var hit,.5f,~0,QueryTriggerInteraction.Ignore))
+            {
+                var surface=hit.collider.GetComponentInParent<AYSFloorSurface>();
+                if(surface)return surface.tile;
+                // The original reference scene has separate collision boxes named for each floor.
+                string floor=hit.collider.name;
+                return floor.Contains("Bathroom") || floor.Contains("Kitchen");
+            }
+            return false;
+        }
 
         void FindInteraction()
         {
