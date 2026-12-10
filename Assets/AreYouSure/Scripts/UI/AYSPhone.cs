@@ -84,6 +84,7 @@ namespace AreYouSure
                 CurrentImage = Frames[FrameCounter];
             }
         }
+
         // logo        
         GifAnim LogoAnim;
         GifAnim HeartAnim;
@@ -1147,7 +1148,7 @@ namespace AreYouSure
 
 
                 ContentStyle.normal.textColor = !Post.GetVisited()
-                    ? WithAlpha(PhoneBlue, .55f + .45f * Mathf.Sin(Time.time * 4f))
+                    ? (.5f + .5f * Mathf.Sin(Time.time * 4f)) * PhoneBlue
                     : PhoneInk;
                 ContentStyle.hover.textColor = PhoneBlue;
 
