@@ -3,6 +3,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "Post", menuName = "Internet/Post")]
 public class PostSO : ScriptableObject
 {
+    // Non-changing data
     [Tooltip("Stable id, filled automatically from the asset GUID.")]
     public string Id;
     public AccountSO Account;
@@ -12,6 +13,17 @@ public class PostSO : ScriptableObject
     public string timeAgo;
     public int likes;
     public CommentSO[] Comments = new CommentSO[0];
+
+    // Runtime data
+    private bool displayComments = false;
+    public void SetDisplayComments(bool displayCommentsIn)
+    {
+        displayComments = displayCommentsIn;
+    }
+    public bool GetDisplayComments()
+    {
+        return displayComments;
+    }
 
 #if UNITY_EDITOR
     private void OnValidate()
