@@ -47,6 +47,16 @@ namespace AreYouSure
         Texture2D[] LogoFrames;
         Texture2D CurrentLogoImage;
 
+        Texture2D UserImage;
+
+        GUIStyle ContentStyle;
+        GUIStyle CreatorStyle;
+        GUIStyle NameStyle;
+        GUIStyle BackButtonStyle;
+        GUIStyle DescriptionStyle;
+        GUIStyle FollowersStyle;
+        Color BackgroundColor = new Color(0.4f, 0.4f, 0.4f);
+
         internal void ResetPhoneView()
         {
             phonePage=PhonePage.Lock;
@@ -102,6 +112,15 @@ namespace AreYouSure
         private void Awake()
         {
             LogoFrames = LoadGif("Assets/AreYouSure/Resources/Phone/logo.gif");
+            UserImage = Resources.Load<Texture2D>("Phone/user");
+
+            if (game != null)
+            {
+                foreach (PostSO Post in game.CurrentFeed.Posts)
+                {
+                    Post.SetVisited(false);
+                }
+            }
         }
 
         void GoPhone(PhonePage page)
@@ -485,6 +504,55 @@ namespace AreYouSure
             }
 
             CurrentLogoImage = LogoFrames[LogoFrameCounter];
+            ContentStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 14,
+                wordWrap = true,
+                richText = true
+            };
+
+            CreatorStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 15,
+                fontStyle = FontStyle.Bold,
+                wordWrap = true
+            };
+
+            NameStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 24,
+            };
+
+            DescriptionStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 14,
+                wordWrap = true
+            };
+
+            FollowersStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 16,
+                fontStyle = FontStyle.Bold
+            };
+            BackButtonStyle = new GUIStyle(GUI.skin.button);
+            BackButtonStyle.fontSize = 14;
+            BackButtonStyle.fontStyle = FontStyle.Bold;
+            BackButtonStyle.normal.textColor = Color.white;
+            BackButtonStyle.padding = new RectOffset(14, 14, 8, 8);
+            BackButtonStyle.border = new RectOffset(6, 6, 6, 6);
+
+            // NameStyle.hover.textColor = new Color(0.5f, 0.5f, 0.5f);
+            CreatorStyle.hover.textColor = new Color(0.5f, 0.5f, 0.5f);
+            ContentStyle.hover.textColor = new Color(0.5f, 0.5f, 0.5f);
+
+            NameStyle.normal.textColor = new Color(0, 0, 0);
+            NameStyle.hover.textColor = new Color(0, 0, 0);
+            // DescriptionStyle.hover.textColor = new Color(0.5f, 0.5f, 0.5f);
+            DescriptionStyle.normal.textColor = new Color(0, 0, 0);
+            DescriptionStyle.hover.textColor = new Color(0, 0, 0);
+            // FollowersStyle.hover.textColor = new Color(0.5f, 0.5f, 0.5f);
+            FollowersStyle.normal.textColor = new Color(0, 0, 0);
+            FollowersStyle.hover.textColor = new Color(0, 0, 0);
         }
 
         class PostRect
@@ -499,6 +567,8 @@ namespace AreYouSure
 
         class UserProfileRect
         {
+            public Rect BackgroundRect;
+            public Rect ImageRect;
             public Rect NameRect;
             public Rect DescriptionRect;
             public Rect FollowersRect;
@@ -518,20 +588,6 @@ namespace AreYouSure
             const float PostPadding = 16;
             const float LeftCommentPadding = 16;
             PostsRects = new List<PostRect>();
-
-            GUIStyle CreatorStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 15,
-                fontStyle = FontStyle.Bold,
-                wordWrap = true
-            };
-
-            GUIStyle ContentStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 14,
-                wordWrap = true,
-                richText = true
-            };
 
             for (int i = 0; i < Posts.Length; i++)
             {
@@ -592,56 +648,36 @@ namespace AreYouSure
 
         float CalcUserProfileHeight(AccountSO User, Vector2 StartingPosition, float Width, out UserProfileRect ProfileRects)
         {
-            float OutProfileHeight = 0;
-            const float Padding = 20.0f;
             ProfileRects = new UserProfileRect();
 
-            GUIStyle NameStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 24
-            };
+            const float ImageSize = 32f;
+            const float Padding = 16f;
+            const float LineY = 32f;
 
-            GUIStyle DescriptionStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 14,
-                wordWrap = true
-            };
+            float NameHeight = NameStyle.CalcHeight(new GUIContent(User.fullName), Width - Padding * 2);
+            float DescriptionHeight = DescriptionStyle.CalcHeight(new GUIContent(User.description), Width - Padding * 2);
+            float FollowersHeight = FollowersStyle.CalcHeight(new GUIContent(User.followers.ToString("N0") + " Followers"), Width - Padding * 2);
 
-            GUIStyle FollowersStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 16,
-                fontStyle = FontStyle.Bold
-            };
+            ProfileRects.BackgroundRect = new Rect(StartingPosition.x, StartingPosition.y, Width, LineY);
+            ProfileRects.ImageRect = new Rect(StartingPosition.x + Padding, StartingPosition.y + 16f, ImageSize, ImageSize);
 
-            float NameHeight = NameStyle.CalcHeight(new GUIContent(User.fullName), Width - (Padding * 2));
-            float DescriptionHeight = DescriptionStyle.CalcHeight(new GUIContent(User.description), Width - (Padding * 2));
-            float FollowersHeight = FollowersStyle.CalcHeight(new GUIContent(User.followers.ToString("N0") + " Followers"), Width - (Padding * 2));
+            float CurrentY = StartingPosition.y + ImageSize + 32;
 
-            float CurrentY = StartingPosition.y + Padding;
+            ProfileRects.NameRect = new Rect(StartingPosition.x + Padding, CurrentY, Width - Padding * 2, NameHeight);
+            CurrentY += NameHeight + 8;
 
-            ProfileRects.NameRect = new Rect(StartingPosition.x + Padding, CurrentY, Width - (Padding * 2), NameHeight);
-            CurrentY += NameHeight + 20.0f;
+            ProfileRects.DescriptionRect = new Rect(StartingPosition.x + Padding, CurrentY, Width - Padding * 2, DescriptionHeight);
+            CurrentY += DescriptionHeight + 8;
 
-            ProfileRects.DescriptionRect = new Rect(StartingPosition.x + Padding, CurrentY, Width - (Padding * 2), DescriptionHeight);
-            CurrentY += DescriptionHeight + 30.0f;
-
-            ProfileRects.FollowersRect = new Rect(StartingPosition.x + Padding, CurrentY, Width - (Padding * 2), FollowersHeight);
+            ProfileRects.FollowersRect = new Rect(StartingPosition.x + Padding, CurrentY, Width - Padding * 2, FollowersHeight);
             CurrentY += FollowersHeight + Padding;
 
-            OutProfileHeight = CurrentY - StartingPosition.y;
-
-            return OutProfileHeight;
+            return CurrentY - StartingPosition.y;
         }
 
         void DrawPosts(PostSO[] Posts, List<PostRect> PostRects, float ContentWidth, int newFrom = -1)
         {
-            GUIStyle CreatorStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 15,
-                fontStyle = FontStyle.Bold,
-                normal = { textColor = WebInk }
-            };
-
+            CreatorStyle.normal.textColor = WebInk;
 
             for (int i = 0; i < Posts.Length; i++)
             {
@@ -672,17 +708,10 @@ namespace AreYouSure
                     CurrentlySelectedUser = Post.Account;
                 }
 
-                GUIStyle ContentStyle = new GUIStyle(GUI.skin.label)
-                {
-                    fontSize = 14,
-                    wordWrap = true,
-                    richText = true,
-                    normal = { textColor = !Post.GetVisited() ? new Color(1f, 0f, 0f, 0.5f + 0.5f * Mathf.Sin(Time.time * 4f)) : Color.black },
-                    hover = { textColor = new Color(0.5f, 0.5f, 0.5f) }
-                };
+                ContentStyle.normal.textColor = !Post.GetVisited() ? new Color(1f, 0f, 0f, 0.5f + 0.5f * Mathf.Sin(Time.time * 4f)) : Color.black;
+                ContentStyle.hover.textColor = new Color(0.5f, 0.5f, 0.5f);
 
                 GUI.Label(PostRects[i].ContentRect, Post.text, ContentStyle);
-
 
                 if (Post.GetDisplayComments())
                 {
@@ -771,14 +800,8 @@ namespace AreYouSure
             {
                 Rect BackButtonRect = new Rect(ContentScrollBox.x, ContentScrollBox.y, ContentWidth, 30);
 
-                GUIStyle BackSytle = new GUIStyle(GUI.skin.label)
-                {
-                    fontSize = 24,
-                    normal = { textColor = WebInk }
-                };
-
-                GUI.Label(BackButtonRect, "<- Back to feed", BackSytle);
-                if (Hit(BackButtonRect))
+                // Fill(BackButtonRect, BackgroundColor);
+                if (GUI.Button(BackButtonRect, "←  Back to feed", BackButtonStyle))
                 {
                     ReturnToPhoneFeed();
                     return;
@@ -822,25 +845,13 @@ namespace AreYouSure
 
         void DrawUserProfile(AccountSO User, UserProfileRect ProfileRects)
         {
-            GUIStyle NameStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 24,
-                normal = { textColor = WebInk }
-            };
+            Fill(ProfileRects.BackgroundRect, BackgroundColor);
 
-            GUIStyle DescriptionStyle = new GUIStyle(GUI.skin.label)
+            if (UserImage != null)
             {
-                fontSize = 14,
-                wordWrap = true,
-                normal = { textColor = WebInk }
-            };
-
-            GUIStyle FollowersStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 16,
-                fontStyle = FontStyle.Bold,
-                normal = { textColor = WebInk }
-            };
+                Shape(ProfileRects.ImageRect, Color.white, ProfileRects.ImageRect.width * 0.5f);
+                GUI.DrawTexture(ProfileRects.ImageRect, UserImage, ScaleMode.ScaleToFit);
+            }
 
             GUI.Label(ProfileRects.NameRect, User.fullName, NameStyle);
             GUI.Label(ProfileRects.DescriptionRect, User.description, DescriptionStyle);
