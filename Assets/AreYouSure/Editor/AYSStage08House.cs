@@ -61,7 +61,6 @@ namespace AreYouSure
             var office=Tool(Source.Computer);
             office.fieldOfView=51;
             office.lookAt.position+=new Vector3(0,.026f,.037f);
-            SetView("CAM_Bedroom_Desk",new Vector3(-2.87f,1.56f,-5.24f),new Vector3(-2.21f,1.05f,-7.97f),65);
             SoftSpot(root,"Sypialnia • odbicie lampy",new Vector3(-.86f,1.94f,-7.24f),new Vector3(-3.13f,.64f,-7.82f),
                 new Color(1,.83f,.62f),2.1f,4.2f,114);
             SoftSpot(root,"Kuchnia • odbicie lampy",new Vector3(-8.04f,2.38f,-1.89f),new Vector3(-8.60f,.76f,-2.17f),
@@ -130,7 +129,6 @@ namespace AreYouSure
             radio.lookAt.position=Local(.009f,-.054f,.151f);
             radio.cameraPoint.position=Local(.126f,-.783f,.265f);
             radio.fieldOfView=47;
-            SetView("CAM_Radio_Detail",radio.cameraPoint.position,radio.lookAt.position,radio.fieldOfView);
         }
 
         public static string FineFraming()

@@ -43,40 +43,48 @@ namespace AreYouSure
             pageChange=Time.unscaledTime;
         }
 
-        public void PreviewPhonePage(int page)
+        // The phone keeps its own view state, so raising it over another device leaves that device's view intact.
+        bool phoneViewOpen;
+        Story enlargedBehindPhone;
+        void SyncPhoneView()
         {
-            if(deviceOpen!=game.Station)ResetView(game.Station);
-            phonePage=(PhonePage)Mathf.Clamp(page,0,7);
+            if(game.PhoneOpen==phoneViewOpen)return;
+            phoneViewOpen=game.PhoneOpen;
+            if(phoneViewOpen)
+            {
+                enlargedBehindPhone=enlargedStory;
+                enlargedStory=null;
+                phonePage=PhonePage.Lock;
+                pageChange=Time.unscaledTime;
+            }
+            else
+            {
+                enlargedStory=enlargedBehindPhone;
+                enlargedBehindPhone=null;
+            }
         }
 
-        internal void PreviewPcPage(int page)
+        // The device in use stays on screen under the raised phone, but it ignores the mouse and keyboard.
+        void DeviceBehindPhone(float w,float h)
         {
-            if(deviceOpen!=game.Station)ResetView(game.Station);
-            pcSocialOpen=false;
-            var preview=(PcPage)Mathf.Clamp(page,0,3);
-            if(preview==PcPage.Desktop)
+            var input=Event.current;
+            var eventType=input.type;
+            bool block=eventType!=EventType.Layout&&eventType!=EventType.Repaint;
+            var phoneStory=enlargedStory;
+            enlargedStory=enlargedBehindPhone;
+            if(block)input.type=EventType.Ignore;
+            try { game.AsBehindPhone(()=>ShowDevice(w,h)); }
+            finally
             {
-                ResetPcBrowser();
-                return;
+                if(block)input.type=eventType;
+                enlargedBehindPhone=enlargedStory;
+                enlargedStory=phoneStory;
             }
-            pcBrowserMinimized=false;
-            if(ActivePcTab is { } tab)
-            {
-                tab.page=preview;
-                tab.channel=game.Channel;
-                tab.result=null;
-                tab.article=null;
-                tab.articleScroll=Vector2.zero;
-            }
-            else AddPcTab(preview,game.Channel);
         }
-
-        internal string ReadStage07InputState() =>
-            $"{game.Station?.source}|{phonePage}|{(pcSocialOpen?PcPage.Social:pcPage)}|{newspaperZoom}|{game.Channel}|{game.Round.evidence.Count}|{fragment}|{game.audioRig.RadioVolume:F3}";
 
         internal bool DeviceBack()
         {
-            if(!game.Station||deviceOpen!=game.Station)return false;
+            if(!game.Station||deviceOpen!=game.Station&&!game.PhoneOpen)return false;
             if(enlargedStory!=null) { enlargedStory=null; ChangedView(); return true; }
             switch(game.Station.source)
             {
@@ -106,7 +114,7 @@ namespace AreYouSure
         void ShowDevice(float w,float h)
         {
             var station=game.Station;
-            if(deviceOpen!=station)ResetView(station);
+            if(deviceOpen!=station&&!game.PhoneOpen)ResetView(station);
             if(enlargedStory!=null)
             {
                 PhotoDetail(w,h);

@@ -54,7 +54,8 @@ namespace AreYouSure
 
         void LateUpdate()
         {
-            var station=game.Station;
+            // The carried phone is a screen overlay, so the focus stays on the device behind it.
+            var station=game.PhoneOpen?game.BehindPhone:game.Station;
             var camera=game.player.eye;
             if(!camera)return;
             float amount=AYSSketchSettings.Current.focus;

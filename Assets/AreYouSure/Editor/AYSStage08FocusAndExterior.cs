@@ -75,7 +75,6 @@ namespace AreYouSure
             window.cameraPoint.position=new Vector3(-3.61f,1.53f,-1.30f);
             window.lookAt.position=(cast.marta.head.position+cast.kamil.head.position)*.5f-Vector3.up*.015f;
             window.fieldOfView=50;
-            SetView("CAM_Window_Eye_Level",window.cameraPoint.position,window.lookAt.position,window.fieldOfView);
             SoftSpot(root,"Ławka • światło spod latarni",new Vector3(-5.41f,2.77f,3.98f),new Vector3(-4.09f,.69f,4.03f),
                 new Color(1,.84f,.67f),1.34f,5.3f,96);
             SoftSpot(root,"Ławka • chłodniejsze odbicie",new Vector3(-3.0f,2.10f,2.67f),new Vector3(-4.2f,.72f,4.18f),

@@ -29,6 +29,8 @@ namespace AreYouSure
         ScenarioData database;
         int[] lastChannel;
         AYSHud hud;
+        AYSStation phone,behindPhone;
+        int behindChannel;
         public string LastEvidenceAction { get; private set; }
         public bool LastEvidenceStored { get; private set; }
         public bool LastEvidencePhoto { get; private set; }
@@ -37,6 +39,8 @@ namespace AreYouSure
         void Awake()
         {
             hud=FindFirstObjectByType<AYSHud>();
+            phone=Array.Find(stations,s=>s && s.source==Source.Phone);
+            HidePhoneModel();
             database=JsonUtility.FromJson<ScenarioData>(scenario.text);
             int seed=ReadNumber("--ays-seed",configuredSeed);
             ResetRound(seed==0?Environment.TickCount:seed);
@@ -82,7 +86,15 @@ namespace AreYouSure
                 else SetPause(true);
             }
             if(k.tabKey.wasPressedThisFrame && !Paused)ToggleNotebook();
-            if(k.eKey.wasPressedThisFrame && !Notebook && !Paused && !Station && !player.Busy)
+            if(k.qKey.wasPressedThisFrame && !Paused && !Notebook && !player.Busy)
+            {
+                if(PhoneOpen)ExitStation();
+                else OpenPhone();
+            }
+            // E puts down the device in use; it does nothing while the phone is up or text is being typed.
+            if(k.eKey.wasPressedThisFrame && !Notebook && !Paused && Station && !PhoneOpen && !player.Busy &&
+               GUIUtility.keyboardControl==0)ExitStation();
+            else if(k.eKey.wasPressedThisFrame && !Notebook && !Paused && !Station && !player.Busy)
             {
                 if(player.HoveredDoor)player.HoveredDoor.Toggle();
                 else TryStation(player.Hovered);
@@ -128,9 +140,49 @@ namespace AreYouSure
             UpdateInputMode();
         }
         public void ToggleNotebook() { Notebook=!Notebook; UpdateInputMode(); }
+        public bool PhoneOpen => Station && Station==phone;
+        // The device the player was using when the phone was raised; it is resumed when the phone is put away.
+        public AYSStation BehindPhone => PhoneOpen ? behindPhone : null;
+
+        // Runs draw as if the device behind the phone were the one in use, then puts the phone back.
+        internal void AsBehindPhone(Action draw)
+        {
+            if(!BehindPhone)return;
+            var station=Station;
+            int channel=Channel;
+            Station=behindPhone;Channel=behindChannel;
+            try { draw(); }
+            finally { Station=station;Channel=channel; }
+        }
+
+        // The phone is carried by the player: Q raises it without moving the camera.
+        // It takes priority over a device in use, which is only paused, not left.
+        public bool OpenPhone()
+        {
+            if(!phone || PhoneOpen || Notebook || Paused)return false;
+            behindPhone=Station;
+            behindChannel=Channel;
+            Station=phone;
+            SelectChannel(lastChannel[(int)Source.Phone]);
+            UpdateInputMode();
+            return true;
+        }
+
+        // The phone no longer lies in the room, so its model and interaction trigger are switched off.
+        void HidePhoneModel()
+        {
+            if(!phone)return;
+            foreach(var trigger in phone.GetComponentsInChildren<Collider>(true))trigger.enabled=false;
+            foreach(var name in new[]{"S04G_Smartphone","INT_Phone_01","Phone_Screen"})
+            {
+                var model=GameObject.Find(name);
+                if(model)model.SetActive(false);
+            }
+        }
+
         public bool TryStation(AYSStation target)
         {
-            if(!target || Station || Notebook || Paused || !player.BeginStation(target))return false;
+            if(!target || target==phone || Station || Notebook || Paused || !player.BeginStation(target))return false;
             Station=target;
             SelectChannel(lastChannel[(int)Station.source]);
             UpdateInputMode();
@@ -139,10 +191,19 @@ namespace AreYouSure
         public void ExitStation()
         {
             if(!Station)return;
-            audioRig.Tune(0);
             audioRig.UiTick(.56f);
             GUIUtility.hotControl=0;
-            Station=null;player.Return();
+            if(PhoneOpen)
+            {
+                Station=behindPhone;
+                behindPhone=null;
+                if(Station)Channel=behindChannel;
+                UpdateInputMode();
+                return;
+            }
+            audioRig.Tune(0);
+            Station=null;
+            player.Return();
             UpdateInputMode();
         }
         public bool Tuned => Station && (Station.source!=Source.Radio || Mathf.Abs(Frequency-Frequencies[Channel])<=.29f);
