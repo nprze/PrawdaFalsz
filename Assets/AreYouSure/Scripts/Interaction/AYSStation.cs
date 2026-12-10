@@ -75,6 +75,8 @@ namespace AreYouSure
         // Puts a live picture (the TV film) on the device screen in the room.
         void ReadScreenBlock()
         {
+            // The block is not kept across a script reload in Play mode, while the renderer is.
+            displayBlock ??= new MaterialPropertyBlock();
             if(screenRenderer)display.GetPropertyBlock(displayBlock,screenMaterialSlot);
             else display.GetPropertyBlock(displayBlock);
         }
