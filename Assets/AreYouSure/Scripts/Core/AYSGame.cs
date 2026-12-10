@@ -143,6 +143,7 @@ namespace AreYouSure
                 audioRig.Tune(0);
                 player.Return();
             }
+            if(hud)hud.CreatePlayReport(GameDuration);
             IntroActive=true;
             if(hud)hud.BeginEnding();
             OpenPhone();

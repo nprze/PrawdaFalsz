@@ -12,6 +12,9 @@ namespace AreYouSure
         readonly Dictionary<(int channel,VideoClip clip),double> televisionTimes=new();
         readonly Dictionary<PostSO,double> postTimes=new();
         readonly Dictionary<(AccountSO profile,ScriptableObject pcPage),double> profileTimes=new();
+        // How many times each profile was opened (a new visit starts whenever another profile, or the feed, was shown in between).
+        readonly Dictionary<AccountSO,int> profileVisits=new();
+        AccountSO lastProfileShown;
         readonly HashSet<PostSO> shownPosts=new();
         (int channel,Story story) shownRadio;
         (int channel,VideoClip clip) shownFilm;
@@ -58,6 +61,15 @@ namespace AreYouSure
         {
             if(!CanObserveMedia)return;
             shownProfile=profile;
+            if(profile!=lastProfileShown)
+            {
+                if(profile)
+                {
+                    profileVisits.TryGetValue(profile,out int visits);
+                    profileVisits[profile]=visits+1;
+                }
+                lastProfileShown=profile;
+            }
             var visible=new Rect(scroll,view.size);
             for(int i=0;i<posts.Length;i++)
             {
@@ -115,6 +127,8 @@ namespace AreYouSure
             televisionTimes.Clear();
             postTimes.Clear();
             profileTimes.Clear();
+            profileVisits.Clear();
+            lastProfileShown=null;
             phoneAloneSeconds=0;
             phoneOverlapTimes.Clear();
             towerAloneSeconds=0;

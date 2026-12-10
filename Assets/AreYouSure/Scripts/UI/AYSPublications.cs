@@ -164,6 +164,11 @@ namespace AreYouSure
                 PcNewsIndex(paper);
                 return;
             }
+            if(pcPage is PcPage.NewsArchive or PcPage.NewsArchiveEntry or PcPage.NewsWeather)
+            {
+                PcOnatArchive(paper);
+                return;
+            }
             if(pcPage==PcPage.Search||pcPage==PcPage.SearchPlaceholder)
                 PcSearch(paper);
         }
@@ -187,6 +192,9 @@ namespace AreYouSure
             PcPage.ResearchAuthor=>ActivePcTab.researchAuthor?.address,
             PcPage.WikiArticle=>content.WikiArticleFor(ActivePcTab.result)?.address,
             PcPage.NewsIndex=>content.news?.address,
+            PcPage.NewsArchive=>OnatArchiveAddress(content.news),
+            PcPage.NewsArchiveEntry=>OnatArchiveEntryAddress(content.news),
+            PcPage.NewsWeather=>OnatWeatherAddress(content.news),
             PcPage.NewsArticle=>ActivePcTab.article?.address??content.news?.fallbackArticle?.address,
             _=>null
         };

@@ -56,6 +56,7 @@ namespace AreYouSure
                 y = row.yMax;
             }
             GUI.EndScrollView();
+            if (TakeOnatNavClick()) return;
             if (opened != null) GoPc(PcPage.NewsArticle, game.Channel, article:opened);
         }
 
@@ -132,6 +133,7 @@ namespace AreYouSure
             }
 
             GUI.EndScrollView();
+            if (TakeOnatNavClick()) return;
             if (opened) GoPc(PcPage.NewsArticle, game.Channel, article:opened);
         }
 
@@ -285,6 +287,7 @@ namespace AreYouSure
                 Text(At(badgeX + 5, badgeY + 1, 182, 77), sideAdText, Face.Serif, Size(31), KronikaAdRed, true, TextAnchor.MiddleCenter);
             }
             GUI.EndScrollView();
+            if (TakeOnatNavClick()) return;
             if (openIndex)
             {
                 tab.newsIndexScroll = Vector2.zero;
@@ -307,11 +310,23 @@ namespace AreYouSure
                 Color.Lerp(KronikaYellow, Color.white, .4f * hover), false, TextAnchor.MiddleLeft);
             Fill(At(58, 49, 124 * hover, 2), WithAlpha(KronikaYellow, hover));
             Fill(At(274, 31, 449, 2), KronikaYellow);
+            // "Pogoda" and "Archiwum" links next to the logo; the page acts on them after its scroll view ends (TakeOnatNavClick).
+            OnatNavLink(At(284, 1, 104, 29), "Pogoda", OnatWeatherHover, PcPage.NewsWeather, pcPage == PcPage.NewsWeather, Size(18));
+            OnatNavLink(At(396, 1, 118, 29), "Archiwum", OnatArchiveHover, PcPage.NewsArchive,
+                pcPage is PcPage.NewsArchive or PcPage.NewsArchiveEntry, Size(18));
             DrawNewsTexture(At(757, 8, 465, 43), site.taglineFrame);
             Text(At(765, 8, 449, 43), site.tagline, Face.Serif, Size(24), KronikaYellow, false, TextAnchor.MiddleCenter);
             DrawNewsTexture(At(1247, 12, 34, 34), site.searchIcon);
             DrawNewsTexture(At(1303, 13, 31, 35), site.profileIcon);
             return linkToIndex && Hit(link);
+        }
+
+        void OnatNavLink(Rect area, string label, int hoverId, PcPage target, bool current, int fontSize)
+        {
+            float lit = Mathf.Max(PcHover(hoverId, area, 6.8f), current ? 1 : 0);
+            if (lit > 0) Fill(area, WithAlpha(Color.black, .14f * lit));
+            Text(area, label, Face.Sans, fontSize, Color.Lerp(Color.white, KronikaYellow, lit), true, TextAnchor.MiddleCenter);
+            if (Hit(area)) onatNavClick = target;
         }
 
         static void DrawNewsTexture(Rect rect, Texture2D texture)

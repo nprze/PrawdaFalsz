@@ -35,7 +35,7 @@ namespace AreYouSure
                 PcPage.WeatherReport => tab.article ? tab.article : content.research.fallbackReport,
                 PcPage.ResearchAuthor => TimedAuxiliaryPage(tab.researchAuthor),
                 PcPage.WikiArticle => content.WikiArticleFor(tab.result),
-                PcPage.NewsIndex => content.news,
+                PcPage.NewsIndex or PcPage.NewsArchive or PcPage.NewsArchiveEntry or PcPage.NewsWeather => content.news,
                 PcPage.NewsArticle => tab.article ? tab.article : content.news?.fallbackArticle,
                 _ => null
             };

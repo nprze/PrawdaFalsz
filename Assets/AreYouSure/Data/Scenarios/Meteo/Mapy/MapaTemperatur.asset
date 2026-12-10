@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3aa5f58686141619b4ea8fcc4a3c675, type: 3}
+  m_Name: MapaTemperatur
+  m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSTemperatureMap
+  background: {fileID: 2800000, guid: ec2634044b8513743a59a70c67bb748e, type: 3}
+  segments:
+  - name: Poludniowy zachod
+    layer: {fileID: 2800000, guid: 1a93b8d3dc4633d4b83e0d64ecc2c975, type: 3}
+    temperature: 21
+    labelOffset: {x: 0, y: 0}
+  - name: Zachod
+    layer: {fileID: 2800000, guid: d580b29c62150524abc6daa4692dedf3, type: 3}
+    temperature: 21
+    labelOffset: {x: 0, y: 0}
+  - name: Polnoc
+    layer: {fileID: 2800000, guid: eedf0bd7b2a5f5245bd6b7d1a1ef133e, type: 3}
+    temperature: 22
+    labelOffset: {x: 0, y: 0}
+  - name: Srodek
+    layer: {fileID: 2800000, guid: 992b3189b7cf22d42be7c01a896c95b4, type: 3}
+    temperature: 23
+    labelOffset: {x: 0, y: 0}
+  - name: Poludniowy wschod
+    layer: {fileID: 2800000, guid: 494eb3a0157ba314a98deeddcbbee159, type: 3}
+    temperature: 24
+    labelOffset: {x: 0, y: 0}
+  - name: Polnocny wschod
+    layer: {fileID: 2800000, guid: 14f87ea5e0362234b99ddf8819f8a2f4, type: 3}
+    temperature: 25
+    labelOffset: {x: 0, y: 0}
+  scale:
+  - from: 18
+    to: 20
+    color: {r: 0.7961, g: 0.8784, b: 0.5961, a: 1}
+  - from: 21
+    to: 21
+    color: {r: 0.698, g: 0.8275, b: 0.3922, a: 1}
+  - from: 22
+    to: 22
+    color: {r: 0.5569, g: 0.7647, b: 0.1176, a: 1}
+  - from: 23
+    to: 23
+    color: {r: 0.3882, g: 0.5451, b: 0.0471, a: 1}
+  - from: 24
+    to: 24
+    color: {r: 0.2824, g: 0.4118, b: 0, a: 1}
+  - from: 25
+    to: 27
+    color: {r: 0.1765, g: 0.2588, b: 0, a: 1}
+  outOfScale: {r: 0.62, g: 0.62, b: 0.62, a: 1}
+  legendTitle: Temperatura

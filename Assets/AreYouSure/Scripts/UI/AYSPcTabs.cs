@@ -14,7 +14,9 @@ namespace AreYouSure
             public AYSResearchAuthor researchAuthor;
             public readonly Stack<(PcPage page,int channel,AYSBrowserSearchResult result,AYSBrowserArticle article,Vector2 articleScroll,AYSResearchAuthor researchAuthor)> back=new();
             public readonly Stack<(PcPage page,int channel,AYSBrowserSearchResult result,AYSBrowserArticle article,Vector2 articleScroll,AYSResearchAuthor researchAuthor)> forward=new();
-            public Vector2 searchScroll, researchScroll, newsScroll, newsIndexScroll, articleScroll;
+            public Vector2 searchScroll, researchScroll, newsScroll, newsIndexScroll, articleScroll, archiveScroll;
+            // Year opened in the Onat archive (0 = none yet).
+            public int archiveYear;
             public string researchQuery, researchFilter;
             public bool focusResearchQuery;
         }
@@ -192,7 +194,7 @@ namespace AreYouSure
             PcPage.SearchPlaceholder => (tab.result?.site,tab.result?.icon??Icon.Globe),
             PcPage.ResearchArchive or PcPage.WeatherReport or PcPage.ResearchAuthor => (content.research.brand,Icon.Archive),
             PcPage.WikiArticle => (content.WikiArticleFor(tab.result)?.Title,Icon.Globe),
-            PcPage.NewsIndex or PcPage.NewsArticle => (content.news?.brand,Icon.Feed),
+            PcPage.NewsIndex or PcPage.NewsArticle or PcPage.NewsArchive or PcPage.NewsArchiveEntry or PcPage.NewsWeather => (content.news?.brand,Icon.Feed),
             _ => (content.searchTab,Icon.Search)
         };
     }
