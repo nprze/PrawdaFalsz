@@ -19,8 +19,10 @@ namespace AreYouSure
         Texture2D[] phoneAppArt;
 
         // Opening of the game, played out on the phone: START GRY -> the brother's message arrives -> the player reads it.
-        enum IntroStep { Start, Waiting, Arrived, Done }
+        // Reply: the brother's message has been read and the player still has to answer it.
+        enum IntroStep { Start, Waiting, Arrived, Reply, Done }
         const string BrotherName="Brat", BrotherTime="18:53";
+        const string IntroReplyText="Nie wiem, ale się dowiem!";
         const string BrotherText="Ej! Ogarniasz, że media podkręcają na maxa kolory temperatury, żeby nami manipulować?!? WTF";
         const float BrotherDelay=1.6f;
         // The brother's last message, which ends the game when the timer runs out (see AYSGame.EndGame).
@@ -30,9 +32,9 @@ namespace AreYouSure
         int endingAnswer=-1;
         internal static readonly string[] EndingAnswers=
         {
-            "Masz rację, to manipulacja.",
-            "To tylko skala kolorów, nic nie ukrywają.",
-            "Nie wiem, trzeba to sprawdzić."
+            "Tak, zgadzam się.",
+            "Nie, nie zgadzam się.",
+            "Nie wiem."
         };
         IntroStep introStep;
         float introMessageAt;
@@ -41,6 +43,8 @@ namespace AreYouSure
         float phoneCenter;
         // How far the phone is brought towards the camera during the intro (0 = normal size, 1 = close up).
         float phoneZoom;
+        // How much of the phone the close up shows; eases towards more when the reply or the ending needs room.
+        float zoomShown=PhoneZoomShown;
         // Part of the phone, from its top, that fills the screen height in the close up.
         const float PhoneZoomShown=.62f, EndingZoomShown=.8f;
         bool BrotherArrived=>introStep>=IntroStep.Arrived;
@@ -104,6 +108,8 @@ namespace AreYouSure
             introPhone=true;
             phoneCenter=1;
             phoneZoom=1;
+            zoomShown=PhoneZoomShown;
+            chatBottom=chatOffset=0;
             ReturnToPhoneFeed();
             SocialScroll=Vector2.zero;
             ReleasePhoneGame();
@@ -239,10 +245,17 @@ namespace AreYouSure
             game.audioRig?.Sms();
         }
 
-        // Reading the brother's message ends the intro and gives the player all the other controls back.
+        // Reading the brother's message brings up the reply; sending it ends the intro and gives back all the other controls.
         void ReadBrotherMessage()
         {
             if(introStep!=IntroStep.Arrived)return;
+            introStep=IntroStep.Reply;
+            game.audioRig?.UiTick();
+        }
+
+        void SendIntroReply()
+        {
+            if(introStep!=IntroStep.Reply)return;
             introStep=IntroStep.Done;
             game.audioRig?.UiTick();
             game.FinishIntro();
@@ -331,6 +344,7 @@ namespace AreYouSure
                 // The close up lasts until the brother's message has been read, then the phone eases back to normal size.
                 // At the end of the game the close up lasts until the brother's last message has been read.
                 phoneZoom=Mathf.MoveTowards(phoneZoom,game.IntroActive&&game.PhoneOpen&&!(ending&&endingRead)?1:0,Time.unscaledDeltaTime*2.2f);
+                zoomShown=Mathf.MoveTowards(zoomShown,ending||introStep==IntroStep.Reply?EndingZoomShown:PhoneZoomShown,Time.unscaledDeltaTime*.5f);
             }
             float height=Mathf.Min(h-79,641),width=height*.565f;
             float raised=(h-height-24)*.5f, lowered=h-PhonePeek;
@@ -347,7 +361,7 @@ namespace AreYouSure
             float t=Mathf.SmoothStep(0,1,phoneZoom);
             if(t<.001f)return Matrix4x4.identity;
             // At the end of the game a little more of the phone is shown, so the restart button under the messages fits.
-            float shown=ending?EndingZoomShown:PhoneZoomShown;
+            float shown=zoomShown;
             float scale=Mathf.Lerp(1,Mathf.Max(1,h/(shell.height*shown)),t);
             var pivot=new Vector2(shell.center.x,shell.y+shell.height*shown*.5f);
             var target=Vector2.Lerp(pivot,new Vector2(w*.5f,h*.5f),t);
@@ -425,6 +439,7 @@ namespace AreYouSure
                 case IntroStep.Waiting:
                     break;
                 case IntroStep.Arrived:
+                case IntroStep.Reply:
                     if(PhoneNotificationPanelButton(PhoneNotificationPanel(r),Icon.Mail,BrotherName,BrotherText))
                         OpenBrotherChat();
                     break;
@@ -617,6 +632,29 @@ namespace AreYouSure
                 Text(new Rect(r.x+22,r.y+140,r.width-44,30),"Brak wiadomości",Face.System,15,PhoneMuted,false,TextAnchor.MiddleCenter);
                 return;
             }
+            // The messages scroll up under the header when they no longer fit (the ending adds two messages and buttons).
+            float clipTop=r.y+130;
+            var clip=new Rect(r.x,clipTop,r.width,Mathf.Max(0,r.yMax-clipTop));
+            // During the close up only the upper part of the phone is on screen (see PhoneZoom).
+            float shellTop=r.y-7, shellHeight=r.height+14;
+            float visibleBottom=Mathf.Lerp(r.yMax,shellTop+shellHeight*zoomShown,Mathf.SmoothStep(0,1,phoneZoom));
+            float overflow=Mathf.Max(0,chatBottom-(visibleBottom-12));
+            if(Event.current.type==EventType.Repaint)chatOffset=Mathf.MoveTowards(chatOffset,overflow,Time.unscaledDeltaTime*500);
+            GUI.BeginGroup(clip);
+            try
+            {
+                var inner=new Rect(r.x-clip.x,r.y-clip.y-chatOffset,r.width,r.height);
+                float bottom=ChatMessages(inner);
+                chatBottom=bottom-inner.y+r.y;
+            }
+            finally { GUI.EndGroup(); }
+        }
+
+        float chatBottom, chatOffset;
+
+        // The conversation with the brother; returns where it ends.
+        float ChatMessages(Rect r)
+        {
             float localWidth=r.width-46;
             Text(new Rect(r.x+12,r.y+136,r.width-24,24),"Dziś, "+BrotherTime,Face.System,13,PhoneMuted,false,TextAnchor.MiddleCenter);
             float height=Height(BrotherText,localWidth-59,Face.System,ReaderSize(15))+25;
@@ -638,12 +676,36 @@ namespace AreYouSure
                 Text(new Rect(bubble.x,bubble.yMax+8,bubble.width,20),"Kliknij wiadomość, aby ją przeczytać",Face.System,12,PhoneMuted);
                 if(Hit(bubble))ReadBrotherMessage();
             }
-            else if(!ending)Text(new Rect(bubble.x,bubble.yMax+6,bubble.width,20),"Przeczytano",Face.System,12,PhoneMuted);
-            if(ending)EndingBubble(r,bubble.yMax+16,localWidth);
+            else Text(new Rect(bubble.x,bubble.yMax+6,bubble.width,20),"Przeczytano",Face.System,12,PhoneMuted);
+            float below=bubble.yMax+26;
+
+            // The player's reply: first a pulsing button to send it, then the sent message.
+            float replyWidth=localWidth-59;
+            float replyHeight=Height(IntroReplyText,replyWidth-24,Face.System,ReaderSize(15))+25;
+            var reply=new Rect(r.xMax-19-replyWidth,below,replyWidth,replyHeight);
+            if(introStep==IntroStep.Reply)
+            {
+                float pulse=.5f+.5f*Mathf.Sin(Time.unscaledTime*4f);
+                Shape(new Rect(reply.x-4,reply.y-4,reply.width+8,reply.height+8),WithAlpha(PhoneBlue,.2f+.45f*pulse),13);
+                bool overReply=reply.Contains(Event.current.mousePosition);
+                Shape(reply,Color.Lerp(Color.Lerp(PhoneWhite,PhoneBlue,.15f),PhoneBlue,overReply?.55f:.3f*pulse),10);
+                Text(new Rect(reply.x+12,reply.y+9,reply.width-24,reply.height-12),IntroReplyText,Face.System,ReaderSize(15),overReply?Cream:PhoneInk);
+                Text(new Rect(reply.x,reply.yMax+8,reply.width,20),"Kliknij, aby odpowiedzieć",Face.System,12,PhoneMuted,false,TextAnchor.UpperRight);
+                if(Hit(reply))SendIntroReply();
+                return reply.yMax+30;
+            }
+            if(introStep==IntroStep.Done)
+            {
+                Shape(reply,PhoneBlue,10);
+                Text(new Rect(reply.x+12,reply.y+9,reply.width-24,reply.height-12),IntroReplyText,Face.System,ReaderSize(15),Cream);
+                Text(new Rect(reply.x,reply.yMax+6,reply.width,20),"Wysłano",Face.System,12,PhoneMuted,false,TextAnchor.UpperRight);
+                below=reply.yMax+26;
+            }
+            return ending?EndingBubble(r,below,localWidth):below;
         }
 
         // The brother's last message, under the first one. Like in the intro it is read with a click; the game stays over.
-        void EndingBubble(Rect r,float y,float localWidth)
+        float EndingBubble(Rect r,float y,float localWidth)
         {
             float height=Height(BrotherEndText,localWidth-59,Face.System,ReaderSize(15))+25;
             var bubble=new Rect(r.x+19,y,localWidth-29,height);
@@ -666,7 +728,7 @@ namespace AreYouSure
                 }
             }
             else Text(new Rect(bubble.x,bubble.yMax+6,bubble.width,20),"Przeczytano",Face.System,12,PhoneMuted);
-            if(!endingRead)return;
+            if(!endingRead)return bubble.yMax+30;
 
             // The player answers the brother with one of three replies; the round report is written from that moment.
             float y2=bubble.yMax+26;
@@ -691,7 +753,7 @@ namespace AreYouSure
                     }
                     y2=option.yMax+6;
                 }
-                return;
+                return y2;
             }
             float replyHeight=Height(EndingAnswers[endingAnswer],replyWidth-33,Face.System,ReaderSize(15))+25;
             var reply=new Rect(r.xMax-19-replyWidth,y2,replyWidth,replyHeight);
@@ -729,6 +791,7 @@ namespace AreYouSure
                 game.audioRig?.UiTick();
                 game.RequestRestart();
             }
+            return restart.yMax;
         }
 
         void PhoneSocial(Rect r)
