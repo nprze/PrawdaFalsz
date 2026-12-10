@@ -8,7 +8,7 @@ namespace AreYouSure
     public sealed partial class AYSHud
     {
         enum PhonePage { Home, Intro, Notifications, Sms, Feed, TowerStack }
-        enum PcPage { Desktop, Search, SearchPlaceholder, ResearchArchive, WeatherReport, WikiArticle, NewsArticle, NewsIndex, ResearchAuthor, NewsArchive, NewsArchiveEntry, NewsWeather, ScenarioArticle }
+        enum PcPage { Desktop, Search, SearchPlaceholder, ResearchArchive, WeatherReport, WikiArticle, NewsArticle, NewsIndex, ResearchAuthor, NewsArchive, NewsArchiveEntry, NewsWeather }
         AYSStation deviceOpen;
         Vector2 readerScroll;
         int fragment, photographed=-1;

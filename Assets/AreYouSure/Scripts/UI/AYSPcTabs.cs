@@ -191,7 +191,6 @@ namespace AreYouSure
 
         (string label,Icon icon) PcTabLabel(PcBrowserTab tab,AYSBrowserContent content) => tab.page switch
         {
-            PcPage.ScenarioArticle => ("Materiały lokalne",Icon.Paper),
             PcPage.SearchPlaceholder => (tab.result?.site,tab.result?.icon??Icon.Globe),
             PcPage.ResearchArchive or PcPage.WeatherReport or PcPage.ResearchAuthor => (content.research.brand,Icon.Archive),
             PcPage.WikiArticle => (content.WikiArticleFor(tab.result)?.Title,Icon.Globe),
