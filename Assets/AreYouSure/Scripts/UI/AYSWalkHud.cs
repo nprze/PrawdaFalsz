@@ -7,7 +7,7 @@ namespace AreYouSure
         void RoundHud(float w,float h)
         {
             ReadUiSettings();
-            if(game.Station||game.Paused||game.player.Busy)return;
+            if(!game.player.controls||game.player.Busy)return;
             Markers(w,h);
             var focus=new Vector2(w*.5f,h*.5f);
             Shape(new Rect(focus.x-1.6f,focus.y-1.6f,3.2f,3.2f),WithAlpha(Cream,.85f),1.6f);

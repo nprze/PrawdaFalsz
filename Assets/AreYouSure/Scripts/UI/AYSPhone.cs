@@ -10,9 +10,15 @@ namespace AreYouSure
         static readonly Color PhoneWhite=new(.953f,.963f,.969f), PhoneInk=new(.085f,.134f,.174f);
         static readonly Color PhoneBlue=new(.122f,.335f,.447f), PhoneMuted=new(.29f,.36f,.42f);
         static readonly Color PhoneLine=new(.13f,.24f,.31f,.16f);
-        static readonly string[] PhoneNames={"Wiadomości","Krąg","Tower Stack","Powiadomienia"};
-        static readonly Icon[] PhoneIcons={Icon.Mail,Icon.Feed,Icon.Stack,Icon.Bell};
-        static readonly Color[] AppColors={new(.147f,.305f,.38f),new(.25f,.31f,.43f),new(.19f,.34f,.32f),new(.32f,.28f,.36f)};
+        static readonly Color PhoneClockInk=Color32From(210,73,49), PhoneScreen=Color32From(236,245,245);
+        static readonly string[] PhoneNames={"SMS","Krąg","Tower Stack"};
+        static readonly Icon[] PhoneIcons={Icon.Mail,Icon.Feed,Icon.Stack};
+        static readonly int[] PhoneLauncherOrder={2,0,1};
+        // The game icon occupies only this part of the supplied 1920 × 1080 texture.
+        static readonly Rect PhoneGameIconUv=new(476f/1920f,246f/1080f,614f/1920f,620f/1080f);
+        Texture2D phoneStartArt,phoneNotificationArt,phoneBellArt;
+        Texture2D[] phoneAppArt;
+
         // Opening of the game, played out on the phone: START GRY -> the brother's message arrives -> the player reads it.
         enum IntroStep { Start, Waiting, Arrived, Done }
         const string BrotherName="Brat", BrotherTime="18:53";
@@ -62,7 +68,7 @@ namespace AreYouSure
 
         internal void ResetPhoneView()
         {
-            phonePage=PhonePage.Lock;
+            phonePage=PhonePage.Intro;
             phonePhotoStory=null;
             phoneScroll=Vector2.zero;
             introStep=IntroStep.Start;
@@ -82,7 +88,7 @@ namespace AreYouSure
             ending=true;
             endingRead=false;
             introPhone=true;
-            phonePage=PhonePage.Lock;
+            phonePage=PhonePage.Intro;
             phonePageChange=Time.unscaledTime;
             phonePhotoStory=null;
             phoneScroll=Vector2.zero;
@@ -109,14 +115,14 @@ namespace AreYouSure
                 game.audioRig?.UiTick();
                 return true;
             }
-            if(phonePage==PhonePage.Lock)return false;
+            if(phonePage is PhonePage.Home or PhonePage.Intro)return false;
             if(phonePage==PhonePage.Feed && CurrentlySelectedUser)
             {
                 ReturnToPhoneFeed();
                 game.audioRig?.UiTick();
                 return true;
             }
-            GoPhone(phonePage==PhonePage.Home?PhonePage.Lock:PhonePage.Home);
+            GoPhone(PhonePage.Home);
             return true;
         }
         Texture2D[] LoadGif(string path)
@@ -177,9 +183,6 @@ namespace AreYouSure
                     StartPhoneGame();
                     GoPhone(PhonePage.TowerStack);
                     break;
-                case 3:
-                    GoPhone(PhonePage.Notifications);
-                    break;
             }
         }
 
@@ -209,26 +212,30 @@ namespace AreYouSure
             game.FinishIntro();
         }
 
-        internal void ReturnPhoneToLock()
+        internal void OnPhoneClosed() => introPhone=false;
+
+        void ReturnPhoneToHome()
         {
             introPhone=false;
-            phonePage=PhonePage.Lock;
+            phonePage=PhonePage.Home;
             phonePhotoStory=null;
             phoneScroll=Vector2.zero;
         }
+
+        static Rect PhoneCloseRect(Rect shell) => new(shell.xMax+8,shell.y+3,37,35);
 
         void Phone(Rect shell)
         {
             TickIntro();
             bool intro=game.IntroActive;
             var display=new Rect(shell.x+7,shell.y+7,shell.width-14,shell.height-14);
-            bool system=phonePage is PhonePage.Lock or PhonePage.Home or PhonePage.Notifications;
+            bool system=phonePage is PhonePage.Intro or PhonePage.Home or PhonePage.Notifications;
             bool towerTheme=phonePage==PhonePage.TowerStack;
             var ui=PhoneFrame(shell,display,system,towerTheme);
             // During the intro the phone cannot be put away, so it has no close button.
-            if(!intro && QuietButton(new Rect(shell.xMax+8,shell.y+3,37,35),"",Icon.Close,Cream,Petrol))
+            if(!intro && QuietButton(PhoneCloseRect(shell),"",Icon.Close,Cream,Petrol))
             {
-                game.ExitStation();
+                game.ClosePhone();
                 return;
             }
             // Once the message has been read, the phone still in the middle shows how to put it away.
@@ -244,7 +251,7 @@ namespace AreYouSure
                 PhotoDetail(new Rect(display.x+4,display.y+34,display.width-8,display.height-83),Source.Phone);
             else switch(phonePage)
             {
-                case PhonePage.Lock: PhoneLock(display); break;
+                case PhonePage.Intro: PhoneIntro(display); break;
                 case PhonePage.Home: PhoneHome(display); break;
                 case PhonePage.Notifications: PhoneNotifications(display); break;
                 case PhonePage.Sms: PhoneChat(display); break;
@@ -253,13 +260,16 @@ namespace AreYouSure
             }
 
             // During the intro there is nowhere else to go, so the navigation bar has no buttons.
-            if(phonePage!=PhonePage.Lock && !intro)
+            if(!intro)
             {
-                var back=new Rect(display.x+17,display.yMax-40,41,31);
-                var home=new Rect(display.center.x-37,display.yMax-40,74,31);
-                Color hover=WithAlpha(towerTheme?TowerText:system?Cream:PhoneBlue,.17f);
-                if(QuietButton(back,"",Icon.Back,ui,hover))PhoneBack();
-                if(QuietButton(home,"",Icon.Home,ui,hover,phonePage!=PhonePage.Home))GoPhone(PhonePage.Home);
+                if(phonePage!=PhonePage.Home)
+                {
+                    var back=new Rect(display.x+17,display.yMax-40,41,31);
+                    var home=new Rect(display.center.x-37,display.yMax-40,74,31);
+                    Color hover=WithAlpha(ui,.17f);
+                    if(QuietButton(back,"",Icon.Back,ui,hover))PhoneBack();
+                    if(QuietButton(home,"",Icon.Home,ui,hover))GoPhone(PhonePage.Home);
+                }
                 Shape(new Rect(display.center.x-32,display.yMax-7,64,3),WithAlpha(ui,.47f),1.5f);
             }
 
@@ -275,8 +285,8 @@ namespace AreYouSure
             {
                 phoneRaiseFrame=Time.frameCount;
                 phoneRaise=Mathf.MoveTowards(phoneRaise,game.PhoneOpen?1:0,Time.unscaledDeltaTime*4.2f);
-                // The first phone of the game is held in the middle; when it is put away it slides to its usual corner.
-                phoneCenter=Mathf.MoveTowards(phoneCenter,introPhone&&game.PhoneOpen?1:0,Time.unscaledDeltaTime*4.2f);
+                // Move out of the player's line of sight as soon as walking is available.
+                phoneCenter=Mathf.MoveTowards(phoneCenter,game.IntroActive&&game.PhoneOpen?1:0,Time.unscaledDeltaTime*4.2f);
                 // The close up lasts until the brother's message has been read, then the phone eases back to normal size.
                 phoneZoom=Mathf.MoveTowards(phoneZoom,game.IntroActive&&game.PhoneOpen?1:0,Time.unscaledDeltaTime*2.2f);
             }
@@ -289,7 +299,7 @@ namespace AreYouSure
         }
 
         // GUI transform that brings the phone close to the camera during the intro: the upper part of the phone
-        // (lock screen widget, message) fills the screen. Input goes through the same transform, so clicks still land.
+        // (start button, message) fills the screen. Input goes through the same transform, so clicks still land.
         Matrix4x4 PhoneZoom(Rect shell,float w,float h)
         {
             float t=Mathf.SmoothStep(0,1,phoneZoom);
@@ -320,21 +330,22 @@ namespace AreYouSure
             float age=Time.unscaledTime-game.LastPostAt;
             if(age<0||age>FlashTime||phoneRaise>.01f)return;
             float glow=age<.08f?age/.08f:1-(age-.08f)/(FlashTime-.08f);
-            Shape(display,WithAlpha(Cream,.55f*glow),17);
+            Shape(display,WithAlpha(Color.white,.55f*glow),19);
         }
 
         Color PhoneFrame(Rect shell,Rect display,bool system,bool towerTheme=false)
         {
-            Shape(new Rect(shell.x+5,shell.y+7,shell.width,shell.height),new Color(.01f,.019f,.025f,.61f),25);
-            Shape(shell,new Color(.052f,.085f,.108f),24);
-            Shape(display,towerTheme?TowerSurface:system?PhoneInk:PhoneWhite,17);
+            Shape(new Rect(shell.x+4,shell.y+7,shell.width,shell.height),new Color(.01f,.019f,.025f,.56f),27);
+            Shape(shell,Color32From(58,52,54),26);
+            Shape(new Rect(shell.x+2,shell.y+2,shell.width-4,shell.height-4),Color32From(23,22,25),24);
+            Shape(display,towerTheme?TowerSurface:system?PhoneScreen:PhoneWhite,19);
             if(system)
             {
                 if(!phoneBackdrop)phoneBackdrop=Resources.Load<Texture2D>("AYS07/PhoneWallpaper");
-                if(phoneBackdrop)GUI.DrawTexture(new Rect(display.x+2,display.y+14,display.width-4,display.height-28),phoneBackdrop,ScaleMode.StretchToFill);
+                if(phoneBackdrop)GUI.DrawTexture(display,phoneBackdrop,ScaleMode.StretchToFill,true,0,Color.white,0,19);
             }
-            var ui=towerTheme?TowerText:system?Cream:PhoneInk;
-            Shape(new Rect(display.center.x-33,display.y+7,66,8),new Color(.039f,.055f,.066f),5);
+            var ui=towerTheme?TowerText:PhoneInk;
+            Shape(new Rect(display.center.x-26,display.y+7,52,8),Color32From(24,22,25),4);
             Text(new Rect(display.x+17,display.y+8,78,25),"18:53",Face.System,13,ui,true);
             var battery=new Rect(display.xMax-43,display.y+14,23,10);
             Stroke(battery,ui,1);
@@ -349,15 +360,15 @@ namespace AreYouSure
         {
             var display=new Rect(shell.x+7,shell.y+7,shell.width-14,shell.height-14);
             PhoneFrame(shell,display,true);
-            Text(new Rect(display.x,display.y+34,display.width,40),TimerText,Face.System,30,Cream,true,TextAnchor.MiddleCenter);
+            Text(new Rect(display.x,display.y+34,display.width,40),TimerText,Face.System,30,PhoneClockInk,true,TextAnchor.MiddleCenter);
             PostFlash(display);
             if(showHints&&phoneRaise<.01f)Key(new Rect(shell.x-66,shell.y+12,57,22),"Spacja",Cream);
         }
 
-        void PhoneLock(Rect r)
+        void PhoneIntro(Rect r)
         {
-            Text(new Rect(r.x+15,r.y+62,r.width-30,39),"5 grudnia",Face.System,22,Cream,false,TextAnchor.MiddleCenter);
-            Text(new Rect(r.x+10,r.y+93,r.width-20,99),"18:53",Face.System,69,Cream,true,TextAnchor.MiddleCenter);
+            Text(new Rect(r.x+15,r.y+62,r.width-30,39),"5 grudnia",Face.System,22,PhoneClockInk,false,TextAnchor.MiddleCenter);
+            Text(new Rect(r.x+10,r.y+93,r.width-20,99),"18:53",Face.System,69,PhoneClockInk,true,TextAnchor.MiddleCenter);
             var panel=new Rect(r.x+18,r.y+213,r.width-36,65);
             if(ending)
             {
@@ -366,30 +377,21 @@ namespace AreYouSure
             }
             else switch(introStep)
             {
-                // The widget that normally holds notifications starts the game; it is the only thing that can be pressed.
                 case IntroStep.Start:
-                    LockWidget(panel,Icon.Forward,"START GRY","Kliknij, aby zacząć",true);
-                    if(Hit(panel))StartIntro();
+                    if(PhoneStartButton(r))StartIntro();
                     break;
                 case IntroStep.Waiting:
                     break;
                 case IntroStep.Arrived:
-                    LockWidget(panel,Icon.Mail,BrotherName,BrotherText,true);
-                    if(Hit(panel))OpenBrotherChat();
+                    if(PhoneNotificationPanelButton(PhoneNotificationPanel(r),Icon.Mail,BrotherName,BrotherText))
+                        OpenBrotherChat();
                     break;
-                default:
-                    int newPosts=game.NewPostsSinceFeedOpened;
-                    LockWidget(panel,Icon.Bell,"Powiadomienia",newPosts>0?$"{FeedAppName}: {NewPostsText(newPosts)}":"Brak nowych powiadomień",false);
-                    if(Hit(panel))GoPhone(PhonePage.Notifications);
-                    break;
+                // Previous unlock button for IntroStep.Done. The phone now opens on Home.
+                // var unlock=new Rect(r.center.x-82,r.yMax-56,164,34);
+                // Shape(unlock,WithAlpha(Color.white,.72f),17);
+                // if(QuietButton(unlock,"Odblokuj",Icon.Home,PhoneInk,WithAlpha(PhoneInk,.12f)))GoPhone(PhonePage.Home);
             }
-            if(!game.IntroActive)
-            {
-                var unlock=new Rect(r.center.x-82,r.yMax-89,164,43);
-                Shape(unlock,WithAlpha(PhoneInk,.78f),8);
-                if(QuietButton(unlock,"Odblokuj",Icon.Home,Cream,PhoneBlue))GoPhone(PhonePage.Home);
-            }
-            Shape(new Rect(r.center.x-32,r.yMax-8,64,3),WithAlpha(Cream,.66f),1.5f);
+            Shape(new Rect(r.center.x-32,r.yMax-8,64,3),WithAlpha(PhoneInk,.47f),1.5f);
         }
 
         void LockWidget(Rect panel,Icon icon,string title,string detail,bool highlight)
@@ -403,22 +405,104 @@ namespace AreYouSure
             Text(new Rect(panel.x+49,panel.y+35,panel.width-57,21),detail,Face.System,13,Pale);
         }
 
+        bool PhoneStartButton(Rect r)
+        {
+            if(!phoneStartArt)phoneStartArt=Resources.Load<Texture2D>("AYS07/PhoneStart");
+            float width=r.width*.79f;
+            var start=new Rect(r.center.x-width*.5f,r.y+r.height*.37f,width,width*295f/864f);
+            if(phoneStartArt)
+                GUI.DrawTexture(start,phoneStartArt,ScaleMode.ScaleToFit);
+            else Shape(start,Color32From(255,136,68),start.height*.5f);
+            bool hover=GUI.enabled&&start.Contains(Event.current.mousePosition);
+            Text(start,"START GRY",Face.System,hover?34:32,PhoneInk,false,TextAnchor.MiddleCenter);
+            return Hit(start);
+        }
+
+        static Rect PhoneNotificationPanel(Rect r)
+        {
+            float width=r.width*.78f;
+            return new Rect(r.center.x-width*.5f,r.y+r.height*.37f,width,width*334f/845f);
+        }
+
+        bool PhoneNotificationPanelButton(Rect panel,Icon icon,string title,string detail)
+        {
+            DrawPhoneNotification(panel);
+            Color ink=GUI.enabled&&panel.Contains(Event.current.mousePosition)?Color32From(195,54,30):PhoneInk;
+            Glyph(icon,new Rect(panel.x+14,panel.y+13,23,23),ink);
+            Text(new Rect(panel.x+47,panel.y+10,panel.width-62,22),title,Face.System,17,PhoneInk,true);
+            Text(new Rect(panel.x+47,panel.y+33,panel.width-62,panel.height-48),detail,Face.System,13,PhoneInk);
+            return Hit(panel);
+        }
+
+        void DrawPhoneNotificationShortcut(Rect r)
+        {
+            int newPosts=game.NewPostsSinceFeedOpened;
+            string detail=newPosts>0?$"{FeedAppName}: {NewPostsText(newPosts)}":"Brak nowych powiadomień";
+            if(PhoneNotificationPanelButton(PhoneNotificationPanel(r),Icon.Bell,"Powiadomienia",detail))
+                GoPhone(PhonePage.Notifications);
+        }
+
         void PhoneHome(Rect r)
         {
-            Text(new Rect(r.x+25,r.y+70,r.width-50,25),"5 grudnia",Face.System,16,Pale,true);
-            Text(new Rect(r.x+25,r.y+96,r.width-50,75),"18:53",Face.System,57,Cream);
-            float bottom=r.yMax-218,width=(r.width-46)*.5f;
-            for(int i=0;i<4;i++)
+            PhoneLauncherHeader(r,true);
+            DrawPhoneNotificationShortcut(r);
+            DrawPhoneLauncher(r);
+        }
+
+        void PhoneLauncherHeader(Rect r,bool showNotifications)
+        {
+            float top=r.y+r.height*.12f;
+            float dateCenter=showNotifications?r.center.x-14:r.center.x;
+            Text(new Rect(dateCenter-54,top,108,25),"5 grudnia",Face.System,18,PhoneClockInk,false,TextAnchor.MiddleCenter);
+            if(showNotifications)
             {
-                var cell=new Rect(r.x+20+(i%2)*(width+6),bottom+i/2*78,width,74);
-                var tile=new Rect(cell.center.x-23,cell.y+2,46,46);
-                Shape(tile,cell.Contains(Event.current.mousePosition)?Color.Lerp(AppColors[i],Cream,.15f):AppColors[i],10);
-                Glyph(PhoneIcons[i],new Rect(tile.x+10,tile.y+10,26,26),Cream);
-                Text(new Rect(cell.x,cell.y+51,width,20),PhoneNames[i],Face.System,14,Cream,true,TextAnchor.MiddleCenter);
-                if(i==0&&BrotherArrived&&!BrotherRead)Shape(new Rect(tile.xMax-10,tile.y+3,7,7),new Color(.96f,.71f,.4f),3.5f);
-                if(i==3)CountBadge(tile,NotificationCount);
-                if(Hit(cell))OpenPhoneApp(i);
+                var bell=new Rect(r.center.x+34,top,28,24);
+                if(!phoneBellArt)phoneBellArt=Resources.Load<Texture2D>("AYS07/PhoneBellIcon");
+                var icon=new Rect(bell.x+4,bell.y+3,16,18);
+                if(GUI.enabled&&bell.Contains(Event.current.mousePosition))Shape(bell,WithAlpha(PhoneInk,.10f),5);
+                if(phoneBellArt)GUI.DrawTexture(icon,phoneBellArt,ScaleMode.ScaleToFit);
+                else Glyph(Icon.Bell,icon,PhoneInk);
+                CountBadge(bell,NotificationCount);
+                if(Hit(bell))GoPhone(PhonePage.Notifications);
             }
+            Text(new Rect(r.x+12,top+23,r.width-24,85),"18:53",Face.Mono,65,PhoneClockInk,false,TextAnchor.MiddleCenter);
+        }
+
+        void DrawPhoneLauncher(Rect r)
+        {
+            phoneAppArt??=new[]{
+                Resources.Load<Texture2D>("AYS07/PhoneMessagesIcon"),
+                Resources.Load<Texture2D>("AYS07/PhoneCircleIcon"),
+                Resources.Load<Texture2D>("AYS07/PhoneGameIcon")
+            };
+            const float gap=13;
+            float tileSize=(r.width-68-2*gap)/3;
+            float left=r.center.x-(3*tileSize+2*gap)*.5f;
+            for(int slot=0;slot<PhoneLauncherOrder.Length;slot++)
+            {
+                int app=PhoneLauncherOrder[slot];
+                var tile=new Rect(left+slot*(tileSize+gap),r.y+r.height*.72f,tileSize,tileSize);
+                var cell=new Rect(tile.x,tile.y,tile.width,tile.height+24);
+                bool hover=GUI.enabled&&cell.Contains(Event.current.mousePosition);
+                Shape(tile,PhoneInk,14);
+                Shape(new Rect(tile.x+1.5f,tile.y+1.5f,tile.width-3,tile.height-3),
+                    hover?Color.white:PhoneScreen,12.5f);
+                var icon=new Rect(tile.x+12,tile.y+12,tile.width-24,tile.height-24);
+                if(!phoneAppArt[app])Glyph(PhoneIcons[app],icon,PhoneInk);
+                else if(app==2)GUI.DrawTextureWithTexCoords(icon,phoneAppArt[app],PhoneGameIconUv);
+                else GUI.DrawTexture(icon,phoneAppArt[app],ScaleMode.ScaleToFit);
+                Text(new Rect(tile.x-4,tile.yMax+4,tile.width+8,20),PhoneNames[app],Face.System,14,PhoneInk,false,TextAnchor.MiddleCenter);
+                if(app==0&&BrotherArrived&&!BrotherRead)
+                    Shape(new Rect(tile.xMax-13,tile.y+6,7,7),Color32From(226,72,44),3.5f);
+                if(Hit(cell))OpenPhoneApp(app);
+            }
+        }
+
+        void DrawPhoneNotification(Rect bubble)
+        {
+            if(!phoneNotificationArt)phoneNotificationArt=Resources.Load<Texture2D>("AYS07/PhoneNotification");
+            if(phoneNotificationArt)GUI.DrawTexture(bubble,phoneNotificationArt,ScaleMode.StretchToFill);
+            else Shape(bubble,Color32From(249,183,158),10);
         }
 
         const string FeedAppName="Krąg";
@@ -444,7 +528,7 @@ namespace AreYouSure
 
         void PhoneNotifications(Rect r)
         {
-            Text(new Rect(r.x+22,r.y+64,r.width-44,46),"Powiadomienia",Face.System,26,Cream,true);
+            Text(new Rect(r.x+22,r.y+64,r.width-44,46),"Powiadomienia",Face.System,26,PhoneInk,true);
             float y=r.y+132;
             int newPosts=game.NewPostsSinceFeedOpened;
             if(newPosts>0)
@@ -459,7 +543,7 @@ namespace AreYouSure
                 if(NotificationLine(new Rect(r.x+18,y,r.width-36,72),Icon.Mail,BrotherName,BrotherText))OpenBrotherChat();
                 y+=80;
             }
-            if(y==r.y+132)Text(new Rect(r.x+22,y,r.width-44,30),"Brak powiadomień",Face.System,15,Pale);
+            if(y==r.y+132)Text(new Rect(r.x+22,y,r.width-44,30),"Brak powiadomień",Face.System,15,PhoneMuted);
         }
 
         bool NotificationLine(Rect line,Icon icon,string title,string detail)

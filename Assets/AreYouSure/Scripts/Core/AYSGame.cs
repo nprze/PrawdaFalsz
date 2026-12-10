@@ -36,6 +36,8 @@ namespace AreYouSure
         bool feedRunning;
         public ScenarioRound Round { get; private set; }
         public AYSStation Station { get; private set; }
+        public bool PhoneOpen { get; private set; }
+        public AYSStation BehindPhone => PhoneOpen ? Station : null;
         public bool Paused { get; private set; }
         public int Channel { get; private set; }
         public float Frequency { get; private set; }
@@ -62,9 +64,8 @@ namespace AreYouSure
         ScenarioData database;
         int[] lastChannel;
         AYSHud hud;
-        AYSStation phone,behindPhone;
+        AYSStation phone;
         public AYSTelevision television { get; private set; }
-        int behindChannel;
 
         void Awake()
         {
@@ -91,12 +92,13 @@ namespace AreYouSure
 
         public void ResetRound(int seed)
         {
-            Station=null; behindPhone=null; Paused=false; Channel=0;
+            Station=null; PhoneOpen=false; Paused=false; Channel=0;
             lastChannel=new int[6];
             Round=new ScenarioRound(database,seed);
             if(hud)
             {
                 hud.ResetPcPageTimes();
+                hud.ResetPcBrowser();
                 hud.ResetMediaExposure();
                 hud.ResetPhoneView();
             }
@@ -134,8 +136,7 @@ namespace AreYouSure
             if(hud)hud.StopMediaExposure();
             GUIUtility.hotControl=0;
             GUIUtility.keyboardControl=0;
-            var device=PhoneOpen?behindPhone:Station;
-            behindPhone=null;
+            var device=Station;
             Station=null;
             if(device)
             {
@@ -186,6 +187,10 @@ namespace AreYouSure
                 }
                 // During the intro Esc only opens the pause menu; it never leaves or navigates the phone.
                 else if(IntroActive)SetPause(true);
+                else if(PhoneOpen)
+                {
+                    if(!hud || !hud.PhoneBack())ClosePhone();
+                }
                 else if(Station && (Station.source!=Source.Computer || !hud || !hud.PcBrowserVisible))
                 {
                     if(!hud || !hud.DeviceBack())ExitStation();
@@ -194,26 +199,19 @@ namespace AreYouSure
             }
             // Until the intro is over the phone (drawn by the HUD) is the only thing that reacts.
             if(IntroActive) return;
-            // Space raises / puts away the phone. It is left alone while text is being typed, and in a conversation
-            // at the window, where Space moves the dialogue on (AYSSpeech).
-            bool windowTalk=Station && !PhoneOpen && Station.source==Source.Window;
-            if(k.spaceKey.wasPressedThisFrame && !Paused && !player.Busy && !windowTalk && GUIUtility.keyboardControl==0)
+            if(Paused || player.Busy || GUIUtility.keyboardControl!=0)return;
+            // Space closes the phone first. With the phone put away it can advance a window conversation.
+            if(k.spaceKey.wasPressedThisFrame)
             {
-                if(PhoneOpen)ExitStation();
+                if(PhoneOpen)ClosePhone();
+                else if(Station && Station.source==Source.Window)hud?.AdvanceWindow(1);
                 else OpenPhone();
             }
-            // E puts down the device in use; it does nothing while the phone is up or text is being typed.
-            if(k.eKey.wasPressedThisFrame && !Paused && Station && !PhoneOpen && !player.Busy &&
-               GUIUtility.keyboardControl==0)ExitStation();
-            else if(k.eKey.wasPressedThisFrame && !Paused && !Station && !player.Busy)
+            if(k.eKey.wasPressedThisFrame)
             {
-                if(player.HoveredDoor)player.HoveredDoor.Toggle();
+                if(Station)ExitStation();
+                else if(player.HoveredDoor)player.HoveredDoor.Toggle();
                 else TryStation(player.Hovered);
-            }
-            if(Station && !Paused && Station.source==Source.Radio && Mouse.current!=null)
-            {
-                float scroll=Mouse.current.scroll.ReadValue().y;
-                if(Mathf.Abs(scroll)>.1f)SetFrequency(Frequency+Mathf.Sign(scroll)*.2f);
             }
             if(Station && !Paused && !player.Busy)
             {
@@ -249,10 +247,11 @@ namespace AreYouSure
         void UpdateInputMode()
         {
             if(!player)return;
-            var walking=!Station && !Paused && !Reviewing;
+            var walking=!Station && !IntroActive && !Paused && !Reviewing;
             player.controls=walking;
-            Cursor.lockState=walking?CursorLockMode.Locked:CursorLockMode.None;
-            Cursor.visible=!walking;
+            bool lockCursor=walking&&!PhoneOpen;
+            Cursor.lockState=lockCursor?CursorLockMode.Locked:CursorLockMode.None;
+            Cursor.visible=!lockCursor;
         }
 
         void ResetFeed()
@@ -305,35 +304,30 @@ namespace AreYouSure
             Paused=value;
             UpdateInputMode();
         }
-        public bool PhoneOpen => Station && Station==phone;
-        // The device the player was using when the phone was raised; it is resumed when the phone is put away.
-        public AYSStation BehindPhone => PhoneOpen ? behindPhone : null;
-
-        // Runs draw as if the device behind the phone were the one in use, then puts the phone back.
-        internal void AsBehindPhone(Action draw)
-        {
-            if(!BehindPhone)return;
-            var station=Station;
-            int channel=Channel;
-            Station=behindPhone;Channel=behindChannel;
-            try { draw(); }
-            finally { Station=station;Channel=channel; }
-        }
-
-        // The phone is carried by the player: Space raises it without moving the camera.
-        // It takes priority over a device in use, which is only paused, not left.
         public bool OpenPhone()
         {
             if(!phone || PhoneOpen || Paused)return false;
             if(hud)hud.StopMediaExposure();
             GUIUtility.hotControl=0;
             GUIUtility.keyboardControl=0;
-            behindPhone=Station;
-            behindChannel=Channel;
-            Station=phone;
-            SelectChannel(lastChannel[(int)Source.Phone]);
+            PhoneOpen=true;
+            audioRig.UI(Source.Phone);
             UpdateInputMode();
             return true;
+        }
+
+        internal void ClosePhone()
+        {
+            if(!PhoneOpen || IntroActive)return;
+            if(hud)hud.StopMediaExposure();
+            audioRig.UiTick(.56f);
+            GUIUtility.hotControl=0;
+            GUIUtility.keyboardControl=0;
+            PhoneOpen=false;
+            if(hud)hud.OnPhoneClosed();
+            // The first time the phone is put away after the intro, the feed clock is set going.
+            if(!feedRunning && feedStartIn<0)feedStartIn=FeedStartDelay;
+            UpdateInputMode();
         }
 
         // The phone no longer lies in the room, so its model and interaction trigger are switched off.
@@ -350,7 +344,7 @@ namespace AreYouSure
 
         public bool TryStation(AYSStation target)
         {
-            if(!target || target==phone || Station || Paused || !player.BeginStation(target))return false;
+            if(!target || target==phone || Station || IntroActive || Paused || !player.BeginStation(target))return false;
             Station=target;
             SelectChannel(lastChannel[(int)Station.source]);
             UpdateInputMode();
@@ -359,21 +353,14 @@ namespace AreYouSure
         public void ExitStation()
         {
             if(!Station || IntroActive)return;
-            if(hud)hud.StopMediaExposure();
+            if(hud)
+            {
+                hud.StopMediaExposure();
+                if(Station.source==Source.Computer)hud.StopPcPageTiming();
+            }
             audioRig.UiTick(.56f);
             GUIUtility.hotControl=0;
             GUIUtility.keyboardControl=0;
-            if(PhoneOpen)
-            {
-                Station=behindPhone;
-                behindPhone=null;
-                if(Station)Channel=behindChannel;
-                if(hud)hud.ReturnPhoneToLock();
-                // The first time the phone is put away after the intro, the feed clock is set going.
-                if(!feedRunning && feedStartIn<0)feedStartIn=FeedStartDelay;
-                UpdateInputMode();
-                return;
-            }
             audioRig.Tune(0);
             Station=null;
             player.Return();
@@ -390,7 +377,6 @@ namespace AreYouSure
             {
                 Frequency=Frequencies[Channel];Station.Tune(Frequency);audioRig.Tune(0);
             }
-            // The phone has no scenario material any more (its messages are drawn by the HUD), so its story is null.
             var story=Round.Get(Station.source,Channel);
             if(story!=null)
             {

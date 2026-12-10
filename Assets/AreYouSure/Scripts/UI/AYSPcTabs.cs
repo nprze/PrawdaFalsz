@@ -11,9 +11,10 @@ namespace AreYouSure
             public int channel;
             public AYSBrowserSearchResult result;
             public AYSBrowserArticle article;
-            public readonly Stack<(PcPage page,int channel,AYSBrowserSearchResult result,AYSBrowserArticle article,Vector2 articleScroll)> back=new();
-            public readonly Stack<(PcPage page,int channel,AYSBrowserSearchResult result,AYSBrowserArticle article,Vector2 articleScroll)> forward=new();
-            public Vector2 searchScroll, researchScroll, wikiScroll, newsScroll, newsIndexScroll, articleScroll, atlasScroll;
+            public AYSResearchAuthor researchAuthor;
+            public readonly Stack<(PcPage page,int channel,AYSBrowserSearchResult result,AYSBrowserArticle article,Vector2 articleScroll,AYSResearchAuthor researchAuthor)> back=new();
+            public readonly Stack<(PcPage page,int channel,AYSBrowserSearchResult result,AYSBrowserArticle article,Vector2 articleScroll,AYSResearchAuthor researchAuthor)> forward=new();
+            public Vector2 searchScroll, researchScroll, newsScroll, newsIndexScroll, articleScroll;
             public string researchQuery, researchFilter;
             public bool focusResearchQuery;
         }
@@ -24,7 +25,7 @@ namespace AreYouSure
         PcPage pcPage=>ActivePcTab?.page??PcPage.Desktop;
         bool CanPcGoBack=>ActivePcTab is { } tab&&tab.page!=PcPage.Search&&tab.back.Count>0;
 
-        void ResetPcBrowser()
+        internal void ResetPcBrowser()
         {
             pcTabs.Clear();
             pcTabIndex=-1;
@@ -32,9 +33,9 @@ namespace AreYouSure
             pcBrowserMinimized=false;
         }
 
-        void AddPcTab(PcPage page,int channel,AYSBrowserSearchResult result=null,AYSBrowserArticle article=null)
+        void AddPcTab(PcPage page,int channel,AYSBrowserSearchResult result=null,AYSBrowserArticle article=null,AYSResearchAuthor author=null)
         {
-            pcTabs.Add(new PcBrowserTab { page=page,channel=channel,result=result,article=article });
+            pcTabs.Add(new PcBrowserTab { page=page,channel=channel,result=result,article=article,researchAuthor=author });
             pcFirstVisibleTab=pcTabs.Count-1;
             SelectPcTab(pcTabs.Count-1);
         }
@@ -66,7 +67,7 @@ namespace AreYouSure
             if(index<pcFirstVisibleTab)pcFirstVisibleTab--;
         }
 
-        void GoPc(PcPage page,int channel,AYSBrowserSearchResult result=null,AYSBrowserArticle article=null)
+        void GoPc(PcPage page,int channel,AYSBrowserSearchResult result=null,AYSBrowserArticle article=null,AYSResearchAuthor author=null)
         {
             if(page==PcPage.Desktop)
             {
@@ -76,12 +77,12 @@ namespace AreYouSure
             }
             if(ActivePcTab is not { } tab)
             {
-                AddPcTab(page,channel,result,article);
+                AddPcTab(page,channel,result,article,author);
                 return;
             }
             pcBrowserMinimized=false;
-            if(page==tab.page&&channel==game.Channel&&result==tab.result&&article==tab.article)return;
-            tab.back.Push((tab.page,game.Channel,tab.result,tab.article,tab.articleScroll));
+            if(page==tab.page&&channel==game.Channel&&result==tab.result&&article==tab.article&&author==tab.researchAuthor)return;
+            tab.back.Push((tab.page,game.Channel,tab.result,tab.article,tab.articleScroll,tab.researchAuthor));
             tab.forward.Clear();
             if(game.Channel!=channel)game.SelectChannel(channel);
             tab.page=page;
@@ -89,6 +90,7 @@ namespace AreYouSure
             tab.result=result;
             tab.article=article;
             tab.articleScroll=Vector2.zero;
+            tab.researchAuthor=author;
             ChangedView();
         }
 
@@ -99,7 +101,7 @@ namespace AreYouSure
             var from=direction<0?tab.back:tab.forward;
             var to=direction<0?tab.forward:tab.back;
             if(from.Count==0||(direction<0&&!CanPcGoBack))return false;
-            to.Push((tab.page,game.Channel,tab.result,tab.article,tab.articleScroll));
+            to.Push((tab.page,game.Channel,tab.result,tab.article,tab.articleScroll,tab.researchAuthor));
             var target=from.Pop();
             if(game.Channel!=target.channel)game.SelectChannel(target.channel);
             tab.page=target.page;
@@ -107,6 +109,7 @@ namespace AreYouSure
             tab.result=target.result;
             tab.article=target.article;
             tab.articleScroll=target.articleScroll;
+            tab.researchAuthor=target.researchAuthor;
             ChangedView();
             return true;
         }
@@ -187,10 +190,9 @@ namespace AreYouSure
         (string label,Icon icon) PcTabLabel(PcBrowserTab tab,AYSBrowserContent content) => tab.page switch
         {
             PcPage.SearchPlaceholder => (tab.result?.site,tab.result?.icon??Icon.Globe),
-            PcPage.ResearchArchive or PcPage.WeatherReport => (content.research.brand,Icon.Archive),
-            PcPage.WikiArticle => (content.wiki.brand,Icon.Globe),
+            PcPage.ResearchArchive or PcPage.WeatherReport or PcPage.ResearchAuthor => (content.research.brand,Icon.Archive),
+            PcPage.WikiArticle => (content.WikiArticleFor(tab.result)?.Title,Icon.Globe),
             PcPage.NewsIndex or PcPage.NewsArticle => (content.news?.brand,Icon.Feed),
-            PcPage.AtlasIndex or PcPage.AtlasArticle => (content.atlas?.brand,Icon.Globe),
             _ => (content.searchTab,Icon.Search)
         };
     }

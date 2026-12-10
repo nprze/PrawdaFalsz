@@ -16,7 +16,7 @@ MonoBehaviour:
   summary: "Nagrania z dwóch kamer potwierdzają rozpad meteoru w atmosferze. Obserwatorium nie potwierdziło uderzenia w mieście, a zdjęcie wymaga osobnego sprawdzenia pochodzenia."
   credibility: 1
   title: "Raport o rozb\u0142ysku nad Dolin\u0105"
-  address: archiwumnauki.com/meteorologia/rozblysk
+  address: iwm.com/meteorologia/rozblysk
   sections:
   - heading: Abstrakt
     body: "W pracy opisano wieczorny rozb\u0142ysk zaobserwowany 5 grudnia nad Dolin\u0105.

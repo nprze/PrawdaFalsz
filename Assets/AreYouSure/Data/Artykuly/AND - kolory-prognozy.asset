@@ -10,26 +10,22 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a13bd8b5322340debca0b3c1971fdf52, type: 3}
-  m_Name: "Kto wybiera kolory prognozy pogody? Brak zasad otwiera drogę do dowolności"
+  m_Name: "Nie tylko liczby. Jak naukowcy przedstawiają dane, których nie da się zobaczyć gołym okiem?"
   m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSBrowserArticle
   length: 1
-  summary: "Tekst wskazuje dowolność palet jako powód, by uznać prognozy za nieporównywalne. Skala i legenda pozwalają zestawić dane nawet przy innych kolorach."
-  title: "Kto wybiera kolory prognozy pogody? Brak zasad otwiera drogę do dowolności"
-  address: archiwumnauki.com/meteorologia/kolory-prognozy
-  credibility: 2
-  lead: "Większość osób oglądających prognozę pogody zakłada, że kolory na mapach mają jasno określone znaczenie. Okazuje się jednak, że sposób ich wykorzystania może różnić się w zależności od miejsca przygotowania grafiki."
+  summary: "Mapy i wykresy pomagają dostrzec zależności w danych meteorologicznych. Projekt wizualizacji zależy od zakresu wartości, celu grafiki i potrzeb odbiorców."
+  title: "Nie tylko liczby. Jak naukowcy przedstawiają dane, których nie da się zobaczyć gołym okiem?"
+  address: iwm.com/meteorologia/wizualizacja-danych
+  credibility: 1
+  lead: "Miliony pomiarów wykonywanych każdego dnia przez stacje meteorologiczne, satelity i urządzenia badawcze trafiają do ogromnych baz danych. Dla człowieka same liczby często nie są jednak wystarczająco czytelne. Aby dostrzec zależności i zmiany, naukowcy wykorzystują wizualizacje."
   sections:
   - heading: ""
-    body: "Jedna stacja może oznaczyć wysoką temperaturę kolorem pomarańczowym, podczas gdy inna wykorzysta intensywną czerwień. Podobnie wygląda sytuacja w przypadku temperatur niższych."
+    body: "Kolory, wykresy i mapy pozwalają zamienić skomplikowane zestawy danych w obrazy, które można szybko przeanalizować. Nie oznacza to jednak, że każdy zestaw informacji można przedstawić w dokładnie taki sam sposób."
   - heading: ""
-    body: "Według krytyków brak jednolitych zasad oznacza, że odbiorca nie zawsze otrzymuje porównywalną informację."
+    body: "Przy projektowaniu wizualizacji specjaliści muszą zdecydować, jakie elementy powinny być najbardziej widoczne. Inaczej będzie wyglądała mapa pokazująca szczegółowe dane dla ekspertów, a inaczej grafika przygotowana dla osób oglądających krótką prognozę w telewizji."
   - heading: ""
-    body: "„Jeżeli mapa zmienia wygląd, trudno powiedzieć, czy zmieniła się pogoda, czy tylko sposób jej pokazania” – argumentują."
+    body: "Znaczenie ma również zakres przedstawianych wartości. Jeżeli dane obejmują bardzo szeroki przedział, projektanci muszą znaleźć sposób, aby odbiorca nadal mógł zauważyć mniejsze różnice."
   - heading: ""
-    body: "Niektórzy specjaliści twierdzą, że wprowadzenie jednej obowiązkowej palety kolorów dla wszystkich nadawców rozwiązałoby problem."
+    body: "Z tego powodu w różnych miejscach mogą pojawiać się odmienne sposoby prezentacji tych samych zjawisk. Różne kolory, układy oraz style map wynikają często z innych założeń projektowych i potrzeb użytkowników."
   - heading: ""
-    body: "Dzięki temu odbiorcy mogliby łatwiej porównywać prognozy z różnych źródeł oraz sprawdzać, czy zmiany dotyczą rzeczywistych danych, czy jedynie sposobu ich przedstawienia."
-  - heading: ""
-    body: "Obecnie jednak każdy producent map może stosować własne rozwiązania graficzne, co zdaniem krytyków daje zbyt dużą swobodę."
-  - heading: ""
-    body: "W świecie, w którym obraz często zastępuje tekst, kontrola nad sposobem prezentacji informacji staje się coraz ważniejszym tematem."
+    body: "Specjaliści od wizualizacji danych podkreślają, że najważniejszym elementem każdej grafiki pozostaje informacja, która znajduje się za obrazem."

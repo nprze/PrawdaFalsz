@@ -14,6 +14,7 @@ namespace AreYouSure
         readonly Dictionary<(Face,int,Color,bool,TextAnchor,bool),GUIStyle> styles=new();
         Font[] fonts;
         Vector2Int windowedSize;
+        bool? phoneHasPointerPress;
         static float HudScale=>Mathf.Min(Screen.width/1280f,Screen.height/720f);
 
         static Color Color32From(byte red,byte green,byte blue)=>new Color32(red,green,blue,255);
@@ -44,8 +45,9 @@ namespace AreYouSure
         void OnDisable()
         {
             StopMediaExposure();
+            StopPcPageTiming();
             ReleasePhoneGame();
-            if(phonePage==PhonePage.TowerStack)ReturnPhoneToLock();
+            if(phonePage==PhonePage.TowerStack)ReturnPhoneToHome();
         }
 
         void OnDestroy()
@@ -95,19 +97,7 @@ namespace AreYouSure
             try
             {
                 RoundHud(w,h);
-                if(game.PhoneOpen)
-                {
-                    if(game.BehindPhone)DrawDeviceBehindPhone(w,h);
-                    var scaled=GUI.matrix;
-                    GUI.matrix=scaled*PhoneZoom(phone,w,h);
-                    try { Phone(phone); }
-                    finally { GUI.matrix=scaled; }
-                }
-                else
-                {
-                    if(game.Station && !game.player.Busy)ShowDevice(w,h);
-                    PhoneAtRest(phone);
-                }
+                DrawDevices(w,h,phone,input);
             }
             finally
             {
@@ -125,19 +115,59 @@ namespace AreYouSure
             else accessOpen=false;
         }
 
-        void DrawDeviceBehindPhone(float w,float h)
+        void DrawDevices(float w,float h,Rect phone,Event input)
         {
-            var input=Event.current;
+            bool showStation=game.Station&&!game.player.Busy;
+            if(!game.PhoneOpen)
+            {
+                phoneHasPointerPress=null;
+                if(showStation)ShowDevice(w,h);
+                PhoneAtRest(phone);
+                return;
+            }
+
+            if(game.Paused)phoneHasPointerPress=null;
+            var type=input.type;
+            bool pointerEvent=input.isMouse||type==EventType.ScrollWheel;
+            var zoom=PhoneZoom(phone,w,h);
+            Vector2 point=zoom.inverse.MultiplyPoint3x4(input.mousePosition);
+            bool overPhone=phone.Contains(point)||(!game.IntroActive&&PhoneCloseRect(phone).Contains(point));
+            if(type==EventType.MouseDown)phoneHasPointerPress=overPhone;
+            // A drag and its release stay with the interface where the press began.
+            bool routeToPhone=type is EventType.MouseDrag or EventType.MouseUp
+                ? (phoneHasPointerPress??overPhone) : overPhone;
+
+            if(showStation)
+            {
+                if(routeToPhone)DrawStationUnderPointer(w,h,input,pointerEvent);
+                else ShowDevice(w,h);
+            }
+
+            var scaled=GUI.matrix;
+            var typeAfterStation=input.type;
+            if(pointerEvent&&!routeToPhone)input.type=EventType.Ignore;
+            GUI.matrix=scaled*zoom;
+            try { Phone(phone); }
+            finally
+            {
+                GUI.matrix=scaled;
+                if(pointerEvent&&!routeToPhone)input.type=typeAfterStation;
+                if(type==EventType.MouseUp)phoneHasPointerPress=null;
+            }
+        }
+
+        void DrawStationUnderPointer(float w,float h,Event input,bool pointerEvent)
+        {
             var type=input.type;
             var pointer=input.mousePosition;
-            bool blockInput=type!=EventType.Layout && type!=EventType.Repaint;
-            if(blockInput)input.type=EventType.Ignore;
+            if(pointerEvent)input.type=EventType.Ignore;
+            // Repaint the station normally, with hover only on the visible surface.
             input.mousePosition=new Vector2(-10000,-10000);
-            try { game.AsBehindPhone(()=>ShowDevice(w,h)); }
+            try { ShowDevice(w,h); }
             finally
             {
                 input.mousePosition=pointer;
-                if(blockInput)input.type=type;
+                if(pointerEvent)input.type=type;
             }
         }
 

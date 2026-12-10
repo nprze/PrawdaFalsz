@@ -72,7 +72,8 @@ MonoBehaviour:
     topAd: {fileID: 2800000, guid: 271093a933f0499a9a89948ed069ecea, type: 3}
     sideAd: {fileID: 2800000, guid: da1a083137b54d1eb045ce1e543f4a0b, type: 3}
     sideAdText: "KUP JUŻ\nTERAZ!!!"
-    illustration: {fileID: 2800000, guid: 2325d0d190b74a0b85e002980c7d13b6, type: 3}
+    illustration: {fileID: 2800000, guid: 877c7ddc389a419ea9665b22fa578e19, type: 3}
+    secondIllustration: {fileID: 2800000, guid: 8163c59e1f4f4a45ad5ecf32220f691a, type: 3}
     author: "Dr. Janusz K"
     authorBadge: {fileID: 2800000, guid: e3da9a2bc4d8404b8a77dda146acdfd7, type: 3}
     publicationDate: "20 listopada 2025"

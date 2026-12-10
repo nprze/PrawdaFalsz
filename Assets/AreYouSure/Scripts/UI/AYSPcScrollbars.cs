@@ -5,7 +5,7 @@ namespace AreYouSure
 {
     public sealed partial class AYSHud
     {
-        enum PcDomain { Latarnia, ArchiwumNaukiDoliny, Pikiwedia, Onat, AtlasNieba }
+        enum PcDomain { Latarnia, ArchiwumNaukiDoliny, Pikiwedia, Onat }
 
         GUISkin pcScrollbarSkin;
         readonly Dictionary<PcDomain, GUIStyle> pcScrollbarTracks = new();
@@ -35,7 +35,6 @@ namespace AreYouSure
             AddPcScrollbar(styles, PcDomain.ArchiwumNaukiDoliny, Color32From(239, 239, 239), Color32From(108, 108, 108), 12, 0);
             AddPcScrollbar(styles, PcDomain.Pikiwedia, Color32From(229, 235, 239), Color32From(92, 123, 159), 10, 4);
             AddPcScrollbar(styles, PcDomain.Onat, Color32From(249, 230, 215), Color32From(193, 69, 25), 13, 4);
-            AddPcScrollbar(styles, PcDomain.AtlasNieba, Color32From(31, 41, 46), Color32From(88, 209, 157), 9, 2);
             pcScrollbarSkin.customStyles = styles.ToArray();
         }
 

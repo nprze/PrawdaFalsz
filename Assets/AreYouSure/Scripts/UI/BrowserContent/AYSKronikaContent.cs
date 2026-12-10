@@ -73,7 +73,7 @@ namespace AreYouSure
         public string sideAdText;
 
         [Header("Ilustracja")]
-        [Tooltip("Ilustracja umieszczona pod prawym banerem.")]
+        [Tooltip("Ilustracja wyświetlana między wstępem a pierwszym akapitem starszego artykułu.")]
         public Texture2D illustration;
         [Tooltip("Opcjonalny podpis pod ilustracją.")]
         public string illustrationCaption;
@@ -120,8 +120,10 @@ namespace AreYouSure
         [TextArea(2, 3)]
         [Tooltip("Napis na reklamie w prawej kolumnie.")]
         public string sideAdText;
-        [Tooltip("Ilustracja artykułu wyświetlana pod boczną reklamą.")]
+        [Tooltip("Ilustracja wyświetlana między wstępem a kolejnymi akapitami artykułu.")]
         public Texture2D illustration;
+        [Tooltip("Druga ilustracja wewnątrz artykułu, wyświetlana obok pierwszej.")]
+        public Texture2D secondIllustration;
         [Tooltip("Podpis autora pod nagłówkiem artykułu.")]
         public string author;
         [Tooltip("Opcjonalna grafika odznaki wyświetlana obok podpisu autora.")]

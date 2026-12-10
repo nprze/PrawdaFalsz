@@ -49,6 +49,8 @@ namespace AreYouSure
         public AYSBrowserSearchDestination destination;
         [Tooltip("Adres strony zastępczej. Gotowe strony pobierają adresy z własnych assetów.")]
         public string address;
+        [Tooltip("Hasło otwierane przez wynik typu Pikiwedia. Puste pole wybiera domyślne hasło przeglądarki.")]
+        public AYSPikiwediaContent wikiArticle;
         [SerializeField]
         [Tooltip("Ikona wyniku widoczna obok nazwy serwisu.")]
         internal AYSHud.Icon icon;
@@ -57,9 +59,8 @@ namespace AreYouSure
     public enum AYSBrowserSearchDestination
     {
         [InspectorName("Strona w przygotowaniu")] Placeholder,
-        [InspectorName("Archiwum Nauki Doliny")] ResearchArchive,
+        [InspectorName("Instytut Wiedzy w Makowiskach")] ResearchArchive,
         [InspectorName("Pikiwedia")] Pikiwedia,
-        [InspectorName("Onat")] LocalNews,
-        [InspectorName("Atlas Nieba")] Atlas
+        [InspectorName("Onat")] LocalNews
     }
 }

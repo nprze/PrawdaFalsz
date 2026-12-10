@@ -15,7 +15,7 @@ MonoBehaviour:
   length: 1
   summary: "Projektanci dobierają paletę do zakresu danych, celu mapy i potrzeb odbiorców. Ten sam kolor może mieć inne znaczenie w różnych skalach."
   title: "Kolor, który pomaga zobaczyć dane. Jak powstają współczesne mapy pogodowe?"
-  address: archiwumnauki.com/meteorologia/kolor-i-dane
+  address: iwm.com/meteorologia/kolor-i-dane
   credibility: 1
   lead: "Kiedy oglądamy prognozę pogody, często zwracamy uwagę przede wszystkim na kolory. Niebieskie obszary kojarzą się z chłodem, czerwone i pomarańczowe z wysokimi temperaturami. Jednak za każdą taką grafiką kryje się znacznie więcej niż tylko wybór kilku barw."
   sections:

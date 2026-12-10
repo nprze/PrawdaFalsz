@@ -96,46 +96,55 @@ namespace AreYouSure
             var frame=new Rect(r.x+1,r.y+1,r.width-2,r.height-2);
             Shape(frame,BrowserTabBar,11);
 
-            const float topHeight=40, toolbarHeight=45;
-            var toolbar=new Rect(frame.x,frame.y+topHeight,frame.width,toolbarHeight);
-            Fill(toolbar,BrowserToolbar);
+            var toolbarArtwork=content.toolbarArtwork;
+            float toolbarHeight=toolbarArtwork ? Mathf.Clamp(frame.width*toolbarArtwork.height/toolbarArtwork.width,29,45) : 45;
+            var toolbar=new Rect(frame.x,frame.y,frame.width,toolbarHeight);
+            if(toolbarArtwork)GUI.DrawTexture(toolbar,toolbarArtwork,ScaleMode.StretchToFill);
+            else Fill(toolbar,BrowserToolbar);
             Rule(toolbar.x,toolbar.yMax,toolbar.width,BrowserTabBorder);
 
-            var badge=new Rect(frame.x+12,frame.y+9,23,23);
-            Shape(badge,BrowserAccent,8);
-            Glyph(Icon.Globe,new Rect(badge.x+4,badge.y+4,15,15),Color.white);
-
-            var minimize=new Rect(frame.xMax-79,frame.y+5,35,30);
-            var close=new Rect(frame.xMax-42,frame.y+5,35,30);
-            if(PcChromeButton(minimize,Icon.Minus,BrowserHover))
+            float windowControlY=toolbar.center.y-15;
+            var minimize=toolbarArtwork ? ToolbarArtworkRect(toolbar,76,10,40,40) : new Rect(toolbar.xMax-79,windowControlY,35,30);
+            var close=toolbarArtwork ? ToolbarArtworkRect(toolbar,18,10,40,40) : new Rect(toolbar.xMax-42,windowControlY,35,30);
+            Color buttonHover=toolbarArtwork ? WithAlpha(Color.white,.34f) : BrowserHover;
+            if(PcChromeButton(minimize,Icon.Minus,buttonHover))
             {
                 SetPcBrowserMinimized(true);
                 return;
             }
-            if(PcChromeButton(close,Icon.Close,BrowserCloseHover))
+            if(PcChromeButton(close,Icon.Close,toolbarArtwork ? buttonHover : BrowserCloseHover))
             {
                 GoPc(PcPage.Desktop,game.Channel);
                 return;
             }
 
-            PcTabStrip(Rect.MinMaxRect(badge.xMax+10,frame.y+7,minimize.x-12,toolbar.y),content);
+            var tabs=new Rect(frame.x+12,toolbar.yMax+6,frame.width-24,33);
+            PcTabStrip(tabs,content);
             if(PcDesktopVisible)return;
 
             const float navSize=33;
             float x=toolbar.x+10,y=toolbar.center.y-navSize*.5f;
-            if(PcChromeButton(new Rect(x,y,navSize,navSize),Icon.NavigateBack,BrowserHover,CanPcGoBack))PcHistory(-1);
-            if(PcChromeButton(new Rect(x+36,y,navSize,navSize),Icon.NavigateForward,BrowserHover,ActivePcTab.forward.Count>0))PcHistory(1);
-            if(PcChromeButton(new Rect(x+72,y,navSize,navSize),Icon.Home,BrowserHover))OpenPcHome();
+            var back=toolbarArtwork ? ToolbarArtworkRect(toolbar,1720,12,80,36) : new Rect(x,y,navSize,navSize);
+            var forward=toolbarArtwork ? ToolbarArtworkRect(toolbar,1830,12,80,36) : new Rect(x+36,y,navSize,navSize);
+            var home=toolbarArtwork ? ToolbarArtworkRect(toolbar,134,10,40,40) : new Rect(x+72,y,navSize,navSize);
+            if(PcChromeButton(back,Icon.NavigateBack,buttonHover,CanPcGoBack))PcHistory(-1);
+            if(PcChromeButton(forward,Icon.NavigateForward,buttonHover,ActivePcTab.forward.Count>0))PcHistory(1);
+            if(PcChromeButton(home,Icon.Home,buttonHover))OpenPcHome();
 
-            var address=new Rect(x+117,y,toolbar.width-140,navSize);
-            Shape(address,BrowserAddressBorder,17);
-            Shape(new Rect(address.x+1,address.y+1,address.width-2,address.height-2),BrowserAddress,16);
-            Glyph(Icon.Globe,new Rect(address.x+13,address.center.y-8,16,16),BrowserAccent);
+            var address=toolbarArtwork ? ToolbarArtworkRect(toolbar,384,17,1156,27) :
+                Rect.MinMaxRect(x+117,y,minimize.x-12,y+navSize);
+            if(!toolbarArtwork)
+            {
+                Shape(address,BrowserAddressBorder,17);
+                Shape(new Rect(address.x+1,address.y+1,address.width-2,address.height-2),BrowserAddress,16);
+            }
+            float addressIcon=Mathf.Min(16,address.height-4);
+            Glyph(Icon.Globe,new Rect(address.x+13,address.center.y-addressIcon*.5f,addressIcon,addressIcon),BrowserAccent);
             GUI.Label(new Rect(address.x+37,address.y,address.width-53,address.height),PcPageAddress(content),
                 Style(Face.Sans,14,BrowserText,false,TextAnchor.MiddleLeft,false));
-            var paper=Rect.MinMaxRect(frame.x,toolbar.yMax+1,frame.xMax,frame.yMax);
+            var paper=Rect.MinMaxRect(frame.x,tabs.yMax+1,frame.xMax,frame.yMax);
             BeginPcHover(paper);
-            if(pcPage is PcPage.ResearchArchive or PcPage.WeatherReport)
+            if(pcPage is PcPage.ResearchArchive or PcPage.WeatherReport or PcPage.ResearchAuthor)
             {
                 PcResearchPage(paper);
                 return;
@@ -155,14 +164,13 @@ namespace AreYouSure
                 PcNewsIndex(paper);
                 return;
             }
-            if(pcPage is PcPage.AtlasIndex or PcPage.AtlasArticle)
-            {
-                PcAtlas(paper);
-                return;
-            }
             if(pcPage==PcPage.Search||pcPage==PcPage.SearchPlaceholder)
                 PcSearch(paper);
         }
+
+        // The toolbar artwork is 1920 × 54. Position live controls in its illustrated buttons and address field.
+        static Rect ToolbarArtworkRect(Rect toolbar,float x,float y,float width,float height) =>
+            new(toolbar.x+x*toolbar.width/1920f,toolbar.y+y*toolbar.height/54f,width*toolbar.width/1920f,height*toolbar.height/54f);
 
         void OpenPcHome()
         {
@@ -176,11 +184,10 @@ namespace AreYouSure
             PcPage.SearchPlaceholder=>ActivePcTab.result?.address,
             PcPage.ResearchArchive=>content.research.address,
             PcPage.WeatherReport=>ActivePcTab.article?.address??content.research.fallbackReport?.address,
-            PcPage.WikiArticle=>content.wiki.address,
+            PcPage.ResearchAuthor=>ActivePcTab.researchAuthor?.address,
+            PcPage.WikiArticle=>content.WikiArticleFor(ActivePcTab.result)?.address,
             PcPage.NewsIndex=>content.news?.address,
             PcPage.NewsArticle=>ActivePcTab.article?.address??content.news?.fallbackArticle?.address,
-            PcPage.AtlasIndex=>content.atlas?.address,
-            PcPage.AtlasArticle=>ActivePcTab.article?.address,
             _=>null
         };
 

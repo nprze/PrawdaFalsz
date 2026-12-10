@@ -9,14 +9,16 @@ namespace AreYouSure
         [Header("Strony przeglądarki")]
         [Tooltip("Asset z zapytaniem, etykietami i wynikami wyszukiwarki Latarnia.")]
         public AYSBrowserSearchContent search;
-        [Tooltip("Asset z katalogiem Archiwum Nauki Doliny i raportem z działu Meteorologia.")]
+        [Tooltip("Asset z katalogiem i artykułami Instytutu Wiedzy w Makowiskach.")]
         public AYSResearchArchiveContent research;
-        [Tooltip("Asset z hasłem Meteorologia, ilustracją i przypisami Pikiwedii.")]
+        [Tooltip("Domyślne hasło Pikiwedii dla wyników bez przypisanego artykułu.")]
         public AYSPikiwediaContent wiki;
-        [Tooltip("Asset z winietą, artykułem i ilustracją Kroniki Doliny.")]
+        [Tooltip("Logo wyświetlane w nagłówku wszystkich haseł Pikiwedii.")]
+        public Texture2D wikiLogo;
+        [Tooltip("Tło z ikoną używane pod nazwą autora hasła Pikiwedii.")]
+        public Texture2D wikiAuthorPlate;
+        [Tooltip("Asset z winietą, artykułami i ilustracjami Onatu.")]
         public AYSKronikaContent news;
-        [Tooltip("Asset z kartami i pełnymi tekstami Atlasa Nieba.")]
-        public AYSAtlasContent atlas;
 
         [Header("Pulpit i okno przeglądarki")]
         [Tooltip("Nazwa pulpitu widoczna po prawej stronie ikon aplikacji.")]
@@ -29,6 +31,8 @@ namespace AreYouSure
         public string desktopButton;
         [Tooltip("Podpis ikony przeglądarki na pulpicie i jej przycisku na pasku zadań.")]
         public string browserButton;
+        [Tooltip("Grafika wspólnego paska adresu i nawigacji, widoczna nad treścią każdej strony w przeglądarce.")]
+        public Texture2D toolbarArtwork;
         [Tooltip("Tytuł na pasku okna przy przeglądaniu stron.")]
         public string browserTitle;
         [Tooltip("Nazwa karty wyświetlanej, gdy jest na niej otwarta Latarnia. Nowe karty zaczynają od Latarni.")]
@@ -61,6 +65,12 @@ namespace AreYouSure
         [Header("Znaki w treści")]
         [Tooltip("Znak wypunktowania w katalogu i w linkach zewnętrznych Pikiwedii.")]
         public string bullet;
+
+        internal AYSPikiwediaContent WikiArticleFor(AYSBrowserSearchResult result)
+        {
+            var article = result?.wikiArticle;
+            return article ? article : wiki;
+        }
     }
 
     [Serializable]

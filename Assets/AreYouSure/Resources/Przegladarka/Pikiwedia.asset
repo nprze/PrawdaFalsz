@@ -15,12 +15,14 @@ MonoBehaviour:
   brand: Pikiwedia
   address: pikiwedia.com/wiki/meteorologia
   articleTitle: Meteorologia
+  author: Autor nieznany
   credibility: 1
   length: 1
   summary: "Meteorologia bada atmosferę i pogodę. Dane ze stacji, radarów, satelitów i radiosond trafiają do modeli, z których synoptycy układają prognozy."
   verificationTitle: Informacje zweryfikowane i wiarygodne
   verificationDescription: "Has\u0142o opracowano na podstawie materia\u0142\xF3w
     wymienionych w przypisach."
+  introductionHeading: Zakres meteorologii
   introduction: "Meteorologia jest nauk\u0105 o procesach zachodz\u0105cych w atmosferze
     i o pogodzie. Bada m.in. ruch powietrza, powstawanie chmur i opad\xF3w oraz zmiany
     temperatury i wilgotno\u015Bci. Obserwacje tych zjawisk s\u0142u\u017C\u0105
@@ -52,7 +54,8 @@ MonoBehaviour:
     source: "Sie\u0107 Stacji Doliny"
   - title: Jak powstaje prognoza pogody?
     source: Biuro Prognoz Doliny
-  referenceNumberSuffix: .
+  referenceNumberPrefix: "["
+  referenceNumberSuffix: "]"
   externalLinksHeading: "Linki zewn\u0119trzne"
   externalLinks:
   - title: Archiwum map radarowych

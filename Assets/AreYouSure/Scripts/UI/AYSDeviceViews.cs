@@ -7,8 +7,8 @@ namespace AreYouSure
 {
     public sealed partial class AYSHud
     {
-        enum PhonePage { Lock, Home, Notifications, Sms, Feed, TowerStack }
-        enum PcPage { Desktop, Search, SearchPlaceholder, ResearchArchive, WeatherReport, WikiArticle, NewsArticle, NewsIndex, AtlasIndex, AtlasArticle }
+        enum PhonePage { Home, Intro, Notifications, Sms, Feed, TowerStack }
+        enum PcPage { Desktop, Search, SearchPlaceholder, ResearchArchive, WeatherReport, WikiArticle, NewsArticle, NewsIndex, ResearchAuthor }
         AYSStation deviceOpen;
         Vector2 readerScroll;
         int fragment, photographed=-1;
@@ -22,7 +22,6 @@ namespace AreYouSure
         void ResetView(AYSStation station)
         {
             deviceOpen=station;
-            ResetPcBrowser();
             newspaperZoom=false;
             enlargedStory=null;
             photographed=-1;
@@ -34,7 +33,6 @@ namespace AreYouSure
 
         internal bool DeviceBack()
         {
-            if(game.PhoneOpen)return PhoneBack();
             if(!game.Station||deviceOpen!=game.Station)return false;
             if(enlargedStory!=null) { enlargedStory=null; ChangedView(); return true; }
             switch(game.Station.source)

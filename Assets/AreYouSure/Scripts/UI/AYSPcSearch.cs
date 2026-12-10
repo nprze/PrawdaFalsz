@@ -102,10 +102,9 @@ namespace AreYouSure
                 string title = result.title, description = result.description;
                 string address = result.destination switch
                 {
-                    AYSBrowserSearchDestination.Pikiwedia => content.wiki.address,
+                    AYSBrowserSearchDestination.Pikiwedia => content.WikiArticleFor(result)?.address,
                     AYSBrowserSearchDestination.ResearchArchive => content.research.address,
                     AYSBrowserSearchDestination.LocalNews when content.news => content.news.address,
-                    AYSBrowserSearchDestination.Atlas when content.atlas => content.atlas.address,
                     _ => result.address
                 };
                 float titleHeight = Height(title,textWidth,Face.System,titleSize,true);
@@ -141,11 +140,10 @@ namespace AreYouSure
                     AYSBrowserSearchDestination.ResearchArchive => PcPage.ResearchArchive,
                     AYSBrowserSearchDestination.LocalNews when content.news && content.news.articles.Length>0 => PcPage.NewsIndex,
                     AYSBrowserSearchDestination.LocalNews when content.news => PcPage.NewsArticle,
-                    AYSBrowserSearchDestination.Atlas when content.atlas => PcPage.AtlasIndex,
                     _ => PcPage.SearchPlaceholder
                 };
                 if(target==PcPage.NewsArticle)tab.newsScroll = Vector2.zero;
-                GoPc(target,game.Channel,target==PcPage.SearchPlaceholder?clicked:null);
+                GoPc(target,game.Channel,target is PcPage.WikiArticle or PcPage.SearchPlaceholder ? clicked : null);
             }
         }
 

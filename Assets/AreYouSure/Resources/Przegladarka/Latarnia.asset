@@ -43,9 +43,16 @@ MonoBehaviour:
       bior\u0105 si\u0119 prognozy pogody."
     destination: 2
     address: 
+    wikiArticle: {fileID: 11400000, guid: c2346b90df20ed34aa32c39f1a630f9b, type: 2}
     icon: 12
-  - site: Kroniki Doliny
-    title: "Kroniki Doliny – mapy pogodowe"
+  - site: Pikiwedia
+    title: "Zjawisko alarmizmu kolorystycznego w meteorologii – Pikiwedia"
+    description: "Hasło o tak zwanym alarmizmie kolorystycznym. Zawiera porównanie map pogody i przypisy."
+    destination: 2
+    wikiArticle: {fileID: 11400000, guid: 40cb5660241f4d3da5607b141936ef6b, type: 2}
+    icon: 12
+  - site: Instytut Wiedzy w Makowiskach
+    title: "Instytut Wiedzy w Makowiskach – mapy pogodowe"
     description: "Artykuły o tworzeniu map pogodowych i interpretacji ich kolorów."
     destination: 1
     address: 
@@ -62,12 +69,6 @@ MonoBehaviour:
     destination: 0
     address: stacjapolnoc.com/niebo
     icon: 13
-  - site: Atlas Nieba
-    title: "Atlas Nieba – artykuły o pogodzie"
-    description: "Sześć artykułów o mapach pogodowych, prognozach i sposobach pokazywania danych."
-    destination: 4
-    address: atlasnieba.com
-    icon: 12
   - site: Forum Doliny
     title: "Czy kto\u015B jeszcze widzia\u0142 ten b\u0142ysk?"
     description: "Mieszka\u0144cy por\xF3wnuj\u0105 godziny i miejsca obserwacji."

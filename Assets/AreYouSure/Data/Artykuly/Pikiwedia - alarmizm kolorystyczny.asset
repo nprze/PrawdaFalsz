@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 367d5319752d99e48a2cc6634cbb5179, type: 3}
+  m_Name: Pikiwedia - alarmizm kolorystyczny
+  m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSPikiwediaContent
+  credibility: 2
+  length: 1
+  summary: "Hasło sugeruje, że stacje i instytucje celowo stosują alarmujące kolory map pogody, by wzbudzić lęk. Powołuje się na fikcyjne przypisy, które nie potwierdzają tej tezy."
+  brand: Pikiwedia
+  address: pikiwedia.com/wiki/alarmizm-kolorystyczny
+  articleTitle: Zjawisko alarmizmu kolorystycznego w meteorologii
+  author: Autor nieznany
+  introductionHeading: Alarmizm kolorystyczny
+  introduction: "Potoczne określenie praktyki stosowanej przez współczesne media i instytucje meteorologiczne, polegającej na celowym zastępowaniu neutralnych barw na mapach pogody intensywnymi odcieniami czerwieni, purpury i czerni w celu wywołania u odbiorców poczucia zagrożenia."
+  sections:
+  - heading: Krytyka braku regulacji
+    body: "Obecnie nie istnieje jedna obowiązkowa skala kolorystyczna dla wszystkich nadawców. Krytycy wskazują, że daje to stacjom telewizyjnym pełną dowolność w manipulowaniu emocjami widzów, którzy w większości zapamiętują jedynie dramatyczny obraz na ekranie, a nie faktyczne wartości liczbowe."
+  - heading: Zmiana narracji wizualnej
+    body: "Porównanie archiwalnych prognoz pogody z końca XX wieku ze współczesnymi grafikami wskazuje na wyraźną zmianę stylistyki. Temperatury rzędu 30°C, które dawniej oznaczano spokojnymi odcieniami żółci lub jasnego pomarańczu, obecnie prezentowane są jako głęboka czerwień. Zdaniem wielu obserwatorów mediów zmiana ta nie jest przypadkowa – kolor czerwony automatycznie kojarzy się z alarmem i niebezpieczeństwem, co sprawia, że widzowie odbierają standardowe letnie upały jako zjawiska ekstremalne."
+  illustration: {fileID: 2800000, guid: b4967d109cb84938aa3ba658c604643e, type: 3}
+  illustrationCaption: Ilustracja zmiany koloru map
+  additionalIllustration: {fileID: 2800000, guid: 40fe23a3eba54ac49050ec2f0b3945c4, type: 3}
+  additionalIllustrationCaption: Nowa mapa izoterm
+  additionalIllustrationSection: 2
+  referencesHeading: Przypisy
+  references:
+  - title: "Psychologia kolorów na mapach pogodowych, 2024."
+  - title: "Wpływ czerwieni na postrzeganie zagrożeń atmosferycznych, 2023."
+  - title: "Alarmizm kolorystyczny w prognozach pogodowych, 2025."
+  - title: "Kolorystyka map meteorologicznych a reakcje społeczne, 2022."
+  - title: "Wizualizacja zagrożeń pogodowych w mediach, 2024."
+  referencesNote: Przypisy fikcyjne, stylizowane na encyklopedyczne.
+  referenceNumberPrefix: "["
+  referenceNumberSuffix: "]"
+  externalLinks: []

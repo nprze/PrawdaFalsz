@@ -10,11 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ba27f21a266bea34c8617c3345b800ff, type: 3}
-  m_Name: Archiwum Nauki Doliny
+  m_Name: Instytut Wiedzy w Makowiskach
   m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSResearchArchiveContent
-  brand: Kroniki Doliny
-  address: archiwumnauki.com/katalog
+  brand: Instytut Wiedzy w Makowiskach
+  address: iwm.com/katalog
   logo: {fileID: 2800000, guid: 137ac2ed40e44917a28aff988fd5cc08, type: 3}
+  logoRegion:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 0.12284069
+    height: 1
   searchIcon: {fileID: 2800000, guid: 40436960c4744d54aca5946e9502898f, type: 3}
   categoryIcon: {fileID: 2800000, guid: 6dabe8522e2e4de597498357d77ceba7, type: 3}
   resultsHeading: Wyszukiwania
@@ -22,24 +28,202 @@ MonoBehaviour:
   categoryLabel: Wszystko
   searchButton: Szukaj
   noResults: Brak wyników
+  authorsLabel: "Autorzy:"
+  authorArticlesHeading: Wcześniejsze artykuły
+  returnToArticle: Wróć do artykułu
   results:
   - label: Współczesne mapy pogodowe
     qualifier: (proces tworzenia)
     date: (Kwiecień 2021)
     article: {fileID: 11400000, guid: 09e13880be5141cab62bf9a8631cc8df, type: 2}
+    authors:
+    - name: Michał Kostrzewski
+      address: iwm.com/autorzy/michal-kostrzewski
+      previousArticles:
+      - Skąd radar wie, gdzie pada?
+      - Siatka pomiarów temperatury w mieście
+      - Jak powstaje dobowa mapa opadów
+      - Temperatura przy gruncie i na wysokości dwóch metrów
+      - Co mierzy deszczomierz automatyczny
+      - Wpływ zabudowy na pomiar nocnej temperatury
+      - Ile deszczu spada podczas krótkiej ulewy
+      - Skąd biorą się opóźnienia w odczytach ze stacji
+      - Czym różni się suma opadów od intensywności deszczu
+    - name: Adam Gwizda
+      address: iwm.com/autorzy/adam-gwizda
+      previousArticles:
+      - Krople deszczu na obrazie radarowym
+      - Jak sprawdzać odczyty ze stacji pogodowych
+      - Kiedy radar pokazuje opad, który nie dociera do ziemi
+      - Dane z dwóch radarów na jednej mapie
+      - Jak odróżnić zakłócenia od echa opadów
+      - Dlaczego ukształtowanie terenu ogranicza zasięg radaru
+    - name: Iga Kaczmarek
+      address: iwm.com/autorzy/iga-kaczmarek
+      previousArticles:
+      - Dlaczego na mapie opadów są puste miejsca?
+      - Od pomiaru do legendy mapy
+      - Po co mapie meteorologicznej podziałka
+      - Dane ze stacji na mapie zachmurzenia
+      - Co oznaczają luki w archiwalnych pomiarach
+      - Jak wybrać granice obszaru na mapie obserwacji
+      - Różnice wysokości terenu na mapach temperatury
+      - Jak oznaczać stacje, które zmieniły lokalizację
+    - name: Krystian Zawadzki
+      address: iwm.com/autorzy/krystian-zawadzki
+      previousArticles:
+      - Znaki pogody na mapach synoptycznych
+      - Jak zestawiać pomiary z różnych miejsc
+      - Czytanie izobar na mapie ciśnienia
+      - Fronty atmosferyczne w zapisie synoptycznym
+      - Porównanie prognozy z obserwacją godzinową
+      - Jak zmienia się ciśnienie przy przejściu niżu
+      - Co mówi układ izobar o sile wiatru
   - label: Zmiany prognozy pogody
     qualifier: (współczesne wizualizacje)
     date:
     article: {fileID: 11400000, guid: 6cce89d074fd4e8781c8224a9c2b09d2, type: 2}
-  - label: Zmiany kolorów map
-    qualifier: (Zagrożenia)
+    authors:
+    - name: Adam Kostrzewa
+      address: iwm.com/autorzy/adam-kostrzewa
+      previousArticles:
+      - Czytelność mapy na małym ekranie
+      - Kontrast w prezentacji prognoz
+      - Wielkość napisów w prognozie telewizyjnej
+      - Jak uprościć mapę bez utraty danych
+      - Legenda na mapie oglądanej z daleka
+      - Jak ustalić kolejność warstw na mapie opadów
+      - Godzina pomiaru na planszy z aktualną pogodą
+      - Test czytelności prognozy na ekranie telefonu
+    - name: Kamil Leszczyk
+      address: iwm.com/autorzy/kamil-leszczyk
+      previousArticles:
+      - Jak dobrać skalę barw do mapy
+      - Gdy dwa kolory wyglądają tak samo
+      - Palety ciągłe i przedziały na mapach temperatury
+      - Kiedy skala powinna zaczynać się od zera
+      - Jasność koloru na mapie zmienności temperatury
+      - Paleta rozbieżna na mapie odchyleń od normy
+      - Stałe progi barw na serii map z kolejnych dni
+      - Co traci mapa przy nadmiernym zagęszczeniu skali
+      - Jak dobrać kolor do oznaczenia braku danych
+      - Skala logarytmiczna w prezentacji danych o opadach
+    - name: Lena Majewska
+      address: iwm.com/autorzy/lena-majewska
+      previousArticles:
+      - Kolor i wzór w prognozie dla żeglarzy
+      - Legendy map dla osób z zaburzeniami widzenia barw
+      - Oznaczanie kierunku wiatru na mapie morskiej
+      - Odczyt prognozy przy słabym oświetleniu
+      - Zastosowanie wzorów do odróżniania stref ostrzeżeń
+      - Rozróżnianie porywów i średniej prędkości wiatru na mapie
+    - name: Filip Baranowski
+      address: iwm.com/autorzy/filip-baranowski
+      previousArticles:
+      - Porównywanie map o różnych skalach
+      - Gdzie na mapie pokazać niepewność
+      - Prognoza punktowa i prognoza dla obszaru
+      - Przedział możliwych wartości na wykresie temperatury
+      - Co można wyczytać z prognozy zespołowej
+      - Jak czytać mapę prawdopodobieństwa opadu
+      - Kiedy aktualizacja prognozy zmienia przewidywaną trasę burzy
+      - Porównanie rozrzutu prognoz na jeden i na pięć dni
+      - Jak opisywać prawdopodobieństwo przymrozku
+  - label: Wizualizacja danych atmosferycznych
+    qualifier: (mapy i wykresy)
     date:
     article: {fileID: 11400000, guid: bea94214b1cd46f79656260b2541a31f, type: 2}
+    authors:
+    - name: Cezary Klekotka
+      address: iwm.com/autorzy/cezary-klekotka
+      previousArticles:
+      - Co widzowie zauważają w prognozie
+      - Jak zmienia się wygląd wieczornych prognoz
+      - Kolejność informacji na planszy pogodowej
+      - Jak widzowie czytają legendę mapy
+      - Podpisy miast w regionalnych prognozach
+      - Ile czasu widz potrzebuje na odczyt mapy z ostrzeżeniami
+      - Kiedy wykres godzinowy jest czytelniejszy od tabeli
+    - name: Olgierd Dużyński
+      address: iwm.com/autorzy/olgierd-duzynski
+      previousArticles:
+      - Nazwy kolorów w komunikatach pogodowych
+      - Porównanie map z regionalnych serwisów
+      - Rozróżnianie temperatury i indeksu cieplnego
+      - Jak stacje opisują stopnie ostrzeżeń
+      - Jednostki i skróty w komunikatach regionalnych
+      - Jak pogrupować ostrzeżenia obowiązujące o różnych porach
+      - Co oznacza zasięg ostrzeżenia na mapie powiatów
+      - Wilgotność i temperatura w komunikatach o upale
+      - Jak odróżnić prognozę burz od ostrzeżenia przed burzą
+    - name: Amelia Piotrowska
+      address: iwm.com/autorzy/amelia-piotrowska
+      previousArticles:
+      - Czerwień w nagłówkach o pogodzie
+      - Co zostaje w pamięci po obejrzeniu prognozy
+      - Gdzie szukać źródła mapy w wiadomościach
+      - Jak podpisywać ilustracje pogodowe
+      - Dlaczego wykres potrzebuje podanej skali
+      - Jak podać okres odniesienia na wykresie anomalii
+    - name: Robert Jankowski
+      address: iwm.com/autorzy/robert-jankowski
+      previousArticles:
+      - Oprawa graficzna prognoz w telewizji
+      - Granice kategorii w komunikatach o upale
+      - Co pokazuje czołówka prognozy pogody
+      - Animacje na mapach przemieszczania się frontów
+      - Znaczenie pory dnia w prognozie upału
+      - Podpisy przedziałów czasu w animacji radarowej
+      - Kiedy na planszy pokazać temperaturę minimalną
+      - Jak pokazywać zmianę zasięgu mgły w kolejnych godzinach
   - label: Rodzaje współczesnych map pogodowych
   - label: Historia i ewolucja map meteorologicznych
   - label: Interpretacja kolorów na mapach pogodowych
   - label: Systemy oznaczania zagrożeń atmosferycznych
   - label: Wizualizacja opadów i temperatury na mapach
   fallbackReport: {fileID: 11400000, guid: 397d2d41d2fc447985b737422e179bd5, type: 2}
+  fallbackAuthors:
+  - name: Olga Czajka
+    address: iwm.com/autorzy/olga-czajka
+    previousArticles:
+    - Jak porównywać nocne nagrania z kamer
+    - Widoczność nad Doliną w grudniu
+    - Punkty odniesienia do oceny nocnych nagrań
+    - Ocena widzialności w świetle ulicznym
+    - Wpływ mżawki na obraz z kamery
+    - Jak rozpoznać krople na obiektywie w nocnym nagraniu
+    - Widoczność odległych budynków podczas mgły radiacyjnej
+  - name: Marek Sowa
+    address: iwm.com/autorzy/marek-sowa
+    previousArticles:
+    - Kierunki obserwacji z punktów widokowych
+    - Zapis czasu w dzienniku obserwatora
+    - Jak wyznaczyć kierunek na podstawie punktów orientacyjnych
+    - Synchronizacja zegarów kamer obserwacyjnych
+    - Zaznaczanie położenia świadka na mapie
+    - Jak uwzględnić przeszkody terenowe w szkicu obserwacji
+  - name: Alicja Borkowska
+    address: iwm.com/autorzy/alicja-borkowska
+    previousArticles:
+    - Odbicia światła na niskich chmurach
+    - Ustawienia kamer podczas obserwacji po zmroku
+    - Jak czas naświetlania wpływa na obraz nocny
+    - Źródła odblasków na szybie kamery
+    - Rozpoznawanie smug na nocnych zdjęciach
+    - Jak odróżnić poruszenie kamery od ruchu obiektu
+    - Wpływ automatycznego wzmocnienia na jasność nagrania
+    - Rozpoznawanie obszarów prześwietlonych na zdjęciach nocnych
+  - name: Jakub Domański
+    address: iwm.com/autorzy/jakub-domanski
+    previousArticles:
+    - Jak zbierać relacje świadków obserwacji nieba
+    - Porównanie jasności na nocnych zdjęciach
+    - Co uwzględnić w formularzu obserwacji nieba
+    - Porównywanie nagrań z dwóch różnych miejsc
+    - Jak zapisać niepewność czasu obserwacji
+    - Co zanotować o zachmurzeniu przy obserwacji nocnego nieba
+    - Wykorzystanie horyzontu do oceny wysokości obiektu
+    - Jak opisać przerwy w rejestracji obrazu
+    - Rozbieżności między relacją świadka a czasem nagrania
   reportAuthor: "Zesp\xF3\u0142 dy\u017Curny Obserwatorium nad Dolin\u0105"
   reportMetadata: "Raport obserwacyjny \xB7 5 grudnia, godz. 19:02"

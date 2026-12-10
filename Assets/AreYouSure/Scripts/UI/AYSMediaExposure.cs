@@ -11,11 +11,12 @@ namespace AreYouSure
         readonly Dictionary<(int channel,Story story),double> radioTimes=new();
         readonly Dictionary<(int channel,VideoClip clip),double> televisionTimes=new();
         readonly Dictionary<PostSO,double> postTimes=new();
-        readonly Dictionary<AccountSO,double> profileTimes=new();
+        readonly Dictionary<(AccountSO profile,ScriptableObject pcPage),double> profileTimes=new();
         readonly HashSet<PostSO> shownPosts=new();
         (int channel,Story story) shownRadio;
         (int channel,VideoClip clip) shownFilm;
         AccountSO shownProfile;
+        ScriptableObject shownPcPage;
         double mediaSampleTime;
         double phoneAloneSeconds;
         readonly Dictionary<Source,double> phoneOverlapTimes=new();
@@ -39,6 +40,7 @@ namespace AreYouSure
             shownTower=phonePage==PhonePage.TowerStack && tower!=null;
             var background=game.BehindPhone;
             if(background && !game.player.Busy)shownAlongsidePhone=background.source;
+            shownPcPage=VisiblePcPage();
         }
 
         void ObserveRadio(int channel,Story story)
@@ -74,7 +76,7 @@ namespace AreYouSure
             if(shownRadio.story!=null)AddMediaTime(radioTimes,shownRadio,seconds);
             if(shownFilm.clip)AddMediaTime(televisionTimes,shownFilm,seconds);
             foreach(var post in shownPosts)AddMediaTime(postTimes,post,seconds);
-            if(shownProfile)AddMediaTime(profileTimes,shownProfile,seconds);
+            if(shownProfile)AddMediaTime(profileTimes,(shownProfile,shownPcPage),seconds);
             if(shownPhone)
             {
                 if(shownAlongsidePhone is Source device)AddMediaTime(phoneOverlapTimes,device,seconds);
@@ -100,6 +102,7 @@ namespace AreYouSure
             shownFilm=default;
             shownPosts.Clear();
             shownProfile=null;
+            shownPcPage=null;
             shownPhone=false;
             shownAlongsidePhone=null;
             shownTower=false;
@@ -151,7 +154,13 @@ namespace AreYouSure
                 summary.AppendLine(pair.Key.text);
             }
             foreach(var pair in profileTimes.OrderByDescending(pair=>pair.Value))
-                AppendMediaHeader(summary,$"Profil · {pair.Key.fullName} ({pair.Key.nick})",$"Czas na profilu: {pair.Value:F2} s");
+            {
+                var (profile,page)=pair.Key;
+                string heading=$"Profil · {profile.fullName} ({profile.nick})";
+                if(page)heading+=$" + strona na komputerze · {PcPageReportTitle(page)}";
+                string duration=page?"Czas równocześnie":"Czas na profilu bez strony na komputerze";
+                AppendMediaHeader(summary,heading,$"{duration}: {pair.Value:F2} s");
+            }
             if(phoneAloneSeconds>0 || phoneOverlapTimes.Count>0)
             {
                 double concurrent=phoneOverlapTimes.Values.Sum();

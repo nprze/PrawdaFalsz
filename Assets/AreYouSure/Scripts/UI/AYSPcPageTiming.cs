@@ -9,16 +9,18 @@ namespace AreYouSure
     public sealed partial class AYSHud
     {
         readonly Dictionary<ScriptableObject, double> pcPageTimes = new();
-        readonly Dictionary<AYSBrowserSearchResult, AYSBrowserPlaceholderPage> timedPlaceholders = new();
+        readonly Dictionary<object, AYSBrowserPlaceholderPage> timedAuxiliaryPages = new();
         ScriptableObject timedPcPage;
         double pcPageSampleTime;
 
         ScriptableObject VisiblePcPage()
         {
             if (!isActiveAndEnabled || !Application.isFocused || !game || game.Reviewing || game.HideGui ||
-                game.Round == null || !game.Station || game.Station.source != Source.Computer ||
-                deviceOpen != game.Station || game.player.Busy || game.Paused ||
-                !PcBrowserVisible)
+                game.Round == null || game.player.Busy || game.Paused || !PcBrowserVisible)
+                return null;
+
+            var station = game.PhoneOpen ? game.BehindPhone : game.Station;
+            if (!station || station.source != Source.Computer || deviceOpen != station)
                 return null;
 
             var content = BrowserContent;
@@ -28,30 +30,49 @@ namespace AreYouSure
             return pcPage switch
             {
                 PcPage.Search => content.search,
-                PcPage.SearchPlaceholder => TimedPlaceholder(tab.result),
+                PcPage.SearchPlaceholder => TimedAuxiliaryPage(tab.result),
                 PcPage.ResearchArchive => content.research,
                 PcPage.WeatherReport => tab.article ? tab.article : content.research.fallbackReport,
-                PcPage.WikiArticle => content.wiki,
+                PcPage.ResearchAuthor => TimedAuxiliaryPage(tab.researchAuthor),
+                PcPage.WikiArticle => content.WikiArticleFor(tab.result),
                 PcPage.NewsIndex => content.news,
                 PcPage.NewsArticle => tab.article ? tab.article : content.news?.fallbackArticle,
-                PcPage.AtlasIndex => content.atlas,
-                PcPage.AtlasArticle => tab.article,
                 _ => null
             };
         }
 
-        AYSBrowserPlaceholderPage TimedPlaceholder(AYSBrowserSearchResult result)
+        static string PcPageReportTitle(ScriptableObject page)
         {
-            if (result == null) return null;
-            if (timedPlaceholders.TryGetValue(result, out var page)) return page;
+            string title = page switch
+            {
+                AYSPikiwediaContent wiki => $"{wiki.brand} · {wiki.Title}",
+                AYSReviewedArticle article => article.Title,
+                AYSBrowserSearchContent search => search.brand,
+                AYSResearchArchiveContent archive => archive.brand,
+                AYSKronikaContent news => news.brand,
+                _ => page.name
+            };
+            return string.IsNullOrWhiteSpace(title) ? page.name : title;
+        }
+
+        AYSBrowserPlaceholderPage TimedAuxiliaryPage(object entry)
+        {
+            if (entry == null) return null;
+            if (timedAuxiliaryPages.TryGetValue(entry, out var page)) return page;
             page = ScriptableObject.CreateInstance<AYSBrowserPlaceholderPage>();
             page.hideFlags = HideFlags.HideAndDontSave;
-            page.name = $"{result.site} / {result.title}";
-            timedPlaceholders.Add(result,page);
+            page.name = entry switch
+            {
+                AYSBrowserSearchResult result => $"{result.site} / {result.title}",
+                AYSResearchAuthor author => $"{BrowserContent.research.brand} / {author.name}",
+                _ => string.Empty
+            };
+            timedAuxiliaryPages.Add(entry,page);
             return page;
         }
 
         internal void UpdatePcPageTiming() => SamplePcPageTime(VisiblePcPage());
+        internal void StopPcPageTiming() => SamplePcPageTime(null);
 
         void SamplePcPageTime(ScriptableObject page)
         {
@@ -67,7 +88,7 @@ namespace AreYouSure
         void OnApplicationFocus(bool focused)
         {
             if(focused)return;
-            SamplePcPageTime(null);
+            StopPcPageTiming();
             StopMediaExposure();
         }
 
@@ -75,8 +96,8 @@ namespace AreYouSure
         {
             timedPcPage = null;
             pcPageTimes.Clear();
-            foreach (var page in timedPlaceholders.Values) Destroy(page);
-            timedPlaceholders.Clear();
+            foreach (var page in timedAuxiliaryPages.Values) Destroy(page);
+            timedAuxiliaryPages.Clear();
         }
 
         internal ArticleReadingSummary[] GetReadArticleSummaries()

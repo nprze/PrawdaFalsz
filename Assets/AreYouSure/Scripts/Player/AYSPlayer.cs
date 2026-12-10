@@ -58,7 +58,8 @@ namespace AreYouSure
             }
             var keyboard=Keyboard.current;
             var mouse=Mouse.current;
-            Vector2 look=mouse==null ? Vector2.zero : mouse.delta.ReadValue()*sensitivity;
+            bool mouseLook=mouse!=null && (Cursor.lockState==CursorLockMode.Locked || mouse.rightButton.isPressed);
+            Vector2 look=mouseLook ? mouse.delta.ReadValue()*sensitivity : Vector2.zero;
             yaw+=look.x;
             pitch=Mathf.Clamp(pitch-look.y,-82,82);
             transform.rotation=Quaternion.Euler(0,yaw,0);

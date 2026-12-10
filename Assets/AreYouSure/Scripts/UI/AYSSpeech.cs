@@ -38,12 +38,6 @@ namespace AreYouSure
                 bubbleSpeaker=-1;
                 if(showHints)Text(new Rect(panel.x,panel.y-27,panel.width,23),"Rozmówca jest poza widokiem",Face.Sans,14,Pale,false,TextAnchor.MiddleCenter);
             }
-            var e=Event.current;
-            if(e.type==EventType.KeyDown&&e.keyCode==KeyCode.Space)
-            {
-                AdvanceWindow(1);
-                e.Use();
-            }
         }
 
         void DrawSpeech(float w,float h,string line,int speaker,Transform head,Transform other,Vector3 raw,Story story)

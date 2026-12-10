@@ -58,6 +58,13 @@ namespace AreYouSure
         void Radio(float w,float h,Story story)
         {
             var station=game.Station;
+            var input=Event.current;
+            if(input.type==EventType.ScrollWheel && Mathf.Abs(input.delta.y)>.1f)
+            {
+                game.SetFrequency(game.Frequency-Mathf.Sign(input.delta.y)*.2f);
+                story=game.Current;
+                input.Use();
+            }
             var tint=new Color(.91f,.79f,.57f);
             DrawKnob(station.tuningKnob,true,w,h);
             DrawKnob(station.volumeKnob,false,w,h);
