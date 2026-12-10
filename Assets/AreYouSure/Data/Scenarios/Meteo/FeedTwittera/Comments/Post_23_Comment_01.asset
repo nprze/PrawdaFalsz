@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b0b3aff326852d4f8d5556b522663b1, type: 3}
+  m_Name: Post_23_Comment_01
+  m_EditorClassIdentifier: Assembly-CSharp::CommentSO
+  Account: {fileID: 11400000, guid: d1cf73cdfa9ac0442b54fe3be5c16055, type: 2}
+  Post: {fileID: 11400000, guid: 8865ed3e267323f4ba4c57d6a4ba77e6, type: 2}
+  text: "Komentuj\u0119, bo zajmuj\u0119 si\u0119 histori\u0105 kartografii. Liczenie fioletu w mediach to inne pytanie ni\u017C to, sk\u0105d si\u0119 wzi\u0105\u0142."

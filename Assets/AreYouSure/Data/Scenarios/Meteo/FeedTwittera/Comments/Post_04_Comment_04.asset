@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b0b3aff326852d4f8d5556b522663b1, type: 3}
+  m_Name: Post_04_Comment_04
+  m_EditorClassIdentifier: Assembly-CSharp::CommentSO
+  Account: {fileID: 11400000, guid: 17e280f7ebe1abe4daf0c8b46abd231f, type: 2}
+  Post: {fileID: 11400000, guid: 79b27ffc6bd7a9744a9bc91490672620, type: 2}
+  text: "Dok\u0142adnie. Najpierw czerwona mapa, potem \u201Eplan klimatyczny\u201D, potem nowy podatek. Schemat jest zawsze ten sam."

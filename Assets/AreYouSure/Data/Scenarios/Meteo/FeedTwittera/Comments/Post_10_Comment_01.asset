@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b0b3aff326852d4f8d5556b522663b1, type: 3}
+  m_Name: Post_10_Comment_01
+  m_EditorClassIdentifier: Assembly-CSharp::CommentSO
+  Account: {fileID: 11400000, guid: 1035521a8449e8d47bb87bc76d1ac897, type: 2}
+  Post: {fileID: 11400000, guid: 2d16b08d83e787b408d4857b0edc8d6e, type: 2}
+  text: "Ciekawostka dla grafik\xF3w. Ma Pan mo\u017Ce przyk\u0142ad takiej mapy? Ch\u0119tnie bym zobaczy\u0142a."

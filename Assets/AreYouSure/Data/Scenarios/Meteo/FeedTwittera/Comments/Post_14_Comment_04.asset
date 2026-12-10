@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b0b3aff326852d4f8d5556b522663b1, type: 3}
+  m_Name: Post_14_Comment_04
+  m_EditorClassIdentifier: Assembly-CSharp::CommentSO
+  Account: {fileID: 11400000, guid: 9f7bbaae3c2a9244a908da3b93a055dd, type: 2}
+  Post: {fileID: 11400000, guid: ccd8678bf912b864782077a8c61a9044, type: 2}
+  text: "Wolny rynek map: p\u0142acisz 9,99 miesi\u0119cznie za niebieski."

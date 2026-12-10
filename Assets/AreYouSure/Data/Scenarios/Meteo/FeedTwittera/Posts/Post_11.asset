@@ -19,4 +19,6 @@ MonoBehaviour:
     pod percepcj\u0119."
   timeAgo: 12 godz.
   likes: 19
-  Comments: []
+  Comments:
+  - {fileID: 11400000, guid: 895926947b9b466fa7ddb57b1453f0e0, type: 2}
+  - {fileID: 11400000, guid: 03d5feed694d4e0daeda0ad619a6310e, type: 2}

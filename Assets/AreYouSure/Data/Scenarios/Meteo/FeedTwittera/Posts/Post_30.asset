@@ -19,4 +19,7 @@ MonoBehaviour:
     Dzi\u0119kuj\u0119 za sygna\u0142y."
   timeAgo: 5 min
   likes: 1120
-  Comments: []
+  Comments:
+  - {fileID: 11400000, guid: 897066c9891e4a7189cf4594075c11ea, type: 2}
+  - {fileID: 11400000, guid: dc98b6244ec840ccac98c7e49adc0245, type: 2}
+  - {fileID: 11400000, guid: 361726f1e8864dc0af803f85d0d295b8, type: 2}

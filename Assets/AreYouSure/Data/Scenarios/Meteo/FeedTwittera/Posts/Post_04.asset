@@ -18,4 +18,13 @@ MonoBehaviour:
     \u017Ceby przepchn\u0105\u0107 kolejne \"plany klimatyczne\"."
   timeAgo: 23 godz.
   likes: 640
-  Comments: []
+  Comments:
+  - {fileID: 11400000, guid: 7013ce76aa444b55be0b85af11e3f5e5, type: 2}
+  - {fileID: 11400000, guid: f29b92abe73744cb8b06116f48c63741, type: 2}
+  - {fileID: 11400000, guid: 4a75897174a44bd58821ead4dab2fcb9, type: 2}
+  - {fileID: 11400000, guid: 91da240d620b4647833b85f2ccc6e1ff, type: 2}
+  - {fileID: 11400000, guid: 26c25d8cc3924cd29ff168c04381e479, type: 2}
+  - {fileID: 11400000, guid: 98f0eb0a93eb44fba6fa456f2944cb46, type: 2}
+  - {fileID: 11400000, guid: db03e5f203874327a98f98b89605ebe0, type: 2}
+  - {fileID: 11400000, guid: 6b1c650f5ef64c028cda2bf4bf68f3c1, type: 2}
+  - {fileID: 11400000, guid: 2adbd6ad925f4cada991866839a30b2e, type: 2}

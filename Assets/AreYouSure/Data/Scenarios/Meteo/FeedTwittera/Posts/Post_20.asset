@@ -19,4 +19,5 @@ MonoBehaviour:
     stosuj\u0105."
   timeAgo: 4 godz.
   likes: 211
-  Comments: []
+  Comments:
+  - {fileID: 11400000, guid: f244dc294ce2451c9e66bcefcedb76cd, type: 2}

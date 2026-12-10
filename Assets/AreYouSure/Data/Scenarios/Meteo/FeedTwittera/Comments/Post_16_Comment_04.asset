@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b0b3aff326852d4f8d5556b522663b1, type: 3}
+  m_Name: Post_16_Comment_04
+  m_EditorClassIdentifier: Assembly-CSharp::CommentSO
+  Account: {fileID: 11400000, guid: 4e3578c0dcca1884f8b37c1250d5780a, type: 2}
+  Post: {fileID: 11400000, guid: d619695186e4b67499d30113949baa87, type: 2}
+  text: "Mnie wyskakuje reklama opon jak tylko pomy\u015Bl\u0119 o samochodzie. Telefon pods\u0142uchuje, m\xF3wi\u0119 wam."

@@ -18,4 +18,7 @@ MonoBehaviour:
     Dlaczego wci\u0105\u017C u\u017Cywa si\u0119 takich kolor\xF3w?"
   timeAgo: 5 godz.
   likes: 134
-  Comments: []
+  Comments:
+  - {fileID: 11400000, guid: 818e356832c0465ea74dd92e44250385, type: 2}
+  - {fileID: 11400000, guid: 63900db6ba3e41ae98dd33709a10c2f1, type: 2}
+  - {fileID: 11400000, guid: 0e9b88e49d374d5cab5643a42b229feb, type: 2}

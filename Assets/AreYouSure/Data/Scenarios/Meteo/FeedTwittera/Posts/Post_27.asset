@@ -18,4 +18,5 @@ MonoBehaviour:
     kibice grzej\u0105! \U0001F525"
   timeAgo: 35 min
   likes: 61
-  Comments: []
+  Comments:
+  - {fileID: 11400000, guid: 2348af04c90a4590a309cf1018470c70, type: 2}

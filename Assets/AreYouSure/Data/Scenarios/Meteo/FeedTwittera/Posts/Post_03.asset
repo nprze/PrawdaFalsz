@@ -19,4 +19,8 @@ MonoBehaviour:
     zale\u017Cnie od palety."
   timeAgo: "1 dzie\u0144"
   likes: 212
-  Comments: []
+  Comments:
+  - {fileID: 11400000, guid: fce0c2fd10fd4b75af62a38cdabf6666, type: 2}
+  - {fileID: 11400000, guid: 599ff73636284b8b9eb3bd235980ea26, type: 2}
+  - {fileID: 11400000, guid: 013b00d880574c90bc13650cf621c5a4, type: 2}
+  - {fileID: 11400000, guid: 4d2e885fef2244ce8c3bfef8aaf29b1d, type: 2}

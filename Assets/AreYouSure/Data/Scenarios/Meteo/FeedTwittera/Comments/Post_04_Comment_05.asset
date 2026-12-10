@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b0b3aff326852d4f8d5556b522663b1, type: 3}
+  m_Name: Post_04_Comment_05
+  m_EditorClassIdentifier: Assembly-CSharp::CommentSO
+  Account: {fileID: 11400000, guid: ab8d230926fc7fb4fa7c0ac492c0b041, type: 2}
+  Post: {fileID: 11400000, guid: 79b27ffc6bd7a9744a9bc91490672620, type: 2}
+  text: "Mapa pokazuje temperatur\u0119, a nie projekt ustawy. \u0141\u0105czenie jednego z drugim to ju\u017C Pani interpretacja."

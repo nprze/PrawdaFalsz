@@ -18,4 +18,8 @@ MonoBehaviour:
     po czerwonej mapie. Przypadek?"
   timeAgo: 6 godz.
   likes: 12
-  Comments: []
+  Comments:
+  - {fileID: 11400000, guid: dd7b4916f63f4a249e85ad931038c549, type: 2}
+  - {fileID: 11400000, guid: cc916daa473243c6bd094a3666ab9189, type: 2}
+  - {fileID: 11400000, guid: 271a4f7ad0cd49d68ef9a5aa6171c1b4, type: 2}
+  - {fileID: 11400000, guid: 684841868db342f69e5157d110d050c5, type: 2}

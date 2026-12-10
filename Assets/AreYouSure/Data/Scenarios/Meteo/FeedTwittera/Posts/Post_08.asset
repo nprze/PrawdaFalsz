@@ -18,4 +18,11 @@ MonoBehaviour:
     \u017Ce r\xF3\u017Cnice s\u0105 minimalne. Zadaj\u0119 tylko pytanie."
   timeAgo: 17 godz.
   likes: 54
-  Comments: []
+  Comments:
+  - {fileID: 11400000, guid: c2d5598557e548f8b3a696f1d3e50cfe, type: 2}
+  - {fileID: 11400000, guid: d33a0bf59e86411d9a402a00fbc3cc0d, type: 2}
+  - {fileID: 11400000, guid: 9091faea8c734a868d1955ec0789be08, type: 2}
+  - {fileID: 11400000, guid: 9301c2798b964f279b57067a0a7f5cb7, type: 2}
+  - {fileID: 11400000, guid: 88de773c813d4f24830f776004826adc, type: 2}
+  - {fileID: 11400000, guid: 38de0bf5c0e948d78dd6f92a6ad21392, type: 2}
+  - {fileID: 11400000, guid: 26b3fb34dca04c5388b62c39b38cf629, type: 2}

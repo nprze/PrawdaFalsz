@@ -19,4 +19,12 @@ MonoBehaviour:
     Nie? To dlaczego komentuje?"
   timeAgo: 2 godz.
   likes: 690
-  Comments: []
+  Comments:
+  - {fileID: 11400000, guid: 705abbb012174eeda1d9e09aeeea1be6, type: 2}
+  - {fileID: 11400000, guid: c68cf971f23e4429acc049cba63e044c, type: 2}
+  - {fileID: 11400000, guid: a4fe8c6dcc464a1d90405f3ae180cd1a, type: 2}
+  - {fileID: 11400000, guid: 93f749b76fe443cf99be7d325933b323, type: 2}
+  - {fileID: 11400000, guid: f9e1726e07a4434a8e5f45159b0860d1, type: 2}
+  - {fileID: 11400000, guid: 5dc1acedc81a48fab5c6477a1419d82f, type: 2}
+  - {fileID: 11400000, guid: 601678470fc54534a4f8f03a2d5df280, type: 2}
+  - {fileID: 11400000, guid: 52cdd67d8958458c82b9a77f5aa71c88, type: 2}

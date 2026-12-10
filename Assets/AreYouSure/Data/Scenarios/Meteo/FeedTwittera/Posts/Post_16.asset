@@ -19,4 +19,9 @@ MonoBehaviour:
     klimatyzatora."
   timeAgo: 7 godz.
   likes: 88
-  Comments: []
+  Comments:
+  - {fileID: 11400000, guid: f079181df50f4440a7bc2abbad874360, type: 2}
+  - {fileID: 11400000, guid: 4db60d1640d047aa9fd3df95e63a01c8, type: 2}
+  - {fileID: 11400000, guid: a26eda4e609d45eb906145dc785c6314, type: 2}
+  - {fileID: 11400000, guid: 60ced61895f743838e90c97b5e08b59b, type: 2}
+  - {fileID: 11400000, guid: 2de3ca3b60e04b8bbfb3009c70986b00, type: 2}
