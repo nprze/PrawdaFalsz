@@ -138,6 +138,13 @@ namespace AreYouSure
 
         public void Sms(){if(close)close.PlayOneShot(sms,.55f*AYSHud.InterfaceVolume);}
 
+        AYSSoundLibrary sounds;
+        public void Notification()
+        {
+            if(!sounds)sounds=Resources.Load<AYSSoundLibrary>("Audio/SoundLibrary");
+            if(close && sounds && sounds.notification)close.PlayOneShot(sounds.notification,sounds.notificationVolume*AYSHud.InterfaceVolume);
+        }
+
         public void SetRadioVolume(float strength)
         {
             RadioVolume=Mathf.Clamp01(strength);

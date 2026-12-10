@@ -224,6 +224,7 @@ namespace AreYouSure
             nextPostIn+=UnityEngine.Random.Range(PostGapMin,PostGapMax);
             LastPostAt=Time.unscaledTime;
             PublishPosts();
+            if(audioRig)audioRig.Notification();
             var post=VisiblePosts[publishedPosts-1];
             if(post && post.StartsTvNews && television)television.ShowNewsFor(post.TvNewsSeconds);
         }
