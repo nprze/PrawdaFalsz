@@ -107,7 +107,8 @@ namespace AreYouSure
             var story=game.Current;
             var display=new Rect(shell.x+7,shell.y+7,shell.width-14,shell.height-14);
             bool system=phonePage is PhonePage.Lock or PhonePage.Home or PhonePage.Notifications;
-            var ui=PhoneFrame(shell,display,system);
+            bool towerTheme=phonePage==PhonePage.TowerStack;
+            var ui=PhoneFrame(shell,display,system,towerTheme);
             if(QuietButton(new Rect(shell.xMax+8,shell.y+3,37,35),"",Icon.Close,Cream,Petrol))
             {
                 game.ExitStation();
@@ -130,7 +131,7 @@ namespace AreYouSure
             {
                 var back=new Rect(display.x+17,display.yMax-40,41,31);
                 var home=new Rect(display.center.x-37,display.yMax-40,74,31);
-                Color hover=WithAlpha(system?Cream:PhoneBlue,.17f);
+                Color hover=WithAlpha(towerTheme?TowerText:system?Cream:PhoneBlue,.17f);
                 if(QuietButton(back,"",Icon.Back,ui,hover))PhoneBack();
                 if(QuietButton(home,"",Icon.Home,ui,hover,phonePage!=PhonePage.Home))GoPhone(PhonePage.Home);
                 Shape(new Rect(display.center.x-32,display.yMax-7,64,3),WithAlpha(ui,.47f),1.5f);
@@ -177,17 +178,17 @@ namespace AreYouSure
             Shape(display,WithAlpha(Cream,.55f*glow),17);
         }
 
-        Color PhoneFrame(Rect shell,Rect display,bool system)
+        Color PhoneFrame(Rect shell,Rect display,bool system,bool towerTheme=false)
         {
             Shape(new Rect(shell.x+5,shell.y+7,shell.width,shell.height),new Color(.01f,.019f,.025f,.61f),25);
             Shape(shell,new Color(.052f,.085f,.108f),24);
-            Shape(display,system?PhoneInk:PhoneWhite,17);
+            Shape(display,towerTheme?TowerSurface:system?PhoneInk:PhoneWhite,17);
             if(system)
             {
                 if(!phoneBackdrop)phoneBackdrop=Resources.Load<Texture2D>("AYS07/PhoneWallpaper");
                 if(phoneBackdrop)GUI.DrawTexture(new Rect(display.x+2,display.y+14,display.width-4,display.height-28),phoneBackdrop,ScaleMode.StretchToFill);
             }
-            var ui=system?Cream:PhoneInk;
+            var ui=towerTheme?TowerText:system?Cream:PhoneInk;
             Shape(new Rect(display.center.x-33,display.y+7,66,8),new Color(.039f,.055f,.066f),5);
             Text(new Rect(display.x+17,display.y+8,78,25),"18:53",Face.System,13,ui,true);
             var battery=new Rect(display.xMax-43,display.y+14,23,10);
