@@ -45,6 +45,19 @@ namespace AreYouSure
         // Opening of the game: the phone is up in the middle of the screen and it is the only thing the player can use,
         // until the brother's message has been read (see AYSHud intro on the phone).
         public bool IntroActive { get; private set; }
+        // The round lasts GameDuration seconds of play, counted down from the end of the intro (paused with the game).
+        // When it runs out the game is over: every device is left, and the phone comes up in the middle of the screen
+        // with a last message from the brother, the same way as in the intro. Nothing else can be used after that.
+        public const float GameDuration=300;
+        public float TimeLeft { get; private set; }=GameDuration;
+        public bool GameOver { get; private set; }
+        bool timerRunning;
+        // A restart asked for by the HUD (button on the end screen); done at the start of the next Update, outside OnGUI.
+        bool restartPending;
+        public void RequestRestart() => restartPending=true;
+        // Debug: pressing K twice quickly leaves 5 seconds on the timer.
+        const float DebugDoubleTap=.35f;
+        float lastDebugKey=-10;
         public static readonly float[] Frequencies={88.4f,94.2f,103.6f};
         ScenarioData database;
         int[] lastChannel;
@@ -89,6 +102,9 @@ namespace AreYouSure
             }
             ResetFeed();
             if(spawn && player)player.PlaceForReview(spawn.position,spawn.forward);
+            GameOver=false;
+            TimeLeft=GameDuration;
+            timerRunning=false;
             IntroActive=phone;
             if(IntroActive)OpenPhone();
             else feedStartIn=FeedStartDelay;
@@ -98,19 +114,64 @@ namespace AreYouSure
         // Called once the player has read the brother's message: from now on every action is available again.
         public void FinishIntro()
         {
-            if(!IntroActive)return;
+            if(!IntroActive || GameOver)return;
             IntroActive=false;
+            timerRunning=true;
+            UpdateInputMode();
+        }
+
+        void TickTimer(float dt)
+        {
+            if(!timerRunning)return;
+            TimeLeft=Mathf.Max(0,TimeLeft-dt);
+            if(TimeLeft<=0)EndGame();
+        }
+
+        void EndGame()
+        {
+            timerRunning=false;
+            GameOver=true;
+            if(hud)hud.StopMediaExposure();
+            GUIUtility.hotControl=0;
+            GUIUtility.keyboardControl=0;
+            var device=PhoneOpen?behindPhone:Station;
+            behindPhone=null;
+            Station=null;
+            if(device)
+            {
+                audioRig.Tune(0);
+                player.Return();
+            }
+            IntroActive=true;
+            if(hud)hud.BeginEnding();
+            OpenPhone();
             UpdateInputMode();
         }
 
         void Update()
         {
             if(Round==null) return;
+            if(restartPending)
+            {
+                restartPending=false;
+                ResetRound(Environment.TickCount);
+                return;
+            }
             SwitchFx=Mathf.MoveTowards(SwitchFx,0,Time.unscaledDeltaTime);
-            if(!Paused)TickFeed(Time.unscaledDeltaTime);
+            if(!Paused && !GameOver)TickFeed(Time.unscaledDeltaTime);
+            if(!Paused)TickTimer(Time.unscaledDeltaTime);
             if(Reviewing) return;
             var k=Keyboard.current;
             if(k==null) return;
+            if(k.kKey.wasPressedThisFrame && GUIUtility.keyboardControl==0)
+            {
+                if(Time.unscaledTime-lastDebugKey<=DebugDoubleTap && !GameOver)
+                {
+                    TimeLeft=Mathf.Min(TimeLeft,5);
+                    lastDebugKey=-10;
+                }
+                else lastDebugKey=Time.unscaledTime;
+            }
             if(k.escapeKey.wasPressedThisFrame)
             {
                 if(hud)
