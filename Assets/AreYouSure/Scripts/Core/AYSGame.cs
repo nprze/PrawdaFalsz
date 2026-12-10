@@ -34,6 +34,9 @@ namespace AreYouSure
         public float SwitchFx { get; private set; }
         public bool Reviewing { get; set; }
         public bool HideGui { get; set; }
+        // Opening of the game: the phone is up in the middle of the screen and it is the only thing the player can use,
+        // until the brother's message has been read (see AYSHud intro on the phone).
+        public bool IntroActive { get; private set; }
         public static readonly float[] Frequencies={88.4f,94.2f,103.6f};
         ScenarioData database;
         int[] lastChannel;
@@ -72,6 +75,16 @@ namespace AreYouSure
             }
             ResetFeed();
             if(spawn && player)player.PlaceForReview(spawn.position,spawn.forward);
+            IntroActive=phone;
+            if(IntroActive)OpenPhone();
+            UpdateInputMode();
+        }
+
+        // Called once the player has read the brother's message: from now on every action is available again.
+        public void FinishIntro()
+        {
+            if(!IntroActive)return;
+            IntroActive=false;
             UpdateInputMode();
         }
 
@@ -95,13 +108,20 @@ namespace AreYouSure
                 {
                     if(!hud || !hud.CloseAccess())SetPause(false);
                 }
+                // During the intro Esc only opens the pause menu; it never leaves or navigates the phone.
+                else if(IntroActive)SetPause(true);
                 else if(Station && (Station.source!=Source.Computer || !hud || !hud.PcBrowserVisible))
                 {
                     if(!hud || !hud.DeviceBack())ExitStation();
                 }
                 else SetPause(true);
             }
-            if(k.qKey.wasPressedThisFrame && !Paused && !player.Busy)
+            // Until the intro is over the phone (drawn by the HUD) is the only thing that reacts.
+            if(IntroActive) return;
+            // Space raises / puts away the phone. It is left alone while text is being typed, and in a conversation
+            // at the window, where Space moves the dialogue on (AYSSpeech).
+            bool windowTalk=Station && !PhoneOpen && Station.source==Source.Window;
+            if(k.spaceKey.wasPressedThisFrame && !Paused && !player.Busy && !windowTalk && GUIUtility.keyboardControl==0)
             {
                 if(PhoneOpen)ExitStation();
                 else OpenPhone();
@@ -210,7 +230,7 @@ namespace AreYouSure
             finally { Station=station;Channel=channel; }
         }
 
-        // The phone is carried by the player: Q raises it without moving the camera.
+        // The phone is carried by the player: Space raises it without moving the camera.
         // It takes priority over a device in use, which is only paused, not left.
         public bool OpenPhone()
         {
@@ -248,7 +268,7 @@ namespace AreYouSure
         }
         public void ExitStation()
         {
-            if(!Station)return;
+            if(!Station || IntroActive)return;
             if(hud)hud.StopMediaExposure();
             audioRig.UiTick(.56f);
             GUIUtility.hotControl=0;
@@ -278,8 +298,13 @@ namespace AreYouSure
             {
                 Frequency=Frequencies[Channel];Station.Tune(Frequency);audioRig.Tune(0);
             }
-            Round.Note(Station.source,Round.Get(Station.source,Channel));
-            Station.Present(Round.Get(Station.source,Channel),quarry,Channel);
+            // The phone has no scenario material any more (its messages are drawn by the HUD), so its story is null.
+            var story=Round.Get(Station.source,Channel);
+            if(story!=null)
+            {
+                Round.Note(Station.source,story);
+                Station.Present(story,quarry,Channel);
+            }
             SwitchFx=.16f;
             audioRig.UI(Station.source);
         }
@@ -292,7 +317,7 @@ namespace AreYouSure
             Channel=nearest;
             Station.Tune(Frequency);
             audioRig.Tune(Tuned?0:.65f);
-            if(Tuned) Round.Note(Station.source,Round.Get(Station.source,Channel));
+            if(Tuned && Round.Get(Station.source,Channel)!=null) Round.Note(Station.source,Round.Get(Station.source,Channel));
         }
     }
 }

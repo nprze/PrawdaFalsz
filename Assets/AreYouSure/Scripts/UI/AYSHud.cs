@@ -98,7 +98,10 @@ namespace AreYouSure
                 if(game.PhoneOpen)
                 {
                     if(game.BehindPhone)DrawDeviceBehindPhone(w,h);
-                    Phone(phone);
+                    var scaled=GUI.matrix;
+                    GUI.matrix=scaled*PhoneZoom(phone,w,h);
+                    try { Phone(phone); }
+                    finally { GUI.matrix=scaled; }
                 }
                 else
                 {
