@@ -21,6 +21,10 @@ namespace AreYouSure
         readonly Dictionary<Source,double> phoneOverlapTimes=new();
         bool shownPhone;
         Source? shownAlongsidePhone;
+        // Tower Stack only runs on the raised phone; its time is split like the phone's: alone, or with another device behind.
+        double towerAloneSeconds;
+        readonly Dictionary<Source,double> towerOverlapTimes=new();
+        bool shownTower;
 
         bool CanObserveMedia=>Event.current.type==EventType.Repaint && Application.isFocused &&
             !game.Paused && !game.Reviewing;
@@ -32,6 +36,7 @@ namespace AreYouSure
             if(!CanObserveMedia || !game.PhoneOpen)return;
 
             shownPhone=true;
+            shownTower=phonePage==PhonePage.TowerStack && tower!=null;
             var background=game.BehindPhone;
             if(background && !game.player.Busy)shownAlongsidePhone=background.source;
         }
@@ -75,6 +80,11 @@ namespace AreYouSure
                 if(shownAlongsidePhone is Source device)AddMediaTime(phoneOverlapTimes,device,seconds);
                 else phoneAloneSeconds+=seconds;
             }
+            if(shownTower)
+            {
+                if(shownAlongsidePhone is Source device)AddMediaTime(towerOverlapTimes,device,seconds);
+                else towerAloneSeconds+=seconds;
+            }
         }
 
         static void AddMediaTime<T>(Dictionary<T,double> totals,T key,double seconds)
@@ -92,6 +102,7 @@ namespace AreYouSure
             shownProfile=null;
             shownPhone=false;
             shownAlongsidePhone=null;
+            shownTower=false;
         }
 
         internal void ResetMediaExposure()
@@ -103,6 +114,8 @@ namespace AreYouSure
             profileTimes.Clear();
             phoneAloneSeconds=0;
             phoneOverlapTimes.Clear();
+            towerAloneSeconds=0;
+            towerOverlapTimes.Clear();
         }
 
         internal void LogMediaExposure()
@@ -110,7 +123,7 @@ namespace AreYouSure
             FlushMediaExposure();
             var articles=GetReadArticleSummaries();
             if(articles.Length==0 && radioTimes.Count==0 && televisionTimes.Count==0 && postTimes.Count==0 && profileTimes.Count==0 &&
-                phoneAloneSeconds<=0 && phoneOverlapTimes.Count==0)return;
+                phoneAloneSeconds<=0 && phoneOverlapTimes.Count==0 && towerAloneSeconds<=0 && towerOverlapTimes.Count==0)return;
 
             var summary=new StringBuilder("Podsumowanie materiałów");
             foreach(var article in articles)
@@ -146,6 +159,14 @@ namespace AreYouSure
                 summary.AppendLine($"Bez innego urządzenia: {phoneAloneSeconds:F2} s");
                 foreach(var pair in phoneOverlapTimes.OrderByDescending(pair=>pair.Value))
                     summary.AppendLine($"Z urządzeniem „{AYSStation.Label(pair.Key)}” w tle: {pair.Value:F2} s");
+            }
+            if(towerAloneSeconds>0 || towerOverlapTimes.Count>0)
+            {
+                double concurrent=towerOverlapTimes.Values.Sum();
+                AppendMediaHeader(summary,"Gra · Tower Stack",$"Czas gry: {towerAloneSeconds+concurrent:F2} s");
+                summary.AppendLine($"Tylko telefon przed sobą: {towerAloneSeconds:F2} s");
+                foreach(var pair in towerOverlapTimes.OrderByDescending(pair=>pair.Value))
+                    summary.AppendLine($"Podczas interakcji z „{AYSStation.Label(pair.Key)}” w tle: {pair.Value:F2} s");
             }
             Debug.Log(summary.ToString(),this);
         }
