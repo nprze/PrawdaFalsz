@@ -31,7 +31,7 @@ namespace AreYouSure
             pcScrollbarSkin = Instantiate(original);
             pcScrollbarSkin.hideFlags = HideFlags.HideAndDontSave;
             var styles = new List<GUIStyle>();
-            AddPcScrollbar(styles, PcDomain.Latarnia, Color32From(27, 38, 53), Color32From(85, 163, 153), 11, 4);
+            AddPcScrollbar(styles, PcDomain.Latarnia, Color32From(240, 246, 249), Color32From(103, 158, 217), 11, 4);
             AddPcScrollbar(styles, PcDomain.ArchiwumNaukiDoliny, Color32From(239, 239, 239), Color32From(108, 108, 108), 12, 0);
             AddPcScrollbar(styles, PcDomain.Pikiwedia, Color32From(229, 235, 239), Color32From(92, 123, 159), 10, 4);
             AddPcScrollbar(styles, PcDomain.Onat, Color32From(249, 230, 215), Color32From(193, 69, 25), 13, 4);

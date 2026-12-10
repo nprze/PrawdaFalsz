@@ -9,8 +9,12 @@ namespace AreYouSure
         static readonly Color SearchBorder = new(.223f,.285f,.357f);
         static readonly Color SearchText = new(.902f,.932f,.963f);
         static readonly Color SearchMuted = new(.647f,.716f,.792f);
-        static readonly Color SearchLink = new(.555f,.788f,1f);
         static readonly Color SearchMint = new(.529f,.87f,.788f);
+
+        static readonly Color SearchPaper = Color32From(253,253,253);
+        static readonly Color SearchSponsorGray = Color32From(119,119,119);
+        static readonly Color SearchTopicBlue = Color32From(204,235,250);
+        static readonly Color SearchTitleHover = Color32From(64,55,184);
 
         void PcSearch(Rect view)
         {
@@ -20,120 +24,113 @@ namespace AreYouSure
                 return;
             }
 
-            Fill(view,SearchBackground);
             var content = BrowserContent;
             var search = content.search;
-            const float sidebarWidth = 205, listX = 19, listTop = 80, headingHeight = 28, sectionGap = 16;
             float pageWidth = view.width-17;
-            float topicTitleHeight = Mathf.Max(51,Height(search.topicTitle,sidebarWidth-32,Face.System,23,true));
-            float topicDescriptionHeight = Mathf.Max(67,Height(search.topicDescription,sidebarWidth-32,Face.System,14));
-            var sidebar = new Rect(pageWidth-sidebarWidth-22,88,sidebarWidth,92+topicTitleHeight+topicDescriptionHeight);
-            float listWidth = sidebar.x-listX-16;
-            float textWidth = listWidth-52;
-            int titleSize = ReaderSize(17), descriptionSize = ReaderSize(13);
-            float listHeight = 0, sponsoredHeight = 0;
+            if(pageWidth<=0)return;
+            float scale = pageWidth/1920f;
+            float Px(float value) => value*scale;
+            int FontSize(float value) => Mathf.Max(1,Mathf.RoundToInt(Px(value)));
+
+            float left = Px(108), top = Px(259), gutter = Px(38), panelWidth = Px(456);
+            float listWidth = Px(1252), textX = left+Px(118), textWidth = listWidth-Px(162);
+            int titleSize = ReaderSize(FontSize(36)), descriptionSize = ReaderSize(FontSize(25));
+            int metadataSize = ReaderSize(FontSize(22)), topicTitleSize = FontSize(62);
+            int topicDescriptionSize = ReaderSize(FontSize(32));
+            float metadataHeight = Mathf.Ceil(metadataSize*1.35f)+Px(2);
+            float ResultHeight(float titleHeight,float descriptionHeight) =>
+                Mathf.Max(Px(156),titleHeight+metadataHeight+descriptionHeight+Px(42));
+
+            float topicTitleWidth = panelWidth-Px(42);
+            float naturalTitleWidth = Style(Face.Sans,topicTitleSize,Color.black,true,TextAnchor.UpperLeft,false)
+                .CalcSize(new GUIContent(search.topicTitle)).x;
+            if(naturalTitleWidth>topicTitleWidth)
+                topicTitleSize = Mathf.Max(FontSize(48),Mathf.FloorToInt(topicTitleSize*(topicTitleWidth-1)/naturalTitleWidth));
+            float topicTitleHeight = Height(search.topicTitle,topicTitleWidth,Face.Sans,topicTitleSize,true);
+            float topicDescriptionHeight = Height(search.topicDescription,panelWidth-Px(80),Face.Sans,topicDescriptionSize);
+            float topicHeight = Mathf.Max(Px(565),Px(190)+topicTitleHeight+topicDescriptionHeight+Px(36));
+            var topic = new Rect(left+listWidth+gutter,top,panelWidth,topicHeight);
+
             int sponsorCount = search.sponsoredResults.Length;
+            float sponsorHeight = sponsorCount>0?Px(108):0, resultsHeight = 0;
             for(int i=0;i<search.Count;i++)
             {
                 var result = search.GetResult(i);
-                float height = 43+Height(result.title,textWidth,Face.System,titleSize,true)
-                    +Height(result.description,textWidth,Face.System,descriptionSize);
-                listHeight += height;
-                if(i<sponsorCount)sponsoredHeight += height;
+                float height = ResultHeight(Height(result.title,textWidth,Face.Sans,titleSize,true),
+                    Height(result.description,textWidth,Face.Sans,descriptionSize));
+                if(i<sponsorCount)sponsorHeight+=height;
+                else resultsHeight+=height;
             }
 
-            float resultsTop = listTop+(sponsorCount>0?headingHeight+sponsoredHeight+sectionGap:0);
-            float listBottom = resultsTop+headingHeight+listHeight-sponsoredHeight;
-            float pageHeight = Mathf.Max(view.height,Mathf.Max(listBottom,sidebar.yMax)+11);
+            float resultsTop = top+sponsorHeight+(sponsorCount>0?Px(24):0);
+            float pageHeight = Mathf.Max(view.height,Mathf.Max(topic.yMax,resultsTop+Px(72)+resultsHeight)+Px(42));
+            Fill(view,SearchPaper);
             var tab = ActivePcTab;
-            tab.searchScroll = BeginPcPageScroll(view,tab.searchScroll,new Rect(0,0,pageWidth,pageHeight), PcDomain.Latarnia);
+            tab.searchScroll = BeginPcPageScroll(view,tab.searchScroll,new Rect(0,0,pageWidth,pageHeight),PcDomain.Latarnia);
 
-            const float headerY = 15, headerHeight = 40;
-            var logo = new Rect(22,headerY+3,34,34);
-            var brand = new GUIContent(search.brand);
-            var brandStyle = Style(Face.Sans,29,SearchText,true,TextAnchor.MiddleLeft,false);
-            float brandWidth = Mathf.Min(Mathf.Ceil(brandStyle.CalcSize(brand).x)+2,pageWidth*.3f);
-            var wordmark = new Rect(logo.xMax+11,headerY,brandWidth,headerHeight);
-            float queryX = wordmark.xMax+24;
-            float brandHover = PcHover(PcBrandHover,Rect.MinMaxRect(logo.x,headerY,wordmark.xMax,wordmark.yMax),4f);
-            if (brandHover > 0)
-            {
-                float diameter = logo.width + 20 * brandHover;
-                var ring = new Rect(logo.center.x - diameter * .5f, logo.center.y - diameter * .5f, diameter, diameter);
-                Shape(ring,WithAlpha(SearchMint,.72f*brandHover),diameter*.5f);
-                Shape(new Rect(ring.x+1.5f,ring.y+1.5f,diameter-3,diameter-3),SearchBackground,(diameter-3)*.5f);
-            }
-            Shape(logo,Color.Lerp(SearchMint,Color.white,.25f*brandHover),8);
-            Glyph(Icon.Search,new Rect(logo.x+7,logo.y+7,20,20),SearchBackground);
-            GUI.Label(wordmark,brand,Style(Face.Sans,29,Color.Lerp(SearchText,SearchMint,brandHover),true,TextAnchor.MiddleLeft,false));
+            DrawSearchHeader(search,pageWidth,scale,FontSize(30));
+            DrawSearchTopic(search,topic,scale,topicTitleSize,topicDescriptionSize,topicTitleHeight,topicDescriptionHeight);
 
-            var query = new Rect(queryX,headerY+1,pageWidth-queryX-22,headerHeight-2);
-            Shape(query,SearchBorder,12);
-            Shape(new Rect(query.x+1,query.y+1,query.width-2,query.height-2),SearchPanel,11);
-            Glyph(Icon.Search,new Rect(query.x+13,query.y+10,18,18),SearchMint);
-            Text(new Rect(query.x+41,query.y,query.width-52,query.height),search.query,Face.System,16,SearchText,false,TextAnchor.MiddleLeft);
-            Rule(22,68,pageWidth-44,SearchBorder);
-
-            Shape(sidebar,SearchPanel,12);
-            var badge = new Rect(sidebar.x+15,sidebar.y+15,30,30);
-            Shape(badge,SearchBackground,8);
-            Glyph(Icon.Globe,new Rect(badge.x+6,badge.y+6,18,18),SearchMint);
-            float inset = sidebar.x+16;
-            Text(new Rect(inset,sidebar.y+57,sidebarWidth-32,topicTitleHeight),search.topicTitle,Face.System,23,SearchText,true);
-            Rule(inset,sidebar.y+66+topicTitleHeight,sidebarWidth-32,SearchBorder);
-            Text(new Rect(inset,sidebar.y+79+topicTitleHeight,sidebarWidth-32,topicDescriptionHeight),
-                search.topicDescription,Face.System,14,SearchMuted);
-
+            int headingSize = FontSize(36);
             if(sponsorCount>0)
             {
-                Shape(new Rect(listX,listTop,listWidth,headingHeight+sponsoredHeight),WithAlpha(SearchPanel,.55f),8);
-                Text(new Rect(listX+8,listTop,listWidth-16,headingHeight),search.sponsoredHeading,
-                    Face.System,15,SearchMint,true,TextAnchor.MiddleLeft);
+                var sponsored = new Rect(left,top,listWidth,sponsorHeight);
+                DrawSearchArtwork(search.sponsoredPanelArtwork,sponsored,SearchSponsorGray,Px(52));
+                Text(new Rect(left+Px(44),top+Px(29),listWidth-Px(88),Px(58)),search.sponsoredHeading,
+                    Face.Sans,headingSize,Color.white,true);
             }
-            Text(new Rect(listX+8,resultsTop,listWidth-16,headingHeight),search.resultsHeading,
-                Face.System,15,SearchText,true,TextAnchor.MiddleLeft);
+            Text(new Rect(left+Px(44),resultsTop,listWidth-Px(88),Px(58)),search.resultsHeading,
+                Face.Sans,headingSize,Color.black,true);
 
             AYSBrowserSearchResult clicked = null;
-            float y = listTop+headingHeight;
+            float y = top+Px(108);
             for(int i=0;i<search.Count;i++)
             {
-                if(i==sponsorCount)y = resultsTop+headingHeight;
+                if(i==sponsorCount)y = resultsTop+Px(72);
+                bool sponsored = i<sponsorCount;
                 var result = search.GetResult(i);
-                string title = result.title, description = result.description;
                 string address = result.destination switch
                 {
                     AYSBrowserSearchDestination.Pikiwedia => content.WikiArticleFor(result)?.address,
-                    AYSBrowserSearchDestination.ResearchArchive => content.research.address,
+                    AYSBrowserSearchDestination.ResearchArchive => content.research?.address,
                     AYSBrowserSearchDestination.LocalNews when content.news => content.news.address,
                     _ => result.address
                 };
-                float titleHeight = Height(title,textWidth,Face.System,titleSize,true);
-                float descriptionHeight = Height(description,textWidth,Face.System,descriptionSize);
 
-                var tile = new Rect(listX+4,y+11,27,27);
-                Shape(tile,SearchPanel,7);
-                Glyph(result.icon,new Rect(tile.x+6,tile.y+6,15,15),SearchMint);
-                float textX = listX+40;
-                Text(new Rect(textX,y+5,textWidth,18),result.site,Face.System,13,SearchText,true);
-                Text(new Rect(textX,y+22,textWidth,17),address,Face.Mono,11,SearchMuted);
-                float titleY = y+40;
-                var titleSizeOnPage = Style(Face.System,titleSize,SearchLink,true,TextAnchor.UpperLeft,false)
-                    .CalcSize(new GUIContent(title));
-                var titleLink = new Rect(textX,titleY,Mathf.Min(textWidth,titleSizeOnPage.x),
-                    Mathf.Min(titleHeight,titleSizeOnPage.y));
+                if(sponsored && i>0)
+                    Fill(new Rect(left+Px(40),y-Px(30),listWidth-Px(96),Px(4)),SearchPaper);
+                var icon = new Rect(left+Px(44),y+Px(2),Px(55),Px(55));
+                var artwork = sponsored
+                    ? (i%2==0?search.sponsoredIconArtwork:search.secondarySponsoredIconArtwork)
+                    : search.resultIconArtwork;
+                if(artwork)GUI.DrawTexture(icon,artwork,ScaleMode.ScaleToFit);
+                else Glyph(result.icon,icon,sponsored?Color.white:Color.black);
+
+                float titleHeight = Height(result.title,textWidth,Face.Sans,titleSize,true);
+                float descriptionHeight = Height(result.description,textWidth,Face.Sans,descriptionSize);
+                Color titleColor = sponsored?Color.white:Color.black;
+                Color hoverColor = sponsored?SearchTopicBlue:SearchTitleHover;
+                float labelWidth = Style(Face.Sans,titleSize,titleColor,true,TextAnchor.UpperLeft,false)
+                    .CalcSize(new GUIContent(result.title)).x;
+                var titleLink = new Rect(textX,y,Mathf.Min(textWidth,labelWidth),titleHeight);
                 float hover = PcHover(i,titleLink,8f);
-                Text(new Rect(textX,titleY,textWidth,titleHeight),title,Face.System,titleSize,
-                    Color.Lerp(SearchLink,SearchMint,hover),true);
-                Fill(new Rect(textX,titleLink.yMax,titleLink.width*hover,1),WithAlpha(SearchMint,hover));
-                Text(new Rect(textX,titleY+titleHeight,textWidth,descriptionHeight),description,Face.System,descriptionSize,SearchMuted);
-                float rowEnd = titleY+titleHeight+descriptionHeight+2;
-                Rule(textX,rowEnd,textWidth,SearchBorder);
+                Text(new Rect(textX,y,textWidth,titleHeight),result.title,Face.Sans,titleSize,
+                    Color.Lerp(titleColor,hoverColor,hover),true);
+                Fill(new Rect(textX,titleLink.yMax-1,titleLink.width*hover,1),WithAlpha(hoverColor,hover));
+
+                float metadataY = y+titleHeight;
+                string metadata = string.IsNullOrEmpty(address)?result.site:result.site+"  ·  "+address;
+                var metadataColor = sponsored?Color.white:Color32From(77,83,91);
+                Text(new Rect(textX,metadataY,textWidth,metadataHeight),metadata,Face.Sans,metadataSize,metadataColor);
+                Text(new Rect(textX,metadataY+metadataHeight,textWidth,descriptionHeight),
+                    result.description,Face.Sans,descriptionSize,titleColor);
+
                 if(Hit(titleLink))
                 {
                     clicked = result;
-                    NoteSearchClick(i<sponsorCount);
+                    NoteSearchClick(sponsored);
                 }
-                y = rowEnd+1;
+                y+=ResultHeight(titleHeight,descriptionHeight);
             }
             GUI.EndScrollView();
             if(clicked!=null)
@@ -149,6 +146,54 @@ namespace AreYouSure
                 if(target==PcPage.NewsArticle)tab.newsScroll = Vector2.zero;
                 GoPc(target,game.Channel,target is PcPage.WikiArticle or PcPage.SearchPlaceholder ? clicked : null);
             }
+        }
+
+        void DrawSearchHeader(AYSBrowserSearchContent search,float pageWidth,float scale,int querySize)
+        {
+            var logo = new Rect(108*scale,24*scale,794*scale,183*scale);
+            var logoArea = new Rect(logo.x,54*scale,logo.width,133*scale);
+            float hover = PcHover(PcBrandHover,logoArea,6f);
+            if(search.logoArtwork)
+            {
+                logo.y-=5*scale*hover;
+                GUI.DrawTexture(logo,search.logoArtwork,ScaleMode.ScaleToFit);
+            }
+            else
+            {
+                Shape(logoArea,Color.Lerp(SearchTitleHover,Color32From(52,119,182),hover),logoArea.height*.5f);
+                Text(logoArea,search.brand,Face.Sans,Mathf.RoundToInt(88*scale),Color.white,true,TextAnchor.MiddleCenter);
+            }
+
+            var query = new Rect(1190*scale,89*scale,664*scale,64*scale);
+            float border = 4*scale;
+            Shape(query,Color.black,query.height*.5f);
+            Shape(new Rect(query.x+border,query.y+border,query.width-2*border,query.height-2*border),
+                SearchPaper,query.height*.5f-border);
+            Glyph(Icon.Search,new Rect(query.x+20*scale,query.y+6*scale,54*scale,54*scale),Color.black);
+            Text(new Rect(query.x+102*scale,query.y,query.width-122*scale,query.height),
+                search.query,Face.Sans,querySize,Color.black,false,TextAnchor.MiddleLeft);
+            Fill(new Rect(108*scale,221*scale,pageWidth-174*scale,border),Color.black);
+        }
+
+        void DrawSearchTopic(AYSBrowserSearchContent search,Rect topic,float scale,int titleSize,int descriptionSize,
+            float titleHeight,float descriptionHeight)
+        {
+            DrawSearchArtwork(search.topicPanelArtwork,topic,SearchTopicBlue,52*scale);
+            var globe = new Rect(topic.x+21*scale,topic.y+30*scale,76*scale,76*scale);
+            if(search.topicIconArtwork)GUI.DrawTexture(globe,search.topicIconArtwork,ScaleMode.ScaleToFit);
+            else Glyph(Icon.Globe,globe,Color.black);
+            float titleY = topic.y+121*scale;
+            Text(new Rect(globe.x,titleY,topic.width-42*scale,titleHeight),search.topicTitle,Face.Sans,titleSize,Color.black,true);
+            float ruleY = titleY+titleHeight+20*scale;
+            Fill(new Rect(globe.x,ruleY,topic.width-42*scale,4*scale),Color.black);
+            Text(new Rect(topic.x+40*scale,ruleY+28*scale,topic.width-80*scale,descriptionHeight),
+                search.topicDescription,Face.Sans,descriptionSize,Color.black);
+        }
+
+        static void DrawSearchArtwork(Texture2D artwork,Rect area,Color fallback,float radius)
+        {
+            if(artwork)GUI.DrawTexture(area,artwork,ScaleMode.StretchToFill);
+            else Shape(area,fallback,radius);
         }
 
         void PcSearchPlaceholder(Rect r)

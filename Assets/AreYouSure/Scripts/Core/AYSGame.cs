@@ -302,6 +302,7 @@ namespace AreYouSure
         public void SetPause(bool value)
         {
             if(Paused!=value)GUIUtility.hotControl=0;
+            if(!value && hud)hud.CommitMouseSensitivity();
             if(value && hud)hud.StopMediaExposure();
             Paused=value;
             UpdateInputMode();

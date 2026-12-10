@@ -72,7 +72,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSPlayer
   eye: {fileID: 8177663422418540058}
-  sensitivity: 0.105
+  sensitivity: 0.1
   eyeHeight: 1.65
   walkSpeed: 2.8
   fastSpeed: 4

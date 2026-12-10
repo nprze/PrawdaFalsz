@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 
 namespace AreYouSure
@@ -15,6 +16,11 @@ namespace AreYouSure
         Font[] fonts;
         Vector2Int windowedSize;
         bool? phoneHasPointerPress;
+        const string MouseSensitivityControl = "PauseMouseSensitivity";
+        const float MouseSensitivityMin = 0f, MouseSensitivityMax = 1f;
+        const float MouseSensitivityDisplayScale = 10f;
+        string mouseSensitivityInput;
+        int mouseSensitivityControlId;
         static float HudScale=>Mathf.Min(Screen.width/1280f,Screen.height/720f);
 
         static Color Color32From(byte red,byte green,byte blue)=>new Color32(red,green,blue,255);
@@ -108,11 +114,22 @@ namespace AreYouSure
             if(paused)
             {
                 Fill(new Rect(0,0,w,h),WithAlpha(Night,.38f));
-                if(accessOpen)Accessibility(w,h);
-                else if(graphicsPage!=0)GraphicsPanel(w,h);
-                else Pause(w,h);
+                var display=AYSDisplaySettings.Instance;
+                bool confirmingDisplay=display && display.Pending;
+                if(accessOpen && !confirmingDisplay)Accessibility(w,h);
+                else
+                {
+                    GUI.enabled=wasEnabled && !confirmingDisplay;
+                    try { Pause(w,h,display); }
+                    finally { GUI.enabled=wasEnabled; }
+                    if(confirmingDisplay)DrawDisplayConfirmation(w,h,display);
+                }
             }
-            else accessOpen=false;
+            else
+            {
+                accessOpen=false;
+                displayDraft=null;
+            }
         }
 
         void DrawDevices(float w,float h,Rect phone,Event input)
@@ -209,23 +226,68 @@ namespace AreYouSure
         static Rect Center(float w,float h,float width,float height)=>new((w-width)*.5f,(h-height)*.5f,width,height);
         static Color WithAlpha(Color c,float alpha)=>new(c.r,c.g,c.b,alpha);
 
-        void Pause(float w,float h)
+        void Pause(float w,float h,AYSDisplaySettings display)
         {
-            var r=Center(w,h,435,484);
+            var r=Center(w,h,455,432);
             Shape(r,Night,5);
             Text(new Rect(r.x+25,r.y+19,r.width-50,51),"Pauza",Face.Serif,34,Cream,true);
             float x=r.x+26, width=r.width-52;
-            if(QuietButton(new Rect(x,r.y+79,width,35),"Wróć do gry",Icon.Forward,Cream,Petrol))game.SetPause(false);
-            if(QuietButton(new Rect(x,r.y+121,width,34),"Grafika i wyświetlanie",Icon.Tv,Cream,Petrol))OpenGraphics();
-            if(QuietButton(new Rect(x,r.y+161,width,34),"Dostępność",Icon.Person,Cream,Petrol))accessOpen=true;
-            if(Link(new Rect(x+6,r.y+204,width-12,31),"Styl świata    "+AYSStyle.Names[game.style.activeProfile],Face.Sans,16,Pale,Petrol))game.style.Apply((game.style.activeProfile+1)%3);
-            if(Link(new Rect(x+6,r.y+240,width-12,29),game.style.school?"Wydajność    School":"Wydajność    Quality",Face.Sans,16,Pale,Petrol))game.style.SetSchool(!game.style.school);
-            Text(new Rect(x+7,r.y+287,width-14,22),"Czułość myszy",Face.Sans,15,Pale);
-            game.player.sensitivity=GUI.HorizontalSlider(new Rect(x+7,r.y+313,width-14,16),game.player.sensitivity,.032f,.30f);
-            Text(new Rect(x+7,r.y+341,width-14,24),$"Kołysanie kamery    {game.player.cameraMotion:P0}",Face.Sans,15,Pale);
-            var sway=GUI.HorizontalSlider(new Rect(x+7,r.y+370,width-14,17),game.player.cameraMotion,0,1);
-            if(Mathf.Abs(sway-game.player.cameraMotion)>.001f)game.player.SetCameraMotion(sway);
-            if(QuietButton(new Rect(x,r.y+421,width,35),"Zakończ grę",Icon.Close,Pale,Petrol))Application.Quit();
+            Text(new Rect(x+7,r.y+280,width-14,22),"Czułość myszy",Face.Sans,15,Pale);
+            var field=new Rect(x+width-104,r.y+305,97,30);
+            DrawMouseSensitivity(new Rect(x+7,field.center.y-8,field.x-x-23,16),field);
+            Text(new Rect(x+7,r.y+337,width-14,20),
+                $"Zakres {FormatMouseSensitivity(MouseSensitivityMin)}–{FormatMouseSensitivity(MouseSensitivityMax)}",Face.Sans,12,Dim);
+            if(QuietButton(new Rect(x,r.y+70,width,35),"Wróć do gry",Icon.Forward,Cream,Petrol))game.SetPause(false);
+            if(QuietButton(new Rect(x,r.y+110,width,34),"Dostępność",Icon.Person,Cream,Petrol))accessOpen=true;
+            if(display)DrawPauseDisplay(new Rect(x+7,r.y+155,width-14,31),display);
+            if(QuietButton(new Rect(x,r.y+374,width,35),"Zakończ grę",Icon.Close,Pale,Petrol))
+            {
+                CommitMouseSensitivity();
+#if UNITY_EDITOR
+                UnityEditor.EditorApplication.isPlaying=false;
+#else
+                Application.Quit();
+#endif
+            }
+        }
+
+        void DrawMouseSensitivity(Rect slider,Rect field)
+        {
+            var inputEvent=Event.current;
+            bool focused=GUI.GetNameOfFocusedControl()==MouseSensitivityControl;
+            bool submit=focused && inputEvent.type==EventType.KeyDown &&
+                inputEvent.keyCode is KeyCode.Return or KeyCode.KeypadEnter;
+            bool clickOutside=inputEvent.type==EventType.MouseDown && !field.Contains(inputEvent.mousePosition);
+            if(submit || !focused || clickOutside)CommitMouseSensitivity();
+            if(submit)inputEvent.Use();
+
+            game.player.sensitivity=GUI.HorizontalSlider(slider,game.player.sensitivity,MouseSensitivityMin,MouseSensitivityMax);
+            Fill(field,Petrol);
+            Stroke(field,focused && !submit && !clickOutside ? Brass : Dim);
+            var textArea=new Rect(field.x+8,field.y,field.width-16,field.height);
+            var draft=mouseSensitivityInput ?? FormatMouseSensitivity(game.player.sensitivity);
+            GUI.SetNextControlName(MouseSensitivityControl);
+            draft=GUI.TextField(textArea,draft,12,Style(Face.Mono,15,Cream,false,TextAnchor.MiddleLeft,false));
+            if(GUI.GetNameOfFocusedControl()==MouseSensitivityControl)
+            {
+                mouseSensitivityInput=draft;
+                mouseSensitivityControlId=GUIUtility.keyboardControl;
+            }
+        }
+
+        static string FormatMouseSensitivity(float sensitivity) =>
+            (sensitivity*MouseSensitivityDisplayScale).ToString("0.00",CultureInfo.InvariantCulture);
+
+        internal void CommitMouseSensitivity()
+        {
+            if(mouseSensitivityInput==null)return;
+            if(mouseSensitivityInput!=FormatMouseSensitivity(game.player.sensitivity) &&
+                float.TryParse(mouseSensitivityInput.Replace(',','.'),NumberStyles.Float,CultureInfo.InvariantCulture,out float displayedSensitivity)
+                && !float.IsNaN(displayedSensitivity) && !float.IsInfinity(displayedSensitivity))
+                game.player.sensitivity=Mathf.Clamp(displayedSensitivity/MouseSensitivityDisplayScale,MouseSensitivityMin,MouseSensitivityMax);
+            if(GUIUtility.keyboardControl==mouseSensitivityControlId)GUIUtility.keyboardControl=0;
+            mouseSensitivityInput=null;
+            mouseSensitivityControlId=0;
         }
 
         internal void ToggleFullscreen()

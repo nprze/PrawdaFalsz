@@ -252,26 +252,23 @@ namespace AreYouSure
         void Accessibility(float w,float h)
         {
             ReadUiSettings();
-            var r=Center(w,h,455,401);
+            var r=Center(w,h,455,344);
             Shape(r,Night,5);
             Text(new Rect(r.x+24,r.y+21,390,40),"Dostępność",Face.Serif,29,Cream,true);
             if(QuietButton(new Rect(r.xMax-45,r.y+15,29,30),"",Icon.Close,Cream,Petrol))accessOpen=false;
             float y=r.y+79;
-            Vector4 before=new(typeScale,markerStrength,interfaceVolume,showHints?1:0);
+            Vector3 before=new(typeScale,markerStrength,interfaceVolume);
             typeScale=Slider7(r,ref y,"Wielkość tekstu treści",typeScale,1,1.25f);
             markerStrength=Slider7(r,ref y,"Widoczność znaczników",markerStrength,0,1);
             float oldVolume=interfaceVolume;
             interfaceVolume=Slider7(r,ref y,"Głośność interfejsu",interfaceVolume,0,1);
             if(!Mathf.Approximately(oldVolume,interfaceVolume))game.audioRig?.UiTick();
-            if(QuietButton(new Rect(r.x+23,y+5,r.width-46,34),showHints?"Podpowiedzi włączone":"Podpowiedzi wyłączone",Icon.Bell,Cream,Petrol,true,showHints))
-                showHints=!showHints;
             if(QuietButton(new Rect(r.x+23,r.yMax-53,r.width-46,32),"Wróć do pauzy",Icon.Back,Cream,Petrol))accessOpen=false;
-            if(before!=new Vector4(typeScale,markerStrength,interfaceVolume,showHints?1:0))
+            if(before!=new Vector3(typeScale,markerStrength,interfaceVolume))
             {
                 PlayerPrefs.SetFloat("AYS07.text",typeScale);
                 PlayerPrefs.SetFloat("AYS07.markers",markerStrength);
                 PlayerPrefs.SetFloat("AYS07.volume",interfaceVolume);
-                PlayerPrefs.SetInt("AYS07.hints",showHints?1:0);
             }
         }
 

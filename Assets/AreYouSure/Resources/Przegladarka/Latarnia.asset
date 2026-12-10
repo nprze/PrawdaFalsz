@@ -12,9 +12,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f221fdd1413b7574398caa617ef88597, type: 3}
   m_Name: Latarnia
   m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSBrowserSearchContent
-  brand: Latarnia
+  brand: Googol
+  logoArtwork: {fileID: 2800000, guid: f8040f64db8b4158b3c591f811987e91, type: 3}
+  sponsoredPanelArtwork: {fileID: 2800000, guid: 116591335d054a1cbf350c5636a2f788, type: 3}
+  topicPanelArtwork: {fileID: 2800000, guid: 2471ac8d8abc44ccbe0d0a4427be429d, type: 3}
+  resultIconArtwork: {fileID: 2800000, guid: beff0ff9880e4c71a82fc6516fd2ce2f, type: 3}
+  secondarySponsoredIconArtwork: {fileID: 2800000, guid: 8deaae6f12a042e79ea66e0151be9443, type: 3}
+  sponsoredIconArtwork: {fileID: 2800000, guid: b1c18355d65c49008088d045239d634c, type: 3}
+  topicIconArtwork: {fileID: 2800000, guid: b97394269e744a8fada6617761b249f4, type: 3}
   address: latarnia.com/szukaj
-  query: meteorologia
+  query: Meteorologia
   topicTitle: Meteorologia
   topicDescription: "Meteorologia bada atmosfer\u0119 i zjawiska pogodowe, takie
     jak wiatr, chmury i opady. Pomiary temperatury, wilgotno\u015Bci i ci\u015Bnienia
@@ -37,7 +44,7 @@ MonoBehaviour:
     address: dompodgwiazdami.com/spacery
     pageArtwork: {fileID: 2800000, guid: 73ac42ea8c196f44e825e0867cdd1392, type: 3}
     icon: 21
-  resultsHeading: Wyniki wyszukiwania
+  resultsHeading: 'Wyniki wyszukiwania:'
   results:
   - site: Pikiwedia
     title: "Meteorologia \u2013 Pikiwedia"

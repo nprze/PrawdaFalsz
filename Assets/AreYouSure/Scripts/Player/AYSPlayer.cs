@@ -7,7 +7,7 @@ namespace AreYouSure
     public sealed class AYSPlayer : MonoBehaviour
     {
         public Camera eye;
-        public float sensitivity=.105f,eyeHeight=1.67f,walkSpeed=2.75f,fastSpeed=3.95f,defaultFov=73,range=2.25f;
+        public float sensitivity=.1f,eyeHeight=1.67f,walkSpeed=2.75f,fastSpeed=3.95f,defaultFov=73,range=2.25f;
         [Range(0,1)] public float cameraMotion=.65f;
         public float acceleration=16,deceleration=21;
         public float verticalStep=.016f,lateralStep=.009f,turnRoll=.75f,sprintFov=2.2f;

@@ -7,9 +7,9 @@ namespace AreYouSure
     public sealed class AYSBrowserSearchContent : ScriptableObject
     {
         [Header("Nagłówek i panel tematu")]
-        [Tooltip("Nazwa wyszukiwarki widoczna obok jej ikony.")]
+        [Tooltip("Nazwa wyszukiwarki używana w podsumowaniu i wyświetlana, gdy brak grafiki logo.")]
         public string brand;
-        [Tooltip("Adres Latarni widoczny na pasku adresu przeglądarki.")]
+        [Tooltip("Adres wyszukiwarki widoczny na pasku adresu przeglądarki.")]
         public string address;
         [Tooltip("Zapytanie wyświetlane w polu wyszukiwania.")]
         public string query;
@@ -18,6 +18,22 @@ namespace AreYouSure
         [TextArea(2, 5)]
         [Tooltip("Opis widoczny w panelu tematycznym po prawej.")]
         public string topicDescription;
+
+        [Header("Grafiki wyszukiwarki")]
+        [Tooltip("Logo wyszukiwarki widoczne w lewym górnym rogu.")]
+        public Texture2D logoArtwork;
+        [Tooltip("Szare tło sekcji wyników sponsorowanych.")]
+        public Texture2D sponsoredPanelArtwork;
+        [Tooltip("Jasnoniebieskie tło panelu z opisem tematu po prawej.")]
+        public Texture2D topicPanelArtwork;
+        [Tooltip("Ikona globu wyświetlana przy zwykłych wynikach.")]
+        public Texture2D resultIconArtwork;
+        [Tooltip("Ikona zakładki wyświetlana przy drugim i kolejnych parzystych wynikach sponsorowanych.")]
+        public Texture2D secondarySponsoredIconArtwork;
+        [Tooltip("Ikona znacznika wyświetlana przy pierwszym i kolejnych nieparzystych wynikach sponsorowanych.")]
+        public Texture2D sponsoredIconArtwork;
+        [Tooltip("Ikona globu umieszczona nad tytułem panelu tematycznego.")]
+        public Texture2D topicIconArtwork;
 
         [Header("Wyniki")]
         [Tooltip("Nagłówek umieszczony nad sponsorowanymi wynikami.")]
@@ -54,7 +70,7 @@ namespace AreYouSure
         [Tooltip("Hasło otwierane przez wynik typu Pikiwedia. Puste pole wybiera domyślne hasło przeglądarki.")]
         public AYSPikiwediaContent wikiArticle;
         [SerializeField]
-        [Tooltip("Ikona wyniku widoczna obok nazwy serwisu.")]
+        [Tooltip("Ikona wyniku używana w karcie przeglądarki i wtedy, gdy brakuje grafiki wyniku.")]
         internal AYSHud.Icon icon;
     }
 
