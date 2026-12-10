@@ -26,12 +26,6 @@ namespace AreYouSure
                 WalkPrompt(focus,AYSStation.Label(game.player.Hovered.source),true);
             else if(game.player.HoveredDoor)
                 WalkPrompt(focus,game.player.HoveredDoor.Prompt.Replace("[E]","").Trim(),!game.player.HoveredDoor.Locked);
-            else if(showHints&&game.Round.visited.Count<=1)
-            {
-                var hint=new Rect((w-371)*.5f,h-54,371,29);
-                Shape(hint,WithAlpha(Night,.78f),3);
-                Text(hint,markerStrength>0?"Podejdź do narzędzia oznaczonego grotem.":"Podejdź do narzędzia i skieruj na nie celownik.",Face.Sans,14,Cream,false,TextAnchor.MiddleCenter);
-            }
         }
 
         void WalkPrompt(Vector2 point,string label,bool active)
