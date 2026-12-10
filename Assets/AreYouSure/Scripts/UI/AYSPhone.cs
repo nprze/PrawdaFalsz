@@ -151,7 +151,30 @@ namespace AreYouSure
             }
             float height=Mathf.Min(h-79,641),width=height*.565f;
             float raised=(h-height-24)*.5f, lowered=h-PhonePeek;
-            return new Rect(w-width-54,Mathf.LerpUnclamped(lowered,raised,Mathf.SmoothStep(0,1,phoneRaise)),width,height);
+            var shell=new Rect(w-width-54,Mathf.LerpUnclamped(lowered,raised,Mathf.SmoothStep(0,1,phoneRaise)),width,height);
+            shell.position+=PostBuzz();
+            return shell;
+        }
+
+        // A new feed post makes the phone buzz: a strong shake while it is put away, a light one while it is in use.
+        const float BuzzTime=.6f, FlashTime=.9f;
+        Vector2 PostBuzz()
+        {
+            float age=Time.unscaledTime-game.LastPostAt;
+            float duration=Mathf.Lerp(BuzzTime,BuzzTime*.5f,phoneRaise);
+            if(age<0||age>duration||game.Paused)return Vector2.zero;
+            float strength=Mathf.Lerp(9,2.5f,phoneRaise)*(1-age/duration);
+            float t=age*55;
+            return new Vector2(Mathf.Sin(t)*strength,Mathf.Sin(t*1.37f+1.1f)*strength*.35f);
+        }
+
+        // The resting phone also lights its screen up for a moment.
+        void PostFlash(Rect display)
+        {
+            float age=Time.unscaledTime-game.LastPostAt;
+            if(age<0||age>FlashTime||phoneRaise>.01f)return;
+            float glow=age<.08f?age/.08f:1-(age-.08f)/(FlashTime-.08f);
+            Shape(display,WithAlpha(Cream,.55f*glow),17);
         }
 
         Color PhoneFrame(Rect shell,Rect display,bool system)
@@ -181,6 +204,7 @@ namespace AreYouSure
             var display=new Rect(shell.x+7,shell.y+7,shell.width-14,shell.height-14);
             PhoneFrame(shell,display,true);
             Text(new Rect(display.x,display.y+34,display.width,40),"18:53",Face.System,30,Cream,true,TextAnchor.MiddleCenter);
+            PostFlash(display);
             if(showHints&&phoneRaise<.01f)Key(new Rect(shell.x-34,shell.y+12,25,22),"Q",Cream);
         }
 

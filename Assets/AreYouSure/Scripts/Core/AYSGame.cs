@@ -23,6 +23,8 @@ namespace AreYouSure
         const int StartingPosts=2;
         const float PostGapMin=5,PostGapMax=9;
         int publishedPosts;
+        // Unscaled time of the last post published during play; the phone buzzes when it changes.
+        public float LastPostAt { get; private set; } = -100;
         float nextPostIn;
         public ScenarioRound Round { get; private set; }
         public AYSStation Station { get; private set; }
@@ -180,6 +182,7 @@ namespace AreYouSure
             if(nextPostIn>0)return;
             publishedPosts++;
             nextPostIn+=UnityEngine.Random.Range(PostGapMin,PostGapMax);
+            LastPostAt=Time.unscaledTime;
             PublishPosts();
         }
 
