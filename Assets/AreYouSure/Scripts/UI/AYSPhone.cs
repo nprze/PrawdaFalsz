@@ -541,9 +541,11 @@ namespace AreYouSure
             BackButtonStyle.padding = new RectOffset(14, 14, 8, 8);
             BackButtonStyle.border = new RectOffset(6, 6, 6, 6);
 
+            Color Grey = new Color(0.3f, 0.3f, 0.3f);
+
             // NameStyle.hover.textColor = new Color(0.5f, 0.5f, 0.5f);
-            CreatorStyle.hover.textColor = new Color(0.5f, 0.5f, 0.5f);
-            ContentStyle.hover.textColor = new Color(0.5f, 0.5f, 0.5f);
+            CreatorStyle.hover.textColor = Grey;
+            ContentStyle.hover.textColor = Grey;
 
             NameStyle.normal.textColor = new Color(0, 0, 0);
             NameStyle.hover.textColor = new Color(0, 0, 0);
@@ -563,6 +565,7 @@ namespace AreYouSure
             public Rect SeparatorRect;
             public List<Rect> CommentAuthorRects;
             public List<Rect> CommentRects;
+            public List<Rect> CommentLineRects;
         }
 
         class UserProfileRect
@@ -611,10 +614,13 @@ namespace AreYouSure
                 {
                     CurrentPostRect.CommentAuthorRects = new List<Rect>();
                     CurrentPostRect.CommentRects = new List<Rect>();
+                    CurrentPostRect.CommentLineRects = new List<Rect>();
                     float YCursor = CurrentPostRect.UserRect.y + CreatorHeight + IntervalBetweenContentAndCreator + ContentHeight + IntervalBetweenCommentsAndContent;
                     for (int j = 0; j < Post.Comments.Length; j++)
                     {
                         float commentAuthorHeight = ContentStyle.CalcHeight(new GUIContent(Post.Comments[j].Account.nick), Width - (PostPadding * 2) - LeftCommentPadding);
+                        CurrentPostRect.CommentLineRects.Add(new Rect(StartingPosition.x + PostPadding, YCursor + commentAuthorHeight * 0.5f - 1.5f, LeftCommentPadding - 2, 3));
+
                         CurrentPostRect.CommentAuthorRects.Add(new Rect(StartingPosition.x + PostPadding + LeftCommentPadding, YCursor, Width - (PostPadding * 2), commentAuthorHeight));
                         CardHeight += commentAuthorHeight;
                         YCursor += commentAuthorHeight;
@@ -720,18 +726,13 @@ namespace AreYouSure
                     {
                         for (int j = 0; j < Post.Comments.Length; j++)
                         {
+                            Fill(PostRects[i].CommentLineRects[j], new Color(0.2f, 0.2f, 0.2f));
                             GUI.Label(PostRects[i].CommentAuthorRects[j], Post.Comments[j].Account.nick, CreatorStyle);
                             if (Hit(PostRects[i].CommentAuthorRects[j]))
                             {
                                 CurrentlySelectedUser = Post.Comments[j].Account;
                             }
                             GUI.Label(PostRects[i].CommentRects[j], Post.Comments[j].text, ContentStyle);
-
-                            if (Hit(PostRects[i].CommentAuthorRects[j]))
-                            {
-                                CurrentlySelectedUser = Post.Comments[j].Account;
-                            }
-
                         }
                     }
                 }
