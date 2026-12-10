@@ -95,5 +95,10 @@ MonoBehaviour:
   sideAdText: "KUP JUŻ\nTERAZ!!!"
   illustration: {fileID: 2800000, guid: de783c09b4eb4ec7a644d2cf5bd4967d, type: 3}
   illustrationCaption: ""
+  illustrationArchive: {fileID: 11400000, guid: c10ebb9809834ee696671d0a06a402e4, type: 2}
+  illustrationFirstYear: 2001
+  illustrationFirstMonth: 7
+  illustrationSecondYear: 2025
+  illustrationSecondMonth: 6
   weatherMap: {fileID: 11400000, guid: 8eeef61a77dd4e0a80f435324f8e7f96, type: 2}
   archive: {fileID: 11400000, guid: c10ebb9809834ee696671d0a06a402e4, type: 2}

@@ -61,6 +61,23 @@ namespace AreYouSure
             if(figure.height>0)endOfBody = Mathf.Max(endOfBody,figure.yMax+sectionGap);
             if(secondFigure.height>0)endOfBody = Mathf.Max(endOfBody,secondFigure.yMax+sectionGap);
 
+            // Two temperature maps one under the other, under the article text.
+            // Both maps come from the archive, so they show the same data and scales as the Onat archive.
+            var archive = wiki.comparisonArchive;
+            var firstMap = archive ? archive.MapFor(wiki.comparisonFirstYear,wiki.comparisonFirstMonth) : null;
+            var secondMap = archive ? archive.MapFor(wiki.comparisonSecondYear,wiki.comparisonSecondMonth) : null;
+            bool comparison = firstMap && secondMap;
+            float comparisonMapWidth = Mathf.Min(contentWidth-16,760), comparisonMapHeight = comparisonMapWidth*9f/16f;
+            int comparisonLabelSize = 15, comparisonLegendSize = 12;
+            const float comparisonSwatch = 13, comparisonGap = 22;
+            float LegendHeightOf(AYSTemperatureMap map) =>
+                TemperatureLegend(map,new Rect(0,0,comparisonMapWidth,0),comparisonLegendSize,comparisonSwatch,false);
+            float ComparisonBlock(AYSTemperatureMap map) => comparisonLabelSize+10+comparisonMapHeight+8+LegendHeightOf(map);
+            float comparisonCaptionHeight = comparison && !string.IsNullOrEmpty(wiki.comparisonCaption)
+                ? Height(wiki.comparisonCaption,comparisonMapWidth,Face.System,captionSize,true)+6 : 0;
+            var comparisonBox = new Rect(x,endOfBody,contentWidth,comparison
+                ? 8+ComparisonBlock(firstMap)+comparisonGap+ComparisonBlock(secondMap)+comparisonCaptionHeight+10 : 0);
+            if(comparison)endOfBody = comparisonBox.yMax+sectionGap;
             bool verified = !string.IsNullOrEmpty(wiki.verificationTitle);
             int noticeTitleSize = 16, noticeDescriptionSize = 13;
             float noticeWidth = contentWidth-75;
@@ -109,7 +126,26 @@ namespace AreYouSure
 
             DrawWikiFigure(figure,wiki.illustration,figurePadding,wiki.illustrationCaption,wiki.illustrationCredit,captionSize);
             DrawWikiFigure(secondFigure,wiki.additionalIllustration,figurePadding,wiki.additionalIllustrationCaption,null,captionSize);
-
+            if(comparison)
+            {
+                Fill(comparisonBox,Color.white);
+                Stroke(comparisonBox,WikiBorder);
+                float mapLeft = comparisonBox.center.x-comparisonMapWidth*.5f, top = comparisonBox.y+8;
+                for(int side=0;side<2;side++)
+                {
+                    var map = side==0 ? firstMap : secondMap;
+                    int year = side==0 ? wiki.comparisonFirstYear : wiki.comparisonSecondYear;
+                    int month = Mathf.Clamp(side==0 ? wiki.comparisonFirstMonth : wiki.comparisonSecondMonth,1,12);
+                    string label = $"Archiwum Onatu: {ArchiveMonths[month-1].ToLowerInvariant()} {year}";
+                    Text(new Rect(mapLeft,top,comparisonMapWidth,comparisonLabelSize+6),label,Face.System,comparisonLabelSize,WikiInk,true);
+                    var mapRect = new Rect(mapLeft,top+comparisonLabelSize+10,comparisonMapWidth,comparisonMapHeight);
+                    DrawTemperatureMap(map,mapRect);
+                    TemperatureLegend(map,new Rect(mapLeft,mapRect.yMax+8,comparisonMapWidth,0),comparisonLegendSize,comparisonSwatch,true);
+                    top += ComparisonBlock(map)+comparisonGap;
+                }
+                Text(new Rect(mapLeft,comparisonBox.yMax-comparisonCaptionHeight-6,comparisonMapWidth,comparisonCaptionHeight),
+                    wiki.comparisonCaption,Face.System,captionSize,WikiInk,true);
+            }
             Text(new Rect(x,articleY,bodyWidth,introHeadingHeight),wiki.introductionHeading,Face.System,sectionSize,WikiLink,true);
             Text(new Rect(x,articleY+introHeadingHeight,bodyWidth,introHeight),wiki.introduction,Face.System,bodySize,WikiInk);
             float y = sectionsY;

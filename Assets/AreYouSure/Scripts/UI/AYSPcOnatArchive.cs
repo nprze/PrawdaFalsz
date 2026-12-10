@@ -161,11 +161,10 @@ namespace AreYouSure
         static string CaptionSuffix(AYSTemperatureMap map) =>
             map && !string.IsNullOrEmpty(map.caption) ? "  ·  " + map.caption : "";
 
-        // A temperature map fitted into frame, with the temperature written on every segment and the map's legend below.
+        // Onat pages: the map with its legend below, or a placeholder while no map is plugged in.
         void OnatWeatherMap(AYSTemperatureMap map, Rect frame, Rect legend, System.Func<float, int> Size)
         {
-            var texture = map ? map.Texture : null;
-            if (!texture)
+            if (!DrawTemperatureMap(map, frame))
             {
                 Fill(frame, Color32From(242, 242, 242));
                 Stroke(frame, KronikaImageBorder, 1);
@@ -173,6 +172,14 @@ namespace AreYouSure
                     Color32From(150, 150, 150), false, TextAnchor.MiddleCenter);
                 return;
             }
+            TemperatureLegend(map, legend, Size(16), legend.height * .34f, true);
+        }
+
+        // A temperature map fitted into frame, with the temperature written on every segment. False when there is no map.
+        bool DrawTemperatureMap(AYSTemperatureMap map, Rect frame)
+        {
+            var texture = map ? map.Texture : null;
+            if (!texture) return false;
 
             float fit = Mathf.Min(frame.width / texture.width, frame.height / texture.height);
             var image = new Rect(frame.center.x - texture.width * fit * .5f, frame.center.y - texture.height * fit * .5f,
@@ -196,35 +203,43 @@ namespace AreYouSure
                 Text(new Rect(at.x - labelSize * 2.5f, at.y - dot - labelSize * 1.45f, labelSize * 5, labelSize * 1.4f),
                     $"{segment.temperature}°C", Face.Sans, labelSize, ink, false, TextAnchor.LowerCenter);
             }
+            return true;
+        }
 
-            // Legend: one swatch per band of the map's own scale.
-            var bands = map.scale ? map.scale.bands : null;
-            if (bands == null || bands.Length == 0) return;
-            int legendSize = Size(16);
-            float x = legend.x, swatch = legend.height * .34f;
+        // The legend of a map's scale: one swatch per band, wrapped into rows. Returns the height it takes;
+        // with draw false it only measures.
+        float TemperatureLegend(AYSTemperatureMap map, Rect area, int fontSize, float swatch, bool draw)
+        {
+            var bands = map && map.scale ? map.scale.bands : null;
+            if (bands == null || bands.Length == 0) return 0;
+            float x = area.x, y = area.y, row = swatch * 1.6f;
             var title = string.IsNullOrEmpty(map.scale.legendTitle) ? "" : map.scale.legendTitle + ":";
             if (title.Length > 0)
             {
-                float titleWidth = Style(Face.Sans, legendSize, Color.black, true).CalcSize(new GUIContent(title)).x;
-                Text(new Rect(x, legend.y, titleWidth + 4, swatch * 1.6f), title, Face.Sans, legendSize, Color.black, true, TextAnchor.MiddleLeft);
+                float titleWidth = Style(Face.Sans, fontSize, Color.black, true).CalcSize(new GUIContent(title)).x;
+                if (draw) Text(new Rect(x, y, titleWidth + 4, row), title, Face.Sans, fontSize, Color.black, true, TextAnchor.MiddleLeft);
                 x += titleWidth + swatch;
             }
             foreach (var band in bands)
             {
                 if (band == null) continue;
                 var label = AYSTemperatureScale.BandLabel(band);
-                float labelWidth = Style(Face.Sans, legendSize, Ink).CalcSize(new GUIContent(label)).x;
-                if (x + swatch * 1.5f + labelWidth > legend.xMax)
+                float labelWidth = Style(Face.Sans, fontSize, Ink).CalcSize(new GUIContent(label)).x;
+                if (x + swatch * 2f + labelWidth > area.xMax && x > area.x)
                 {
-                    x = legend.x;
-                    legend.y += swatch * 1.9f;
+                    x = area.x;
+                    y += swatch * 1.9f;
                 }
-                var box = new Rect(x, legend.y + swatch * .3f, swatch * 1.6f, swatch);
-                Fill(box, band.color);
-                Stroke(box, Color.black, 1);
-                Text(new Rect(box.xMax + swatch * .4f, legend.y, labelWidth + 4, swatch * 1.6f), label, Face.Sans, legendSize, Ink, false, TextAnchor.MiddleLeft);
+                var box = new Rect(x, y + swatch * .3f, swatch * 1.6f, swatch);
+                if (draw)
+                {
+                    Fill(box, band.color);
+                    Stroke(box, Color.black, 1);
+                    Text(new Rect(box.xMax + swatch * .4f, y, labelWidth + 4, row), label, Face.Sans, fontSize, Ink, false, TextAnchor.MiddleLeft);
+                }
                 x = box.xMax + swatch * .4f + labelWidth + swatch * 1.2f;
             }
+            return y + row - area.y;
         }
     }
 }
