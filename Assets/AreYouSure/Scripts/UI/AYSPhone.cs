@@ -630,6 +630,25 @@ namespace AreYouSure
             // FollowersStyle.hover.textColor = new Color(0.5f, 0.5f, 0.5f);
             FollowersStyle.normal.textColor = new Color(0, 0, 0);
             FollowersStyle.hover.textColor = new Color(0, 0, 0);
+            ConfigureFeedStyles();
+        }
+
+        void ConfigureFeedStyles()
+        {
+            ContentStyle.normal.textColor = PhoneInk;
+            ContentStyle.hover.textColor = PhoneBlue;
+
+            CreatorStyle.normal.textColor = PhoneInk;
+            CreatorStyle.hover.textColor = PhoneBlue;
+
+            NameStyle.normal.textColor = PhoneInk;
+            NameStyle.hover.textColor = PhoneBlue;
+
+            DescriptionStyle.normal.textColor = PhoneMuted;
+            DescriptionStyle.hover.textColor = PhoneBlue;
+
+            FollowersStyle.normal.textColor = PhoneBlue;
+            FollowersStyle.hover.textColor = PhoneInk;
         }
 
         class PostRect
@@ -756,72 +775,94 @@ namespace AreYouSure
             return CurrentY - StartingPosition.y;
         }
 
+
         void DrawPosts(PostSO[] Posts, List<PostRect> PostRects, float ContentWidth, int newFrom = -1)
         {
-            CreatorStyle.normal.textColor = WebInk;
+            CreatorStyle.normal.textColor = PhoneInk;
+            CreatorStyle.hover.textColor = PhoneBlue;
 
             for (int i = 0; i < Posts.Length; i++)
             {
                 PostSO Post = Posts[i];
+                PostRect postRect = PostRects[i];
 
                 if (i == newFrom && newFrom > 0)
                 {
                     var line = new Rect(newPostsDivider.x + 12, newPostsDivider.center.y, newPostsDivider.width - 24, 2);
                     Fill(line, PhoneBlue);
+
                     var label = new Rect(newPostsDivider.center.x - 58, newPostsDivider.center.y - 11, 116, 22);
                     Shape(label, PhoneBlue, 11);
                     Text(label, "Nowe posty", Face.System, 12, Cream, true, TextAnchor.MiddleCenter);
                 }
 
-                Rect AvatarRect = new Rect(
-                    PostRects[i].UserRect.x - 10.0f,
-                    PostRects[i].UserRect.y + 1,
+                Shape(
+                    new Rect(
+                        postRect.FullPostRect.x + 2,
+                        postRect.FullPostRect.y + 4,
+                        postRect.FullPostRect.width,
+                        postRect.FullPostRect.height),
+                    WithAlpha(PhoneInk, .10f),
+                    9);
+
+                Shape(
+                    postRect.FullPostRect,
+                    WithAlpha(PhoneWhite, .96f),
+                    9);
+
+                Stroke(
+                    postRect.FullPostRect,
+                    WithAlpha(PhoneBlue, .16f),
+                    1);
+
+                var accent = new Rect(
+                    postRect.FullPostRect.x,
+                    postRect.FullPostRect.y + 9,
+                    4,
+                    postRect.FullPostRect.height - 18);
+                Fill(accent, WithAlpha(PhoneBlue, .78f));
+
+                var avatarRect = new Rect(
+                    postRect.UserRect.x - 10f,
+                    postRect.UserRect.y + 1,
                     5,
-                    18
-                );
+                    18);
+                Shape(avatarRect, PhoneBlue, 2.5f);
 
-                Fill(AvatarRect, SotialSeparator);
+                GUI.Label(postRect.UserRect, Post.Account.nick, CreatorStyle);
 
-                GUI.Label(PostRects[i].UserRect, Post.Account.nick, CreatorStyle);
-
-                if (Hit(PostRects[i].UserRect))
-                {
+                if (Hit(postRect.UserRect))
                     CurrentlySelectedUser = Post.Account;
-                }
 
-                ContentStyle.normal.textColor = !Post.GetVisited() ? new Color(1f, 0f, 0f, 0.5f + 0.5f * Mathf.Sin(Time.time * 4f)) : Color.black;
-                ContentStyle.hover.textColor = new Color(0.5f, 0.5f, 0.5f);
+                ContentStyle.normal.textColor = !Post.GetVisited()
+                    ? WithAlpha(PhoneBlue, .55f + .45f * Mathf.Sin(Time.time * 4f))
+                    : PhoneInk;
+                ContentStyle.hover.textColor = PhoneBlue;
 
-                GUI.Label(PostRects[i].ContentRect, Post.text, ContentStyle);
+                GUI.Label(postRect.ContentRect, Post.text, ContentStyle);
 
                 if (Post.GetDisplayComments())
                 {
-                    // a frame delay
-                    if (Post.GetDisplayComments())
+                    for (int j = 0; j < Post.Comments.Length; j++)
                     {
-                        for (int j = 0; j < Post.Comments.Length; j++)
-                        {
-                            Fill(PostRects[i].CommentLineRects[j], new Color(0.2f, 0.2f, 0.2f));
-                            GUI.Label(PostRects[i].CommentAuthorRects[j], Post.Comments[j].Account.nick, CreatorStyle);
-                            if (Hit(PostRects[i].CommentAuthorRects[j]))
-                            {
-                                CurrentlySelectedUser = Post.Comments[j].Account;
-                            }
-                            GUI.Label(PostRects[i].CommentRects[j], Post.Comments[j].text, ContentStyle);
-                        }
+                        Fill(postRect.CommentLineRects[j], PhoneLine);
+                        GUI.Label(postRect.CommentAuthorRects[j], Post.Comments[j].Account.nick, CreatorStyle);
+
+                        if (Hit(postRect.CommentAuthorRects[j]))
+                            CurrentlySelectedUser = Post.Comments[j].Account;
+
+                        GUI.Label(postRect.CommentRects[j], Post.Comments[j].text, ContentStyle);
                     }
                 }
 
-                if (Hit(PostRects[i].ContentRect))
+                if (Hit(postRect.ContentRect))
                 {
                     Post.SetDisplayComments(!Post.GetDisplayComments());
                     Post.SetVisited(true);
                 }
 
                 if (i < Posts.Length - 1)
-                {
-                    Fill(PostRects[i].SeparatorRect, SotialSeparator);
-                }
+                    Fill(postRect.SeparatorRect, WithAlpha(PhoneLine, .75f));
             }
         }
 
@@ -837,13 +878,22 @@ namespace AreYouSure
         {
             const float LogoHeight = 40;
 
-            GUI.DrawTexture(new Rect(r.x, r.y, r.width, LogoHeight), CurrentLogoImage);
+            Shape(r, WithAlpha(PhoneWhite, .98f), 10);
+            Fill(new Rect(r.x, r.y, r.width, LogoHeight), WithAlpha(PhoneBlue, .10f));
+            Fill(new Rect(r.x, r.y + LogoHeight - 2, r.width, 2), WithAlpha(PhoneBlue, .35f));
+
+            if (CurrentLogoImage != null)
+                GUI.DrawTexture(
+                    new Rect(r.x + 10, r.y + 4, r.width - 20, LogoHeight - 8),
+                    CurrentLogoImage,
+                    ScaleMode.ScaleToFit,
+                    true);
 
             r.y += LogoHeight;
             r.height -= LogoHeight;
 
-            var feed=game.CurrentFeed;
-            if(!feed || feed.Posts==null)return;
+            var feed = game.CurrentFeed;
+            if (!feed || feed.Posts == null) return;
 
             float ContentWidth = r.width;
             bool DrawUserPanel = CurrentlySelectedUser != null;
@@ -853,53 +903,85 @@ namespace AreYouSure
             {
                 List<PostRect> PostRects = new List<PostRect>();
 
-                // Everything on screen counts as read once the player leaves the feed (see FeedSeen).
                 var posts = game.VisiblePosts;
                 int newFrom = game.ReadPosts;
                 feedSeenFrame = Time.frameCount;
                 feedSeenCount = posts.Length;
-                float AllPostsHeight = CalcAllPostsHeight(posts, new Vector2(0, 0), ContentWidth, out PostRects, newFrom);
+
+                float AllPostsHeight = CalcAllPostsHeight(
+                    posts,
+                    new Vector2(0, 0),
+                    ContentWidth,
+                    out PostRects,
+                    newFrom);
 
                 SocialScroll = GUI.BeginScrollView(
                     ContentScrollBox,
                     SocialScroll,
                     new Rect(0, 0, ContentWidth, AllPostsHeight),
                     GUIStyle.none,
-                    GUIStyle.none
-                );
+                    GUIStyle.none);
+
                 DrawPosts(posts, PostRects, ContentWidth, newFrom);
-                ObservePhoneSocial(posts,PostRects,ContentScrollBox,SocialScroll,null);
+                ObservePhoneSocial(posts, PostRects, ContentScrollBox, SocialScroll, null);
 
                 GUI.EndScrollView();
             }
             else
             {
-                Rect BackButtonRect = new Rect(ContentScrollBox.x, ContentScrollBox.y, ContentWidth, 30);
+                Rect BackButtonRect = new Rect(
+                    ContentScrollBox.x + 8,
+                    ContentScrollBox.y + 8,
+                    ContentWidth - 16,
+                    32);
 
-                // Fill(BackButtonRect, BackgroundColor);
-                if (GUI.Button(BackButtonRect, "←  Back to feed", BackButtonStyle))
+                Shape(
+                    BackButtonRect,
+                    WithAlpha(PhoneBlue, .12f),
+                    8);
+
+                Text(
+                    new Rect(
+                        BackButtonRect.x + 12,
+                        BackButtonRect.y,
+                        BackButtonRect.width - 24,
+                        BackButtonRect.height),
+                    "←  Wróć do kanału",
+                    Face.System,
+                    14,
+                    PhoneBlue,
+                    true,
+                    TextAnchor.MiddleLeft);
+
+                if (GUI.Button(BackButtonRect, GUIContent.none, GUIStyle.none))
                 {
                     ReturnToPhoneFeed();
                     return;
                 }
 
-                ContentScrollBox.yMin=BackButtonRect.yMax;
-                List<PostSO> UserPosts = new List<PostSO>();
+                ContentScrollBox.yMin = BackButtonRect.yMax + 8;
 
+                List<PostSO> UserPosts = new List<PostSO>();
                 foreach (PostSO Post in game.VisiblePosts)
                 {
                     if (Post.Account == CurrentlySelectedUser)
-                    {
                         UserPosts.Add(Post);
-                    }
                 }
 
-                var profilePosts=UserPosts.ToArray();
+                var profilePosts = UserPosts.ToArray();
                 UserProfileRect ProfileRects;
-                float ProfileHeight = CalcUserProfileHeight(CurrentlySelectedUser, Vector2.zero, ContentWidth, out ProfileRects);
+                float ProfileHeight = CalcUserProfileHeight(
+                    CurrentlySelectedUser,
+                    Vector2.zero,
+                    ContentWidth,
+                    out ProfileRects);
 
                 List<PostRect> PostRects = new List<PostRect>();
-                float PostsHeight = CalcAllPostsHeight(profilePosts, new Vector2(0, ProfileHeight), ContentWidth, out PostRects);
+                float PostsHeight = CalcAllPostsHeight(
+                    profilePosts,
+                    new Vector2(0, ProfileHeight),
+                    ContentWidth,
+                    out PostRects);
 
                 float TotalHeight = ProfileHeight + PostsHeight;
 
@@ -908,12 +990,16 @@ namespace AreYouSure
                     UserScroll,
                     new Rect(0, 0, ContentWidth, TotalHeight),
                     GUIStyle.none,
-                    GUIStyle.none
-                );
+                    GUIStyle.none);
 
                 DrawUserProfile(CurrentlySelectedUser, ProfileRects);
                 DrawPosts(profilePosts, PostRects, ContentWidth);
-                ObservePhoneSocial(profilePosts,PostRects,ContentScrollBox,UserScroll,CurrentlySelectedUser);
+                ObservePhoneSocial(
+                    profilePosts,
+                    PostRects,
+                    ContentScrollBox,
+                    UserScroll,
+                    CurrentlySelectedUser);
 
                 GUI.EndScrollView();
             }
@@ -921,17 +1007,51 @@ namespace AreYouSure
 
         void DrawUserProfile(AccountSO User, UserProfileRect ProfileRects)
         {
-            Fill(ProfileRects.BackgroundRect, BackgroundColor);
+            Rect profilePanel = new Rect(
+                ProfileRects.BackgroundRect.x,
+                ProfileRects.BackgroundRect.y,
+                ProfileRects.BackgroundRect.width,
+                ProfileRects.FollowersRect.yMax + 16);
+
+            Shape(profilePanel, WithAlpha(PhoneWhite, .96f), 10);
+            Stroke(profilePanel, WithAlpha(PhoneBlue, .18f), 1);
+
+            Fill(
+                new Rect(
+                    ProfileRects.BackgroundRect.x,
+                    ProfileRects.BackgroundRect.y,
+                    ProfileRects.BackgroundRect.width,
+                    ProfileRects.BackgroundRect.height),
+                WithAlpha(PhoneBlue, .10f));
 
             if (UserImage != null)
             {
-                Shape(ProfileRects.ImageRect, Color.white, ProfileRects.ImageRect.width * 0.5f);
-                GUI.DrawTexture(ProfileRects.ImageRect, UserImage, ScaleMode.ScaleToFit);
+                Shape(
+                    new Rect(
+                        ProfileRects.ImageRect.x - 3,
+                        ProfileRects.ImageRect.y - 3,
+                        ProfileRects.ImageRect.width + 6,
+                        ProfileRects.ImageRect.height + 6),
+                    WithAlpha(PhoneBlue, .22f),
+                    (ProfileRects.ImageRect.width + 6) * .5f);
+
+                Shape(
+                    ProfileRects.ImageRect,
+                    PhoneWhite,
+                    ProfileRects.ImageRect.width * .5f);
+
+                GUI.DrawTexture(
+                    ProfileRects.ImageRect,
+                    UserImage,
+                    ScaleMode.ScaleToFit);
             }
 
             GUI.Label(ProfileRects.NameRect, User.fullName, NameStyle);
             GUI.Label(ProfileRects.DescriptionRect, User.description, DescriptionStyle);
-            GUI.Label(ProfileRects.FollowersRect, User.followers.ToString("N0") + " Followers", FollowersStyle);
+            GUI.Label(
+                ProfileRects.FollowersRect,
+                User.followers.ToString("N0") + " obserwujących",
+                FollowersStyle);
         }
     }
 }
