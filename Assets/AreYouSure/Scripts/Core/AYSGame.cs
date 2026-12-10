@@ -159,7 +159,7 @@ namespace AreYouSure
         // It takes priority over a device in use, which is only paused, not left.
         public bool OpenPhone()
         {
-            if(!phone || PhoneOpen || Notebook || Paused)return false;
+            if(!phone || PhoneOpen || Notebook || Paused) return false;
             behindPhone=Station;
             behindChannel=Channel;
             Station=phone;

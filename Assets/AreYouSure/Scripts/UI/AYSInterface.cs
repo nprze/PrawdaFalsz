@@ -220,9 +220,6 @@ namespace AreYouSure
                 case Source.Computer when PcBrowserVisible:
                     keys=new[]{browser.clickKey,browser.scrollKey};
                     labels=new[]{pcPage==PcPage.Search?browser.openResultHint:browser.openItemHint,browser.scrollHint};break;
-                case Source.Computer when PcVisiblePage==PcPage.Social:
-                    keys=new[]{browser.backKey};
-                    labels=new[]{browser.backHint};break;
                 case Source.Computer:
                     keys=new[]{browser.clickKey,browser.scrollKey,browser.backKey};
                     labels=new[]{browser.openItemHint,browser.scrollHint,browser.backHint};break;

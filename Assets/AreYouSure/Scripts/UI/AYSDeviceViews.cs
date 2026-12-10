@@ -8,7 +8,7 @@ namespace AreYouSure
     public sealed partial class AYSHud
     {
         enum PhonePage { Lock, Home, Notifications, Sms, Feed, Profile, Incoming, Comments }
-        enum PcPage { Desktop, Results, Article, Document, Search, SearchPlaceholder, ResearchArchive, WeatherReport, WikiArticle, NewsArticle, Social, NewsIndex, AtlasIndex, AtlasArticle }
+        enum PcPage { Desktop, Results, Article, Document, Search, SearchPlaceholder, ResearchArchive, WeatherReport, WikiArticle, NewsArticle, NewsIndex, AtlasIndex, AtlasArticle }
         PhonePage phonePage;
         AYSStation deviceOpen;
         Vector2 readerScroll;
@@ -33,7 +33,6 @@ namespace AreYouSure
             deviceOpen=station;
             phonePage=PhonePage.Lock;
             ResetPcBrowser();
-            pcSocialOpen=false;
             newspaperZoom=false;
             enlargedStory=null;
             photographed=-1;
@@ -94,11 +93,6 @@ namespace AreYouSure
                         phonePage==PhonePage.Home?PhonePage.Lock:PhonePage.Home);
                     return true;
                 case Source.Computer:
-                    if(pcSocialOpen)
-                    {
-                        SetPcSocialOpen(false);
-                        return true;
-                    }
                     if(PcDesktopVisible)return false;
                     if(pcPage==PcPage.Search)return true;
                     if(!PcHistory(-1))GoPc(PcPage.Desktop,game.Channel);
