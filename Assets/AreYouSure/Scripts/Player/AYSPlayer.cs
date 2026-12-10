@@ -151,6 +151,7 @@ namespace AreYouSure
             stationApproach=target.playerPoint ? target.playerPoint.position+Vector3.up*eyeHeight : eye.transform.position;
             Vector3 gaze=target.lookAt.position-p;
             if(gaze.sqrMagnitude<.008f)gaze=eye.transform.forward;
+            ResetMovement();
             home=false;
             Blend(p,Quaternion.LookRotation(gaze,Vector3.up),target.fieldOfView,.48f,stationApproach);
             return true;
@@ -218,11 +219,17 @@ namespace AreYouSure
             return origin+direction*length;
         }
 
+        void ResetMovement()
+        {
+            velocity=Vector3.zero;
+            fallY=ActualSpeed=BobWeight=distSinceStep=0;
+        }
+
         public void PlaceForReview(Vector3 p,Vector3 forward)
         {
             if(!controller)controller=GetComponent<CharacterController>();
             controller.enabled=false;transform.position=p;controller.enabled=true;
-            velocity=Vector3.zero;fallY=0;ActualSpeed=BobWeight=distSinceStep=0;
+            ResetMovement();
             var angles=Quaternion.LookRotation(forward,Vector3.up).eulerAngles;
             yaw=angles.y;pitch=angles.x>180?angles.x-360:angles.x;
             transform.rotation=Quaternion.Euler(0,yaw,0);

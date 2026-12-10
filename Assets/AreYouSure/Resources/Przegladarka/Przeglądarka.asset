@@ -18,11 +18,12 @@ MonoBehaviour:
   wikiLogo: {fileID: 2800000, guid: 9161545c977d42c9bb54f09ac318c39d, type: 3}
   wikiAuthorPlate: {fileID: 2800000, guid: 8a17afeff61b4eb38620f06ceb5a5c66, type: 3}
   news: {fileID: 11400000, guid: a51308f8c5f4fb146b0cad2c0889f90b, type: 2}
-  desktopTitle: Przesmyk
-  desktopSubtitle: Pulpit lokalny
-  desktopClock: 18:53
+  desktopWallpaper: {fileID: 2800000, guid: 5fd746b05cce4b24a1a2c4cdc57fdbf5, type: 3}
+  browserIconArtwork: {fileID: 2800000, guid: a9fc4aaf07b741cab21a26373e69c5bd, type: 3}
+  desktopIconArtwork: {fileID: 2800000, guid: af7e9a935ff9486cbc0bf097814ddcdd, type: 3}
+  desktopClock: 5 grudnia
   desktopButton: Pulpit
-  browserButton: "Przegl\u0105darka"
+  browserButton: Googol
   toolbarArtwork: {fileID: 2800000, guid: af60af83ed6840f4850eab636d9ffd2c, type: 3}
   browserTitle: "Przesmyk \xB7 Przegl\u0105darka lokalna"
   searchTab: Szukaj

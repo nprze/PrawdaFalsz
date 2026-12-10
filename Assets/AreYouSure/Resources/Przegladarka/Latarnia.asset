@@ -20,7 +20,7 @@ MonoBehaviour:
   secondarySponsoredIconArtwork: {fileID: 2800000, guid: 8deaae6f12a042e79ea66e0151be9443, type: 3}
   sponsoredIconArtwork: {fileID: 2800000, guid: b1c18355d65c49008088d045239d634c, type: 3}
   topicIconArtwork: {fileID: 2800000, guid: b97394269e744a8fada6617761b249f4, type: 3}
-  address: latarnia.com/szukaj
+  address: googol.com/szukaj
   query: Meteorologia
   topicTitle: Meteorologia
   topicDescription: "Meteorologia bada atmosfer\u0119 i zjawiska pogodowe, takie

@@ -50,7 +50,7 @@ namespace AreYouSure
             }
         }
 
-        void ShowDevice(float w,float h)
+        void ShowDevice(float w,float h,Rect phone)
         {
             var station=game.Station;
             if(deviceOpen!=station)ResetView(station);
@@ -66,7 +66,7 @@ namespace AreYouSure
                 game.Round.Note(station.source,story);
             switch(station.source)
             {
-                case Source.Computer: Computer(w,h); break;
+                case Source.Computer: Computer(w,h,phone); break;
                 case Source.Newspaper: Newspaper(w,h,story); break;
                 case Source.Radio: Radio(w,h,story); break;
                 case Source.TV: Television(w,h); break;

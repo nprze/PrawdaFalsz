@@ -138,7 +138,7 @@ namespace AreYouSure
             if(!game.PhoneOpen)
             {
                 phoneHasPointerPress=null;
-                if(showStation)ShowDevice(w,h);
+                if(showStation)ShowDevice(w,h,phone);
                 PhoneAtRest(phone);
                 return;
             }
@@ -156,8 +156,8 @@ namespace AreYouSure
 
             if(showStation)
             {
-                if(routeToPhone)DrawStationUnderPointer(w,h,input,pointerEvent);
-                else ShowDevice(w,h);
+                if(routeToPhone)DrawStationUnderPointer(w,h,phone,input,pointerEvent);
+                else ShowDevice(w,h,phone);
             }
 
             var scaled=GUI.matrix;
@@ -173,14 +173,14 @@ namespace AreYouSure
             }
         }
 
-        void DrawStationUnderPointer(float w,float h,Event input,bool pointerEvent)
+        void DrawStationUnderPointer(float w,float h,Rect phone,Event input,bool pointerEvent)
         {
             var type=input.type;
             var pointer=input.mousePosition;
             if(pointerEvent)input.type=EventType.Ignore;
             // Repaint the station normally, with hover only on the visible surface.
             input.mousePosition=new Vector2(-10000,-10000);
-            try { ShowDevice(w,h); }
+            try { ShowDevice(w,h,phone); }
             finally
             {
                 input.mousePosition=pointer;

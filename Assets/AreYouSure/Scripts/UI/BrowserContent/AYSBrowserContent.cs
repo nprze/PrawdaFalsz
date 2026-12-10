@@ -21,11 +21,13 @@ namespace AreYouSure
         public AYSKronikaContent news;
 
         [Header("Pulpit i okno przeglądarki")]
-        [Tooltip("Nazwa pulpitu widoczna po prawej stronie ikon aplikacji.")]
-        public string desktopTitle;
-        [Tooltip("Krótki podpis pod nazwą pulpitu.")]
-        public string desktopSubtitle;
-        [Tooltip("Godzina wyświetlana na pasku zadań komputera.")]
+        [Tooltip("Tapeta pulpitu komputera wyświetlana również za oknem przeglądarki.")]
+        public Texture2D desktopWallpaper;
+        [Tooltip("Ikona Googol na pulpicie i na pasku zadań, gdy przeglądarka jest otwarta.")]
+        public Texture2D browserIconArtwork;
+        [Tooltip("Ikona przycisku Pulpit na pasku zadań.")]
+        public Texture2D desktopIconArtwork;
+        [Tooltip("Data lub godzina po prawej stronie paska zadań komputera.")]
         public string desktopClock;
         [Tooltip("Podpis przycisku, który wraca z przeglądarki na pulpit.")]
         public string desktopButton;
