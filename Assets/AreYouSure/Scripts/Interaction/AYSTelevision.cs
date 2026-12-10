@@ -18,10 +18,20 @@ namespace AreYouSure
         public int ChannelCount => clips.Length;
         public Texture Picture => playing>=0 && player.isPrepared ? picture : null;
 
+        internal bool TryGetPlayingFilm(out int channel,out VideoClip clip)
+        {
+            channel=playing;
+            clip=null;
+            if(playing<0 || !player || !player.isPrepared || !player.isPlaying || player.frame<0)return false;
+            clip=player.clip;
+            return clip;
+        }
+
         public void Init(AYSGame owner,AYSStation tv)
         {
             game=owner;
             station=tv;
+            FrameScreen();
             var list=Resources.Load<AYSTvChannels>("TV/TvChannels");
             if(list)clips=list.channels;
             picture=new RenderTexture(1280,720,0) {name="TV picture"};
@@ -36,6 +46,17 @@ namespace AreYouSure
             player.aspectRatio=VideoAspectRatio.FitInside;
             player.audioOutputMode=VideoAudioOutputMode.AudioSource;
             player.SetTargetAudioSource(0,sound);
+        }
+
+        // While watching, the camera looks straight at the middle of the screen and zooms in,
+        // so the picture fills most of the view (about 60% of the width).
+        const float WatchingFieldOfView=30;
+        void FrameScreen()
+        {
+            var screen=GameObject.Find("TV_Screen");
+            if(!screen||!screen.TryGetComponent(out Renderer display)||!station.lookAt)return;
+            station.lookAt.position=display.bounds.center;
+            station.fieldOfView=WatchingFieldOfView;
         }
 
         void Update()

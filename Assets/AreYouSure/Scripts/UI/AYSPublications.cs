@@ -8,8 +8,7 @@ namespace AreYouSure
     public sealed partial class AYSHud
     {
         static readonly UnityEngine.Color DesktopBlue=new(.13f,.26f,.30f), DesktopInk=new(.048f,.126f,.156f), DesktopGlass=new(.78f,.82f,.79f);
-        static readonly UnityEngine.Color SotialSeparator = new (.2f, .2f, .2f);
-        static readonly UnityEngine.Color DesktopPaper=new(.967f,.962f,.928f), WebInk=new(.13f,.165f,.16f), WebLink=new(.12f,.33f,.40f);
+        static readonly UnityEngine.Color WebInk=new(.13f,.165f,.16f);
         static readonly UnityEngine.Color GazetteInk=new(.15f,.145f,.117f), GazetteRule=new(.27f,.25f,.19f,.43f);
         static readonly UnityEngine.Color NewsRed=new(.43f,.19f,.165f);
         bool pcBrowserMinimized;
@@ -19,9 +18,6 @@ namespace AreYouSure
         AYSBrowserContent browserContent;
         AYSBrowserContent BrowserContent => browserContent ? browserContent :
             browserContent=Resources.Load<AYSBrowserContent>("Przegladarka/Przeglądarka");
-        Vector2 SocialScroll;
-        Vector2 UserScroll;
-        AccountSO CurrentlySelectedUser;
 
         void SetPcBrowserMinimized(bool minimized)
         {
@@ -72,30 +68,7 @@ namespace AreYouSure
         {
             var content=BrowserContent;
             float x=r.x+26,y=r.y+23;
-            string[] app={content.browserButton,content.archiveButton,content.documentsButton};
-            Icon[] icons={Icon.Globe,Icon.Archive,Icon.Paper};
-            for(int i=0;i<app.Length;i++)
-            {
-                var cell=new Rect(x,y+i*89,119,76);
-                var glyph=new Rect(x+37,cell.y+4,33,33);
-                Fill(glyph,new  UnityEngine.Color(.25f,.42f,.44f));
-                Stroke(glyph,new  UnityEngine.Color(.51f,.64f,.60f));
-                Glyph(icons[i],new Rect(glyph.x+4,glyph.y+4,25,25),Cream);
-                if(cell.Contains(Event.current.mousePosition))Fill(new Rect(cell.x,cell.y+41,cell.width,26),new UnityEngine.Color(.09f,.18f,.22f,.79f));
-                Text(new Rect(cell.x,cell.y+41,cell.width,25),app[i],Face.System,i==3?13:14,Cream,true,TextAnchor.MiddleCenter);
-                if(Hit(cell))
-                {
-                    if(i==0)OpenPcBrowser();
-                    else if(i==1)GoPc(PcPage.Results,1);
-                    else
-                    {
-                        int chosen=0;
-                        for(int j=0;j<3;j++)
-                            if(game.Round.Get(Source.Computer,j).id=="observatory")chosen=j;
-                        GoPc(PcPage.Document,chosen);
-                    }
-                }
-            }
+            if(PcDesktopShortcut(new Rect(x,y,119,76),content.browserButton,Icon.Globe,14))OpenPcBrowser();
             var mark=new Rect(r.x+r.width*.42f,r.y+117,r.width*.50f,241);
             Shape(new Rect(mark.x+12,mark.y+4,90,90),WithAlpha(Cream,.16f),45);
             Shape(new Rect(mark.x+56,mark.y+19,67,67),new  UnityEngine.Color(.27f,.49f,.49f),34);
@@ -104,39 +77,63 @@ namespace AreYouSure
             Text(new Rect(mark.x+3,mark.y+197,mark.width-6,29),content.desktopSubtitle,Face.System,15,new  UnityEngine.Color(.76f,.83f,.80f));
         }
 
+        bool PcDesktopShortcut(Rect cell,string label,Icon icon,int fontSize)
+        {
+            var glyph=new Rect(cell.x+37,cell.y+4,33,33);
+            Fill(glyph,new Color(.25f,.42f,.44f));
+            Stroke(glyph,new Color(.51f,.64f,.60f));
+            Glyph(icon,new Rect(glyph.x+4,glyph.y+4,25,25),Cream);
+            if(cell.Contains(Event.current.mousePosition))Fill(new Rect(cell.x,cell.y+41,cell.width,26),new Color(.09f,.18f,.22f,.79f));
+            Text(new Rect(cell.x,cell.y+41,cell.width,25),label,Face.System,fontSize,Cream,true,TextAnchor.MiddleCenter);
+            return Hit(cell);
+        }
+
         void Browser(Rect desk)
         {
             var content=BrowserContent;
             var r=new Rect(desk.x+12,desk.y+13,desk.width-24,desk.height-61);
-            Fill(r,DesktopGlass);
-            Stroke(r,new  UnityEngine.Color(.07f,.15f,.15f),1);
-            Fill(new Rect(r.x+1,r.y+1,r.width-2,29),DesktopInk);
-            Glyph(Icon.Globe,new Rect(r.x+8,r.y+6,18,18),Cream);
-            Text(new Rect(r.x+34,r.y+6,r.width-117,23),pcPage==PcPage.Document?content.documentBrowserTitle:content.browserTitle,Face.System,14,Cream,true);
-            if(QuietButton(new Rect(r.xMax-62,r.y+3,26,23),"",Icon.Minus,Cream,WebLink))
+            Shape(r,BrowserFrameBorder,12);
+            var frame=new Rect(r.x+1,r.y+1,r.width-2,r.height-2);
+            Shape(frame,BrowserTabBar,11);
+
+            const float topHeight=40, toolbarHeight=45;
+            var toolbar=new Rect(frame.x,frame.y+topHeight,frame.width,toolbarHeight);
+            Fill(toolbar,BrowserToolbar);
+            Rule(toolbar.x,toolbar.yMax,toolbar.width,BrowserTabBorder);
+
+            var badge=new Rect(frame.x+12,frame.y+9,23,23);
+            Shape(badge,BrowserAccent,8);
+            Glyph(Icon.Globe,new Rect(badge.x+4,badge.y+4,15,15),Color.white);
+
+            var minimize=new Rect(frame.xMax-79,frame.y+5,35,30);
+            var close=new Rect(frame.xMax-42,frame.y+5,35,30);
+            if(PcChromeButton(minimize,Icon.Minus,BrowserHover))
             {
                 SetPcBrowserMinimized(true);
                 return;
             }
-            if(QuietButton(new Rect(r.xMax-32,r.y+3,26,23),"",Icon.Close,Cream,WebLink))
+            if(PcChromeButton(close,Icon.Close,BrowserCloseHover))
             {
                 GoPc(PcPage.Desktop,game.Channel);
                 return;
             }
-            float y=r.y+33;
-            if(QuietButton(new Rect(r.x+5,y,31,28),"",Icon.Back,DesktopInk,new Color(.64f,.70f,.66f),CanPcGoBack))PcHistory(-1);
-            if(QuietButton(new Rect(r.x+37,y,31,28),"",Icon.Forward,DesktopInk,new Color(.64f,.70f,.66f),ActivePcTab.forward.Count>0))PcHistory(1);
-            if(QuietButton(new Rect(r.x+69,y,31,28),"",Icon.Home,DesktopInk,new Color(.64f,.70f,.66f)))OpenPcHome();
-            PcTabStrip(new Rect(r.x+8,r.y+66,r.width-16,27),content);
+
+            PcTabStrip(Rect.MinMaxRect(badge.xMax+10,frame.y+7,minimize.x-12,toolbar.y),content);
             if(PcDesktopVisible)return;
 
-            var story=game.Current;
-            var address=new Rect(r.x+108,y+2,r.width-119,24);
-            Fill(address,DesktopPaper);
-            Stroke(address,WithAlpha(DesktopInk,.25f));
-            string url=PcPageAddress(content,story);
-            Text(new Rect(address.x+8,address.y+4,address.width-16,16),url,Face.Mono,12,DesktopInk,false,TextAnchor.UpperLeft);
-            var paper=new Rect(r.x+4,r.y+94,r.width-8,r.height-99);
+            const float navSize=33;
+            float x=toolbar.x+10,y=toolbar.center.y-navSize*.5f;
+            if(PcChromeButton(new Rect(x,y,navSize,navSize),Icon.NavigateBack,BrowserHover,CanPcGoBack))PcHistory(-1);
+            if(PcChromeButton(new Rect(x+36,y,navSize,navSize),Icon.NavigateForward,BrowserHover,ActivePcTab.forward.Count>0))PcHistory(1);
+            if(PcChromeButton(new Rect(x+72,y,navSize,navSize),Icon.Home,BrowserHover))OpenPcHome();
+
+            var address=new Rect(x+117,y,toolbar.width-140,navSize);
+            Shape(address,BrowserAddressBorder,17);
+            Shape(new Rect(address.x+1,address.y+1,address.width-2,address.height-2),BrowserAddress,16);
+            Glyph(Icon.Globe,new Rect(address.x+13,address.center.y-8,16,16),BrowserAccent);
+            GUI.Label(new Rect(address.x+37,address.y,address.width-53,address.height),PcPageAddress(content),
+                Style(Face.Sans,14,BrowserText,false,TextAnchor.MiddleLeft,false));
+            var paper=Rect.MinMaxRect(frame.x,toolbar.yMax+1,frame.xMax,frame.yMax);
             BeginPcHover(paper);
             if(pcPage is PcPage.ResearchArchive or PcPage.WeatherReport)
             {
@@ -164,14 +161,7 @@ namespace AreYouSure
                 return;
             }
             if(pcPage==PcPage.Search||pcPage==PcPage.SearchPlaceholder)
-            {
                 PcSearch(paper);
-                return;
-            }
-            Fill(paper,DesktopPaper);
-            if(pcPage==PcPage.Results)PcResults(paper);
-            if(pcPage==PcPage.Article&&story!=null)PcArticle(paper,story);
-            if(pcPage==PcPage.Document&&story!=null)PcDocument(paper,story);
         }
 
         void OpenPcHome()
@@ -180,7 +170,7 @@ namespace AreYouSure
             GoPc(PcPage.Search,game.Channel);
         }
 
-        string PcPageAddress(AYSBrowserContent content,Story story) => pcPage switch
+        string PcPageAddress(AYSBrowserContent content) => pcPage switch
         {
             PcPage.Search=>content.search.address,
             PcPage.SearchPlaceholder=>ActivePcTab.result?.address,
@@ -191,129 +181,8 @@ namespace AreYouSure
             PcPage.NewsArticle=>ActivePcTab.article?.address??content.news?.fallbackArticle?.address,
             PcPage.AtlasIndex=>content.atlas?.address,
             PcPage.AtlasArticle=>ActivePcTab.article?.address,
-            PcPage.Results=>content.localIndexAddress,
-            PcPage.Document=>content.documentAddressPrefix+story?.id,
-            PcPage.Article=>(story?.id=="archive"?content.archiveAddressPrefix:content.newsAddressPrefix)+story?.id,
             _=>null
         };
-
-        void PcResults(Rect r)
-        {
-            var content=BrowserContent;
-            var heading=new Rect(r.x+23,r.y+17,r.width-46,45);
-            float headingHover=PcHover(PcBrandHover,heading,4.8f);
-            Text(heading,content.localIndexTitle,Face.Serif,32,Color.Lerp(WebInk,WebLink,headingHover),true);
-            Text(new Rect(r.x+24,r.y+66,r.width-48,24),content.localIndexDescription,Face.System,15,WebInk);
-            Rule(r.x+24,r.y+99,r.width-48,WithAlpha(WebInk,.29f));
-            Fill(new Rect(r.x+24,r.y+98,(r.width-48)*headingHover,2),WithAlpha(WebLink,headingHover*.65f));
-            for(int i=0;i<3;i++)
-            {
-                var item=game.Round.Get(Source.Computer,i);
-                var row=new Rect(r.x+19,r.y+109+i*77,r.width-38,71);
-                Fill(row,WithAlpha(new Color(.84f,.89f,.85f),PcHover(i,row)));
-                Text(new Rect(row.x+7,row.y+5,row.width-42,31),item.title,Face.Serif,ReaderSize(19),WebLink,true);
-                Text(new Rect(row.x+8,row.y+38,row.width-40,25),$"{Byline(item).publisher}   {content.bylineSeparator}   {item.date}",Face.System,13,WebInk);
-                Glyph(Icon.Forward,new Rect(row.xMax-28,row.y+25,17,17),WebLink);
-                if(Hit(row))GoPc(PcPage.Article,i);
-                Rule(row.x+7,row.yMax,row.width-14,WithAlpha(WebInk,.16f));
-            }
-        }
-
-        void PcArticle(Rect r,Story story)
-        {
-            var content=BrowserContent;
-            var (publisher,author)=Byline(story);
-            bool archive=story.id=="archive";
-            var tint=archive?NewsRed:new  UnityEngine.Color(.15f,.32f,.30f);
-            Fill(new Rect(r.x,r.y,r.width,archive?53:42),tint);
-            var masthead=new Rect(r.x+21,r.y+5,r.width-43,archive?45:33);
-            float mastheadHover=PcHover(PcBrandHover,masthead);
-            float markerHeight=26*mastheadHover;
-            Fill(new Rect(r.x+12,masthead.center.y+13-markerHeight,3,markerHeight),WithAlpha(Brass,mastheadHover));
-            Text(masthead,publisher,archive?Face.Serif:Face.System,archive?24:20,
-                Color.Lerp(Cream,Brass,mastheadHover),true,TextAnchor.MiddleLeft);
-            float y=r.y+(archive?64:53);
-            string category=archive?content.archivedArticleCategory:story.id=="observatory"?content.observatoryArticleCategory:content.newsArticleCategory;
-            Text(new Rect(r.x+23,y,r.width-45,24),category,Face.System,13,tint,true);
-            y+=24;
-            int heading=ReaderSize(29);
-            float titleHeight=Height(story.title,r.width-46,Face.Serif,heading,true);
-            Text(new Rect(r.x+22,y,r.width-44,titleHeight),story.title,Face.Serif,heading,WebInk,true);
-            y+=titleHeight+6;
-            Text(new Rect(r.x+23,y,r.width-46,24),(author.Length>0?$"{author}    {content.bylineSeparator}    ":"")+story.date,Face.System,14,WebInk);
-            y+=28;
-            Rule(r.x+23,y,r.width-46,WithAlpha(tint,.34f)); y+=8;
-            float side=archive?r.width*.70f:r.width*.72f;
-            Reader(new Rect(r.x+19,y,side-20,r.yMax-y-14),story,archive?Face.Serif:Face.Sans,WebInk,new  UnityEngine.Color(.99f,.83f,.35f),WithAlpha(WebInk,.13f));
-            float x=r.x+side+6,column=r.xMax-x-16;
-            Vertical(x-7,y,r.yMax-y-13,WithAlpha(tint,.25f));
-            Text(new Rect(x+4,y+1,column-7,25),archive?content.archiveRelatedTitle:content.indexRelatedTitle,Face.System,13,tint,true);
-            y+=26;
-            for(int i=0;i<3;i++)
-            {
-                if(i==game.Channel)continue;
-                var other=game.Round.Get(Source.Computer,i);
-                var link=new Rect(x+2,y,column-4,56);
-                Fill(link,WithAlpha(new Color(.86f,.89f,.83f),PcHover(i,link)));
-                Text(new Rect(link.x+4,link.y+4,link.width-8,49),other.title,Face.System,ReaderSize(14),WebLink,true);
-                if(Hit(link))GoPc(PcPage.Article,i);
-                y+=58;
-            }
-        }
-
-        void PcDocument(Rect r,Story story)
-        {
-            var content=BrowserContent;
-            var who=Byline(story);
-            bool report=story.id=="observatory";
-            var tint=new  UnityEngine.Color(.18f,.29f,.35f);
-            var gutter=new Rect(r.x+23,r.y+17,r.width-46,r.height-31);
-            var view=new Rect(gutter.x,gutter.y,gutter.width,gutter.height);
-            float ww=view.width-19, hTitle=Height(story.title,ww-20,Face.Serif,ReaderSize(27),true);
-            float y=11;
-            float total=253+hTitle;
-            foreach(var part in story.fragments)total+=part.Visual&&game.quarry?ww*.47f+56:Height(part.text,ww-42,Face.Serif,ReaderSize(16))+20;
-            var tab=ActivePcTab;
-            tab.readerScroll=GUI.BeginScrollView(view,tab.readerScroll,new Rect(0,0,ww,Mathf.Max(total,view.height-2)));
-            Rule(2,y,ww-4,tint);y+=10;
-            var publisherArea=new Rect(6,y,ww-12,31);
-            float publisherHover=PcHover(PcBrandHover,publisherArea);
-            float publisherWidth=Style(Face.System,18,tint,true,TextAnchor.UpperLeft,false).CalcSize(new GUIContent(who.publisher)).x;
-            Shape(new Rect(publisherArea.x-3,publisherArea.y-3,Mathf.Min(publisherWidth+10,publisherArea.width),27),
-                WithAlpha(WebLink,.14f*publisherHover),3);
-            Text(publisherArea,who.publisher,Face.System,18,Color.Lerp(tint,WebLink,publisherHover),true);y+=34;
-            Text(new Rect(6,y,ww-12,23),(report?content.reportDocumentLabel:content.recordDocumentLabel)+$"   {content.documentIdSeparator}   "+story.id.ToUpperInvariant(),Face.Mono,13,tint);y+=28;
-            Text(new Rect(6,y,ww-12,hTitle),story.title,Face.Serif,ReaderSize(27),WebInk,true);y+=hTitle+11;
-            Fill(new Rect(4,y,ww-8,29),new  UnityEngine.Color(.87f,.90f,.88f));
-            Text(new Rect(13,y+5,118,22),content.publicationLabel,Face.System,14,tint,true);
-            Text(new Rect(128,y+5,ww-141,22),story.date,Face.System,14,WebInk);y+=35;
-            Text(new Rect(13,y+2,118,22),content.originLabel,Face.System,14,tint,true);
-            Text(new Rect(128,y+2,ww-141,24),who.author.Length>0?who.author:who.publisher,Face.System,14,WebInk);y+=36;
-            Rule(6,y,ww-12,WithAlpha(tint,.26f));y+=13;
-            if(report)
-            {
-                Text(new Rect(7,y,ww-14,24),content.reportTimelineTitle,Face.System,14,tint,true);y+=27;
-                var steps=content.reportTimelineSteps;
-                float column=(ww-16)/Mathf.Max(1,steps.Length);
-                for(int i=0;i<steps.Length;i++)
-                {
-                    var step=new Rect(7+column*i,y,column-6,30);
-                    Rule(step.x,step.yMax,step.width,WithAlpha(tint,.43f));
-                    Text(step,steps[i],Face.System,13,tint,false,TextAnchor.MiddleCenter);
-                }
-                y+=44;
-            }
-            Text(new Rect(7,y,ww-12,26),report?content.reportBodyTitle:content.documentBodyTitle,Face.System,16,tint,true);y+=28;
-            for(int i=0;i<story.fragments.Length;i++)
-            {
-                var p=story.fragments[i];
-                if(p.Visual&&game.quarry) { Photo(new Rect(9,y,ww-18,ww*.42f),story,i,tint); y+=ww*.42f+8; }
-                float height=Height(p.text,ww-42,Face.Serif,ReaderSize(16))+14;
-                ReadFragment(new Rect(5,y,ww-10,height),story,i,Face.Serif,WebInk,new  UnityEngine.Color(.97f,.84f,.42f));
-                y+=height+6;
-            }
-            GUI.EndScrollView();
-        }
 
         void SetNewspaperZoom(bool value)
         {
@@ -366,7 +235,7 @@ namespace AreYouSure
             Text(new Rect(bx,by,bw,32),(author.Length>0?author+"  ·  ":"")+story.date,Face.Sans,13,Pale);
             by+=33;
             Rule(bx,by,bw,WithAlpha(Cream,.28f));by+=8;
-            Reader(new Rect(bx-5,by,bw+10,Mathf.Max(80,body.yMax-by-46)),story,Face.Serif,Cream,WithAlpha(Brass,.39f),WithAlpha(Cream,.16f));
+            Reader(new Rect(bx-5,by,bw+10,Mathf.Max(80,body.yMax-by-46)),story,Face.Serif,Cream,WithAlpha(Cream,.16f),Source.Newspaper);
             var strip=new Rect(bx,body.yMax-35,bw,28);
             var middle=new Rect(strip.x,strip.y,158,28);
             if(QuietButton(new Rect(middle.x,middle.y,27,27),"",Icon.Back,Cream,Petrol,game.Channel>0))NewspaperPage(game.Channel-1);

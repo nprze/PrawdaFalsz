@@ -16,7 +16,7 @@ namespace AreYouSure
     [Serializable] public sealed class Story
     {
         public string id, title, source, date;
-        public AYSPublicationCredibility credibility;
+        public AYSMaterialClassification credibility;
         public AYSArticleLength length;
         public string summary;
         public Source[] compatible;
@@ -59,6 +59,8 @@ namespace AreYouSure
             random = new(seed);
             var layout = new List<StorySlot>();
             foreach (Source source in Enum.GetValues(typeof(Source)))
+                // The phone carries no scenario material: its only messages are the personal ones drawn by the HUD.
+                if (source != Source.Phone)
                 for (int i = 0; i < 3; i++)
                     layout.Add(new StorySlot { source = source, slot = i });
             var critical = new[] { data.opening }.Concat(data.keyEvidence).ToArray();
@@ -103,9 +105,10 @@ namespace AreYouSure
         }
 
         static void Put(StorySlot p, Story story) { p.content = story; p.story = story?.id; }
-        public Story Get(Source source,int slot) => slots.Single(p => p.source==source && p.slot==slot).content;
+        public Story Get(Source source,int slot) => slots.FirstOrDefault(p => p.source==source && p.slot==slot)?.content;
         public void Note(Source source,Story s)
         {
+            if (s == null) return;
             visited.Add(source);
             opened.Add(source + "/" + s.id);
         }

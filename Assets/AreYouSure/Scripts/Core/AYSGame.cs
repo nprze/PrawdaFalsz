@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -16,6 +15,17 @@ namespace AreYouSure
         public Transform spawn;
         public int configuredSeed;
         public AYSSocialFeed CurrentFeed;
+        // Feed posts published so far, oldest first. Two are there from the start, then one more every 5-9 seconds.
+        public PostSO[] VisiblePosts { get; private set; } = new PostSO[0];
+        // How many of the published posts the player has already seen in the feed; the rest are new.
+        public int ReadPosts { get; private set; }
+        public void MarkFeedRead(int count) => ReadPosts=Mathf.Clamp(Mathf.Max(ReadPosts,count),0,publishedPosts);
+        const int StartingPosts=2;
+        const float PostGapMin=5,PostGapMax=9;
+        int publishedPosts;
+        // Unscaled time of the last post published during play; the phone buzzes when it changes.
+        public float LastPostAt { get; private set; } = -100;
+        float nextPostIn;
         public ScenarioRound Round { get; private set; }
         public AYSStation Station { get; private set; }
         public bool Paused { get; private set; }
@@ -24,6 +34,9 @@ namespace AreYouSure
         public float SwitchFx { get; private set; }
         public bool Reviewing { get; set; }
         public bool HideGui { get; set; }
+        // Opening of the game: the phone is up in the middle of the screen and it is the only thing the player can use,
+        // until the brother's message has been read (see AYSHud intro on the phone).
+        public bool IntroActive { get; private set; }
         public static readonly float[] Frequencies={88.4f,94.2f,103.6f};
         ScenarioData database;
         int[] lastChannel;
@@ -37,12 +50,6 @@ namespace AreYouSure
             hud=FindFirstObjectByType<AYSHud>();
             phone=Array.Find(stations,s=>s && s.source==Source.Phone);
             HidePhoneModel();
-            var tv=Array.Find(stations,s=>s && s.source==Source.TV);
-            if(tv)
-            {
-                television=gameObject.AddComponent<AYSTelevision>();
-                television.Init(this,tv);
-            }
             database=JsonUtility.FromJson<ScenarioData>(scenario.text);
             int seed=ReadNumber("--ays-seed",configuredSeed);
             ResetRound(seed==0?Environment.TickCount:seed);
@@ -57,11 +64,27 @@ namespace AreYouSure
 
         public void ResetRound(int seed)
         {
-            Station=null; Paused=false; Channel=0;
+            Station=null; behindPhone=null; Paused=false; Channel=0;
             lastChannel=new int[6];
             Round=new ScenarioRound(database,seed);
-            if(hud)hud.ResetPcPageTimes();
+            if(hud)
+            {
+                hud.ResetPcPageTimes();
+                hud.ResetMediaExposure();
+                hud.ResetPhoneView();
+            }
+            ResetFeed();
             if(spawn && player)player.PlaceForReview(spawn.position,spawn.forward);
+            IntroActive=phone;
+            if(IntroActive)OpenPhone();
+            UpdateInputMode();
+        }
+
+        // Called once the player has read the brother's message: from now on every action is available again.
+        public void FinishIntro()
+        {
+            if(!IntroActive)return;
+            IntroActive=false;
             UpdateInputMode();
         }
 
@@ -69,24 +92,36 @@ namespace AreYouSure
         {
             if(Round==null) return;
             SwitchFx=Mathf.MoveTowards(SwitchFx,0,Time.unscaledDeltaTime);
+            if(!Paused)TickFeed(Time.unscaledDeltaTime);
             if(Reviewing) return;
             var k=Keyboard.current;
             if(k==null) return;
             if(k.escapeKey.wasPressedThisFrame)
             {
-                if(hud)hud.LogPcPageTimes();
+                if(hud)
+                {
+                    hud.LogPcPageTimes();
+                    hud.LogMediaExposure();
+                }
                 if(AYSDisplaySettings.Instance && AYSDisplaySettings.Instance.Pending)AYSDisplaySettings.Instance.Revert();
                 else if(Paused)
                 {
                     if(!hud || !hud.CloseAccess())SetPause(false);
                 }
+                // During the intro Esc only opens the pause menu; it never leaves or navigates the phone.
+                else if(IntroActive)SetPause(true);
                 else if(Station && (Station.source!=Source.Computer || !hud || !hud.PcBrowserVisible))
                 {
                     if(!hud || !hud.DeviceBack())ExitStation();
                 }
                 else SetPause(true);
             }
-            if(k.qKey.wasPressedThisFrame && !Paused && !player.Busy)
+            // Until the intro is over the phone (drawn by the HUD) is the only thing that reacts.
+            if(IntroActive) return;
+            // Space raises / puts away the phone. It is left alone while text is being typed, and in a conversation
+            // at the window, where Space moves the dialogue on (AYSSpeech).
+            bool windowTalk=Station && !PhoneOpen && Station.source==Source.Window;
+            if(k.spaceKey.wasPressedThisFrame && !Paused && !player.Busy && !windowTalk && GUIUtility.keyboardControl==0)
             {
                 if(PhoneOpen)ExitStation();
                 else OpenPhone();
@@ -113,7 +148,9 @@ namespace AreYouSure
 
         void LateUpdate()
         {
-            if(hud)hud.UpdatePcPageTiming();
+            if(!hud)return;
+            hud.UpdatePcPageTiming();
+            hud.UpdatePhoneGame();
         }
 
         public void ChangeStationBy(int delta)
@@ -142,9 +179,39 @@ namespace AreYouSure
             Cursor.visible=!walking;
         }
 
+        void ResetFeed()
+        {
+            var posts=CurrentFeed?CurrentFeed.Posts:null;
+            if(posts!=null)foreach(var post in posts)if(post)post.SetDisplayComments(false);
+            publishedPosts=Mathf.Min(StartingPosts,posts?.Length??0);
+            ReadPosts=0;
+            nextPostIn=UnityEngine.Random.Range(PostGapMin,PostGapMax);
+            PublishPosts();
+        }
+
+        void TickFeed(float dt)
+        {
+            if(!CurrentFeed||CurrentFeed.Posts==null||publishedPosts>=CurrentFeed.Posts.Length)return;
+            nextPostIn-=dt;
+            if(nextPostIn>0)return;
+            publishedPosts++;
+            nextPostIn+=UnityEngine.Random.Range(PostGapMin,PostGapMax);
+            LastPostAt=Time.unscaledTime;
+            PublishPosts();
+        }
+
+        // A post is published whole, with all of its comments at once.
+        void PublishPosts()
+        {
+            var posts=CurrentFeed?CurrentFeed.Posts:null;
+            VisiblePosts=new PostSO[publishedPosts];
+            for(int i=0;i<publishedPosts;i++)VisiblePosts[i]=posts[i];
+        }
+
         public void SetPause(bool value)
         {
             if(Paused!=value)GUIUtility.hotControl=0;
+            if(value && hud)hud.StopMediaExposure();
             Paused=value;
             UpdateInputMode();
         }
@@ -163,11 +230,14 @@ namespace AreYouSure
             finally { Station=station;Channel=channel; }
         }
 
-        // The phone is carried by the player: Q raises it without moving the camera.
+        // The phone is carried by the player: Space raises it without moving the camera.
         // It takes priority over a device in use, which is only paused, not left.
         public bool OpenPhone()
         {
             if(!phone || PhoneOpen || Paused)return false;
+            if(hud)hud.StopMediaExposure();
+            GUIUtility.hotControl=0;
+            GUIUtility.keyboardControl=0;
             behindPhone=Station;
             behindChannel=Channel;
             Station=phone;
@@ -198,14 +268,17 @@ namespace AreYouSure
         }
         public void ExitStation()
         {
-            if(!Station)return;
+            if(!Station || IntroActive)return;
+            if(hud)hud.StopMediaExposure();
             audioRig.UiTick(.56f);
             GUIUtility.hotControl=0;
+            GUIUtility.keyboardControl=0;
             if(PhoneOpen)
             {
                 Station=behindPhone;
                 behindPhone=null;
                 if(Station)Channel=behindChannel;
+                if(hud)hud.ReturnPhoneToLock();
                 UpdateInputMode();
                 return;
             }
@@ -225,8 +298,13 @@ namespace AreYouSure
             {
                 Frequency=Frequencies[Channel];Station.Tune(Frequency);audioRig.Tune(0);
             }
-            Round.Note(Station.source,Round.Get(Station.source,Channel));
-            Station.Present(Round.Get(Station.source,Channel),quarry,Channel);
+            // The phone has no scenario material any more (its messages are drawn by the HUD), so its story is null.
+            var story=Round.Get(Station.source,Channel);
+            if(story!=null)
+            {
+                Round.Note(Station.source,story);
+                Station.Present(story,quarry,Channel);
+            }
             SwitchFx=.16f;
             audioRig.UI(Station.source);
         }
@@ -239,7 +317,7 @@ namespace AreYouSure
             Channel=nearest;
             Station.Tune(Frequency);
             audioRig.Tune(Tuned?0:.65f);
-            if(Tuned) Round.Note(Station.source,Round.Get(Station.source,Channel));
+            if(Tuned && Round.Get(Station.source,Channel)!=null) Round.Note(Station.source,Round.Get(Station.source,Channel));
         }
     }
 }

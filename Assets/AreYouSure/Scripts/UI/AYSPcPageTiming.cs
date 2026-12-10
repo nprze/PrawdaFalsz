@@ -10,7 +10,6 @@ namespace AreYouSure
     {
         readonly Dictionary<ScriptableObject, double> pcPageTimes = new();
         readonly Dictionary<AYSBrowserSearchResult, AYSBrowserPlaceholderPage> timedPlaceholders = new();
-        readonly Dictionary<Story, AYSBrowserArticle> timedScenarioArticles = new();
         ScriptableObject timedPcPage;
         double pcPageSampleTime;
 
@@ -37,8 +36,6 @@ namespace AreYouSure
                 PcPage.NewsArticle => tab.article ? tab.article : content.news?.fallbackArticle,
                 PcPage.AtlasIndex => content.atlas,
                 PcPage.AtlasArticle => tab.article,
-                PcPage.Results => content,
-                PcPage.Article or PcPage.Document => TimedScenarioArticle(game.Current),
                 _ => null
             };
         }
@@ -54,29 +51,13 @@ namespace AreYouSure
             return page;
         }
 
-        AYSBrowserArticle TimedScenarioArticle(Story story)
-        {
-            if (story == null) return null;
-            if (timedScenarioArticles.TryGetValue(story, out var article)) return article;
-            // Legacy computer views read from scenario JSON. Both views share one asset identity for this story.
-            article = ScriptableObject.CreateInstance<AYSBrowserArticle>();
-            article.hideFlags = HideFlags.HideAndDontSave;
-            article.name = article.title = story.title;
-            article.credibility = story.credibility;
-            article.length = story.length;
-            article.summary = story.summary;
-            if (story.fragments?.Length > 0) article.lead = story.fragments[0].text;
-            timedScenarioArticles.Add(story,article);
-            return article;
-        }
-
         internal void UpdatePcPageTiming() => SamplePcPageTime(VisiblePcPage());
 
         void SamplePcPageTime(ScriptableObject page)
         {
             double now = Time.realtimeSinceStartupAsDouble;
-            if (timedPcPage)
-                pcPageTimes[timedPcPage] += now - pcPageSampleTime;
+            if (timedPcPage && pcPageTimes.TryGetValue(timedPcPage, out double previous))
+                pcPageTimes[timedPcPage] = previous + now - pcPageSampleTime;
 
             timedPcPage = page;
             pcPageSampleTime = now;
@@ -85,7 +66,9 @@ namespace AreYouSure
 
         void OnApplicationFocus(bool focused)
         {
-            if (!focused) SamplePcPageTime(null);
+            if(focused)return;
+            SamplePcPageTime(null);
+            StopMediaExposure();
         }
 
         internal void ResetPcPageTimes()
@@ -94,8 +77,6 @@ namespace AreYouSure
             pcPageTimes.Clear();
             foreach (var page in timedPlaceholders.Values) Destroy(page);
             timedPlaceholders.Clear();
-            foreach (var article in timedScenarioArticles.Values) Destroy(article);
-            timedScenarioArticles.Clear();
         }
 
         internal ArticleReadingSummary[] GetReadArticleSummaries()

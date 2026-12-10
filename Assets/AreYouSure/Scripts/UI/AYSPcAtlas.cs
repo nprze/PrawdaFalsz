@@ -48,8 +48,8 @@ namespace AreYouSure
             int rows = (site.articles.Length + columns - 1) / columns;
             float pageHeight = gridTop + rows * (cardHeight + gap) + 4;
             var tab = ActivePcTab;
-            tab.atlasScroll = GUI.BeginScrollView(view, tab.atlasScroll,
-                new Rect(0, 0, width, Mathf.Max(view.height, pageHeight)));
+            tab.atlasScroll = BeginPcPageScroll(view, tab.atlasScroll,
+                new Rect(0, 0, width, Mathf.Max(view.height, pageHeight)), PcDomain.AtlasNieba);
             PcAtlasMasthead(width, site.brand);
 
             AYSBrowserArticle opened = null;
@@ -98,8 +98,8 @@ namespace AreYouSure
             }
 
             var tab = ActivePcTab;
-            tab.articleScroll = GUI.BeginScrollView(view, tab.articleScroll,
-                new Rect(0, 0, width, Mathf.Max(view.height, pageHeight)));
+            tab.articleScroll = BeginPcPageScroll(view, tab.articleScroll,
+                new Rect(0, 0, width, Mathf.Max(view.height, pageHeight)), PcDomain.AtlasNieba);
             bool openIndex = PcAtlasMasthead(width, site.brand, linkToIndex: true);
             Fill(new Rect(x, titleY - 16, 69, 4), AtlasAccent);
             Text(new Rect(x, titleY, columnWidth, titleHeight), article.title, Face.Serif, titleSize, AtlasTitle, true);

@@ -29,70 +29,14 @@ namespace AreYouSure
         public string desktopButton;
         [Tooltip("Podpis ikony przeglądarki na pulpicie i jej przycisku na pasku zadań.")]
         public string browserButton;
-        [Tooltip("Podpis ikony archiwum na pulpicie i karty archiwum w przeglądarce.")]
-        public string archiveButton;
-        [Tooltip("Podpis ikony dokumentów na pulpicie.")]
-        public string documentsButton;
-        [Tooltip("Podpis na ekranie testowym aplikacji społecznościowej.")]
-        public string socialSubtitle;
         [Tooltip("Tytuł na pasku okna przy przeglądaniu stron.")]
         public string browserTitle;
-        [Tooltip("Tytuł na pasku okna po otwarciu widoku dokumentu.")]
-        public string documentBrowserTitle;
         [Tooltip("Nazwa karty wyświetlanej, gdy jest na niej otwarta Latarnia. Nowe karty zaczynają od Latarni.")]
         public string searchTab;
-        [Tooltip("Nazwa karty po otwarciu artykułu z lokalnego archiwum.")]
-        public string articleTab;
-        [Tooltip("Nazwa karty po otwarciu dokumentu z pulpitu lub lokalnego archiwum.")]
-        public string documentTab;
         [Tooltip("Tytuł zastępczej strony po otwarciu nierozbudowanego wyniku.")]
         public string unavailableTitle;
         [Tooltip("Podpis przycisku powrotu z nierozbudowanej strony do wyników.")]
         public string returnToResults;
-
-        [Header("Adresy w pasku przeglądarki")]
-        [Tooltip("Pełny adres indeksu lokalnych materiałów.")]
-        public string localIndexAddress;
-        [Tooltip("Początek adresu czytnika dokumentów. Gra dopisuje identyfikator dokumentu.")]
-        public string documentAddressPrefix;
-        [Tooltip("Początek adresu artykułu z archiwum gazety. Gra dopisuje identyfikator materiału.")]
-        public string archiveAddressPrefix;
-        [Tooltip("Początek adresu pozostałych wiadomości. Gra dopisuje identyfikator materiału.")]
-        public string newsAddressPrefix;
-
-        [Header("Lokalny indeks i artykuły")]
-        [Tooltip("Główny nagłówek indeksu dostępnego z karty Archiwum.")]
-        public string localIndexTitle;
-        [Tooltip("Opis widoczny nad listą zachowanych materiałów.")]
-        public string localIndexDescription;
-        [Tooltip("Etykieta kategorii wyświetlana przy artykułach z archiwum gazety.")]
-        public string archivedArticleCategory;
-        [Tooltip("Etykieta kategorii komunikatu obserwatorium.")]
-        public string observatoryArticleCategory;
-        [Tooltip("Etykieta kategorii przy pozostałych lokalnych artykułach.")]
-        public string newsArticleCategory;
-        [Tooltip("Nagłówek bocznej listy artykułów w archiwalnym wydaniu.")]
-        public string archiveRelatedTitle;
-        [Tooltip("Nagłówek bocznej listy artykułów w zwykłych wiadomościach.")]
-        public string indexRelatedTitle;
-
-        [Header("Czytnik dokumentów")]
-        [Tooltip("Etykieta typu dokumentu dla raportu obserwatorium.")]
-        public string reportDocumentLabel;
-        [Tooltip("Etykieta typu dokumentu dla zwykłej karty materiału.")]
-        public string recordDocumentLabel;
-        [Tooltip("Napis przy dacie publikacji w czytniku.")]
-        public string publicationLabel;
-        [Tooltip("Napis przy nazwie autora lub wydawcy w czytniku.")]
-        public string originLabel;
-        [Tooltip("Nagłówek chronologii w dokumencie obserwatorium.")]
-        public string reportTimelineTitle;
-        [Tooltip("Podpisy etapów chronologii, wyświetlane od lewej do prawej.")]
-        public string[] reportTimelineSteps = Array.Empty<string>();
-        [Tooltip("Nagłówek treści właściwej w raporcie obserwatorium.")]
-        public string reportBodyTitle;
-        [Tooltip("Nagłówek treści w pozostałych dokumentach.")]
-        public string documentBodyTitle;
 
         [Header("Podpowiedzi nad dolną krawędzią ekranu")]
         [Tooltip("Podpis symbolu lewego przycisku myszy.")]
@@ -115,10 +59,6 @@ namespace AreYouSure
         public string exitLabel;
 
         [Header("Znaki w treści")]
-        [Tooltip("Znak między nazwą wydawcy lub autora a datą materiału.")]
-        public string bylineSeparator;
-        [Tooltip("Znak między typem dokumentu a jego identyfikatorem.")]
-        public string documentIdSeparator;
         [Tooltip("Znak wypunktowania w katalogu i w linkach zewnętrznych Pikiwedii.")]
         public string bullet;
     }

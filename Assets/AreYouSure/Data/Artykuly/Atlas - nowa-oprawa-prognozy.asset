@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a13bd8b5322340debca0b3c1971fdf52, type: 3}
+  m_Name: "Nowa oprawa prognozy pogody. Widzowie zauważyli zmiany na mapach"
+  m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSBrowserArticle
+  length: 0
+  summary: "Zmiana zespołu przygotowującego prognozę przyniosła nową oprawę graficzną. Sposób prezentacji zależy od narzędzi i decyzji projektantów."
+  title: "Nowa oprawa prognozy pogody. Widzowie zauważyli zmiany na mapach"
+  address: atlasnieba.com/pogoda/nowa-oprawa-prognozy
+  credibility: 1
+  preview: "Odświeżenie grafiki nastąpiło po zmianie zespołu przygotowującego prognozę."
+  lead: "Nowa grafika, inne kolory i zupełnie inny sposób prezentowania temperatur – widzowie jednego z niemieckich programów informacyjnych zauważyli zmianę wyglądu prognozy pogody."
+  sections:
+  - heading: ""
+    body: "Okazało się, że za zmianą nie stała nowa metoda pomiaru temperatury, lecz zmiana zespołu odpowiedzialnego za przygotowanie prognoz. Po przejęciu produkcji przez innego dostawcę wykorzystano rozwiązania graficzne stosowane już wcześniej w innych programach."
+  - heading: ""
+    body: "Eksperci zwracają uwagę, że wizualizacja danych zależy od wielu czynników – od używanego oprogramowania, przez decyzje projektantów, aż po sposób, w jaki informacje mają być przekazane odbiorcom."
+  - heading: ""
+    body: "Nie istnieje jeden obowiązkowy wygląd mapy pogodowej. Różne systemy mogą przedstawiać te same dane w odmienny sposób."

@@ -19,7 +19,7 @@ namespace AreYouSure
             Source.Radio=>"Radio",Source.Newspaper=>"Gazeta",_=>"Główne okno"
         };
         public string[] Channels => source switch {
-            Source.Phone=>new[]{"SMS","Społeczność","Połączenia"},
+            Source.Phone=>new[]{"Wiadomość 1","Wiadomość 2","Wiadomość 3"},
             Source.Computer=>new[]{"Serwis lokalny","Archiwum","Komunikaty"},
             Source.TV=>new[]{"Kanał 1","Kanał 2"},
             Source.Radio=>new[]{"88,4 FM","94,2 FM","103,6 FM"},

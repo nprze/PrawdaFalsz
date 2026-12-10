@@ -26,6 +26,19 @@ namespace AreYouSure
         [Tooltip("Artykuły na stronie głównej w kolejności wyświetlania. Pusta lista otwiera starszy pojedynczy artykuł.")]
         public AYSBrowserArticle[] articles = Array.Empty<AYSBrowserArticle>();
 
+        [Tooltip("Grafika tła dużej karty na stronie głównej.")]
+        public Texture2D homeCardBackground;
+        [Tooltip("Ramka pod napisami na reklamach strony głównej.")]
+        public Texture2D homePromotionFrame;
+        [Tooltip("Napis na poziomych banerach strony głównej.")]
+        public string homePromotionText;
+        [Tooltip("Sekcje strony głównej, wyświetlane po kolei podczas przewijania.")]
+        public AYSOnatHomeSection[] homeSections = Array.Empty<AYSOnatHomeSection>();
+
+        [Header("Warianty stron artykułów")]
+        [Tooltip("Opcjonalny zestaw ilustracji, reklam i danych autora przypisany do konkretnego artykułu Onatu.")]
+        public AYSOnatArticleDesign[] articleDesigns = Array.Empty<AYSOnatArticleDesign>();
+
         [Header("Starszy artykuł")]
         [Tooltip("Artykuł otwierany bezpośrednio, gdy lista strony głównej jest pusta.")]
         public AYSBrowserArticle fallbackArticle;
@@ -64,5 +77,60 @@ namespace AreYouSure
         public Texture2D illustration;
         [Tooltip("Opcjonalny podpis pod ilustracją.")]
         public string illustrationCaption;
+    }
+
+    [Serializable]
+    public sealed class AYSOnatHomeSection
+    {
+        [Tooltip("Poziomy baner nad kartami tej sekcji.")]
+        public Texture2D banner;
+        [Tooltip("Pionowa reklama obok kart tej sekcji.")]
+        public Texture2D sidePromotion;
+        [Tooltip("Napis na pionowej reklamie.")]
+        public string sidePromotionText;
+        [Tooltip("Duża karta z nagłówkiem.")]
+        public AYSOnatHomeCard featured;
+        [Tooltip("Pierwsza z dwóch mniejszych kart.")]
+        public AYSOnatHomeCard upperTeaser;
+        [Tooltip("Druga z dwóch mniejszych kart.")]
+        public AYSOnatHomeCard lowerTeaser;
+    }
+
+    [Serializable]
+    public sealed class AYSOnatHomeCard
+    {
+        [Tooltip("Zdjęcie pokazane na karcie.")]
+        public Texture2D image;
+        [TextArea(2, 4)]
+        [Tooltip("Nagłówek karty. Puste pole używa tytułu podpiętego artykułu.")]
+        public string headline;
+        [Tooltip("Pełny artykuł otwierany po kliknięciu karty. Puste pole oznacza statyczną zajawkę.")]
+        public AYSBrowserArticle article;
+    }
+
+    [Serializable]
+    public sealed class AYSOnatArticleDesign
+    {
+        [Tooltip("Artykuł, do którego stosuje się ten wariant wyglądu.")]
+        public AYSBrowserArticle article;
+        [Tooltip("Górny baner. Puste pole używa ilustracji domyślnego banera Onatu.")]
+        public Texture2D topAd;
+        [Tooltip("Obraz reklamy w prawej kolumnie.")]
+        public Texture2D sideAd;
+        [TextArea(2, 3)]
+        [Tooltip("Napis na reklamie w prawej kolumnie.")]
+        public string sideAdText;
+        [Tooltip("Ilustracja artykułu wyświetlana pod boczną reklamą.")]
+        public Texture2D illustration;
+        [Tooltip("Podpis autora pod nagłówkiem artykułu.")]
+        public string author;
+        [Tooltip("Opcjonalna grafika odznaki wyświetlana obok podpisu autora.")]
+        public Texture2D authorBadge;
+        [Tooltip("Data publikacji wyświetlana pod podpisem autora.")]
+        public string publicationDate;
+        [Tooltip("Liczba odsłon widoczna przy ikonie oka.")]
+        public string viewCount;
+        [Tooltip("Liczba polubień widoczna przy ikonie kciuka.")]
+        public string likeCount;
     }
 }

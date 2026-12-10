@@ -25,7 +25,7 @@ namespace AreYouSure
         }
 
         // The TV shows the film of the selected channel, framed by the TV screen as seen from the camera.
-        void Television(float w,float h,Story story)
+        void Television(float w,float h)
         {
             int channel=game.Channel;
             var normalized=game.Station.ScreenRect(game.player.eye);
@@ -35,7 +35,11 @@ namespace AreYouSure
             {
                 Fill(picture,Color.black);
                 var film=game.television?game.television.Picture:null;
-                if(film)GUI.DrawTexture(picture,film,ScaleMode.ScaleToFit);
+                if(film)
+                {
+                    GUI.DrawTexture(picture,film,ScaleMode.ScaleToFit);
+                    ObserveTelevision(game.television);
+                }
                 if(game.SwitchFx>.03f)Fill(picture,WithAlpha(Night,.17f*game.SwitchFx/.16f));
             }
             int channels=game.ChannelCount(Source.TV);
@@ -72,6 +76,7 @@ namespace AreYouSure
                 Text(bar,"Szmer między stacjami",Face.Sans,15,Pale,false,TextAnchor.MiddleCenter);
                 return;
             }
+            ObserveRadio(game.Channel,story);
             StartBroadcast(story);
             Transcript(w,h,story,$"FM {game.Frequency:0.0}    /    {Byline(story).publisher}");
         }

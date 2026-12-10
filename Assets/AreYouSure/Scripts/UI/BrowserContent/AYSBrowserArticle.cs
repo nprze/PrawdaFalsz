@@ -5,29 +5,40 @@ namespace AreYouSure
 {
     public enum AYSArticleLength { Short, Long }
 
+    public enum AYSMaterialClassification
+    {
+        [InspectorName("Nieoznaczona")] Unclassified = 0,
+        [InspectorName("Prawda")] Truth = 1,
+        [InspectorName("Dezinformacja")] Disinformation = 2,
+        [InspectorName("Nie na temat")] OffTopic = 3
+    }
+
     public abstract class AYSReviewedArticle : ScriptableObject
     {
-        [Tooltip("Ukryta klasyfikacja wiarygodności widoczna po zakończeniu rundy.")]
-        public AYSPublicationCredibility credibility;
+        [Tooltip("Ocena widoczna w podsumowaniu. Wybierz „Nie na temat” dla materiału niezwiązanego z badaną sprawą.")]
+        public AYSMaterialClassification credibility;
         [Tooltip("Short wymaga ponad 5 sekund czytania, a Long ponad 10 sekund.")]
         public AYSArticleLength length;
         [TextArea(2, 5)]
-        [Tooltip("Streszczenie treści, które pojawi się w podsumowaniu rundy razem z oceną wiarygodności.")]
+        [Tooltip("Streszczenie treści, które pojawi się w podsumowaniu rundy razem z oceną materiału.")]
         public string summary;
 
         public abstract string Title { get; }
         protected abstract string Introduction { get; }
         public double ReadingThreshold => length == AYSArticleLength.Long ? 10 : 5;
 
-        public string GetSummary()
+        public string GetSummary() => FormatSummary(credibility,summary,Introduction);
+
+        internal static string FormatSummary(AYSMaterialClassification credibility,string summary,string introduction)
         {
             string verdict = credibility switch
             {
-                AYSPublicationCredibility.Legit => "Wiarygodność — legitny",
-                AYSPublicationCredibility.Fake => "Wiarygodność — fake",
+                AYSMaterialClassification.Truth => "Prawda",
+                AYSMaterialClassification.Disinformation => "Dezinformacja",
+                AYSMaterialClassification.OffTopic => "Nie na temat",
                 _ => "Wiarygodność — nieoznaczona"
             };
-            string description = string.IsNullOrWhiteSpace(summary) ? Introduction : summary;
+            string description = string.IsNullOrWhiteSpace(summary) ? introduction : summary;
             return string.IsNullOrWhiteSpace(description) ? verdict : $"{verdict}\n{description.Trim()}";
         }
     }

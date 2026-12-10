@@ -14,6 +14,7 @@ namespace AreYouSure
         readonly Dictionary<(Face,int,Color,bool,TextAnchor,bool),GUIStyle> styles=new();
         Font[] fonts;
         Vector2Int windowedSize;
+        static float HudScale=>Mathf.Min(Screen.width/1280f,Screen.height/720f);
 
         static Color Color32From(byte red,byte green,byte blue)=>new Color32(red,green,blue,255);
         Font LoadFont(string family)=>Font.CreateDynamicFontFromOSFont(family,22);
@@ -40,19 +41,32 @@ namespace AreYouSure
             return result;
         }
 
+        void OnDisable()
+        {
+            StopMediaExposure();
+            ReleasePhoneGame();
+            if(phonePage==PhonePage.TowerStack)ReturnPhoneToLock();
+        }
+
         void OnDestroy()
         {
             SetUiCursor(false);
             ResetPcPageTimes();
+            ResetMediaExposure();
+            ReleasePcScrollbarSkin();
             if(fonts!=null)foreach(var font in fonts)if(font)Destroy(font);
         }
 
         void OnGUI()
         {
-            if(!game || game.Round==null || game.HideGui)return;
+            if(!game || game.Round==null || game.HideGui)
+            {
+                StopMediaExposure();
+                return;
+            }
             ReadUiSettings();
             var transform=GUI.matrix;
-            float scale=Mathf.Min(Screen.width/1280f,Screen.height/720f);
+            float scale=HudScale;
             if(scale<.01f)return;
             float w=Screen.width/scale,h=Screen.height/scale;
             GUI.matrix=Matrix4x4.TRS(Vector3.zero,Quaternion.identity,new Vector3(scale,scale,1));
@@ -68,7 +82,9 @@ namespace AreYouSure
         void SearchHud(float w,float h)
         {
             if(!game.Station)deviceOpen=null;
-            SyncPhoneView();
+            BeginMediaObservation();
+            var phone=PhoneShell(w,h);
+            FeedSeen();
             bool paused=game.Paused, wasEnabled=GUI.enabled;
             var input=Event.current;
             var eventType=input.type;
@@ -79,12 +95,19 @@ namespace AreYouSure
             try
             {
                 RoundHud(w,h);
-                if(game.Station && (!game.player.Busy || game.PhoneOpen))
+                if(game.PhoneOpen)
                 {
-                    if(game.BehindPhone)DeviceBehindPhone(w,h);
-                    ShowDevice(w,h);
+                    if(game.BehindPhone)DrawDeviceBehindPhone(w,h);
+                    var scaled=GUI.matrix;
+                    GUI.matrix=scaled*PhoneZoom(phone,w,h);
+                    try { Phone(phone); }
+                    finally { GUI.matrix=scaled; }
                 }
-                if(!game.PhoneOpen)PhoneAtRest(w,h);
+                else
+                {
+                    if(game.Station && !game.player.Busy)ShowDevice(w,h);
+                    PhoneAtRest(phone);
+                }
             }
             finally
             {
@@ -100,6 +123,22 @@ namespace AreYouSure
                 else Pause(w,h);
             }
             else accessOpen=false;
+        }
+
+        void DrawDeviceBehindPhone(float w,float h)
+        {
+            var input=Event.current;
+            var type=input.type;
+            var pointer=input.mousePosition;
+            bool blockInput=type!=EventType.Layout && type!=EventType.Repaint;
+            if(blockInput)input.type=EventType.Ignore;
+            input.mousePosition=new Vector2(-10000,-10000);
+            try { game.AsBehindPhone(()=>ShowDevice(w,h)); }
+            finally
+            {
+                input.mousePosition=pointer;
+                if(blockInput)input.type=type;
+            }
         }
 
         static void Fill(Rect area,Color color)
