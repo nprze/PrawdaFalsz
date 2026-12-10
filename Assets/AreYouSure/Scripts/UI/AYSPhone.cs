@@ -50,11 +50,33 @@ namespace AreYouSure
         int phoneRaiseFrame=-1;
         const float PhonePeek=112;
 
+        class GifAnim
+        {
+            public float FrameTime;
+            public int FrameCounter;
+            public Texture2D[] Frames;
+            public Texture2D CurrentImage;
+            public void UpdateAnim()
+            {
+
+                if (Frames == null || Frames.Length == 0) return;
+
+                FrameTime += Time.deltaTime;
+
+                if (FrameTime >= 0.08f)
+                {
+                    FrameTime = 0f;
+                    FrameCounter = (FrameCounter + 1) % Frames.Length;
+
+                }
+
+                CurrentImage = Frames[FrameCounter];
+            }
+        }
         // logo        
-        float LogoFrameTime;
-        int LogoFrameCounter;
-        Texture2D[] LogoFrames;
-        Texture2D CurrentLogoImage;
+        GifAnim LogoAnim;
+        GifAnim HeartAnim;
+        GifAnim TimeAnim;
 
         Texture2D UserImage;
 
@@ -147,7 +169,12 @@ namespace AreYouSure
 
         private void Awake()
         {
-            LogoFrames = LoadGif("Assets/AreYouSure/Resources/Phone/logo.gif");
+            LogoAnim = new GifAnim();
+            TimeAnim = new GifAnim();
+            HeartAnim = new GifAnim();
+            LogoAnim.Frames = LoadGif("Assets/AreYouSure/Resources/Phone/logo.gif");
+            TimeAnim.Frames = LoadGif("Assets/AreYouSure/Resources/Phone/time.gif");
+            HeartAnim.Frames = LoadGif("Assets/AreYouSure/Resources/Phone/heart.gif");
             UserImage = Resources.Load<Texture2D>("Phone/user");
 
             if (game != null)
@@ -651,18 +678,9 @@ namespace AreYouSure
 
         void UpdateAnimations()
         {
-            if (LogoFrames == null || LogoFrames.Length == 0) return;
-
-            LogoFrameTime += Time.deltaTime;
-
-            if (LogoFrameTime >= 0.08f)
-            {
-                LogoFrameTime = 0f;
-                LogoFrameCounter = (LogoFrameCounter + 1) % LogoFrames.Length;
-
-            }
-
-            CurrentLogoImage = LogoFrames[LogoFrameCounter];
+            HeartAnim.UpdateAnim();
+            TimeAnim.UpdateAnim();
+            LogoAnim.UpdateAnim();
             ContentStyle = new GUIStyle(GUI.skin.label)
             {
                 fontSize = 14,
@@ -735,10 +753,13 @@ namespace AreYouSure
             FollowersStyle.hover.textColor = PhoneInk;
         }
 
+
         class PostRect
         {
             public Rect FullPostRect;
             public Rect UserRect;
+            public Rect TimeRect;
+            public Rect LikesRect;
             public Rect ContentRect;
             public Rect SeparatorRect;
             public List<Rect> CommentAuthorRects;
@@ -765,64 +786,136 @@ namespace AreYouSure
             float OutAllPostsHeight = 0;
             const float IntervalBetweenPosts = 24;
             const float IntervalBetweenContentAndCreator = 12;
-            const float IntervalBetweenCommentsAndContent = 12;
+            const float IntervalBetweenMetadataAndContent = 8;
+            const float MetadataHeight = 18;
             const float PostPadding = 16;
             const float LeftCommentPadding = 16;
+            const float MetadataGap = 4;
+
             PostsRects = new List<PostRect>();
 
             for (int i = 0; i < Posts.Length; i++)
             {
                 PostSO Post = Posts[i];
                 PostRect CurrentPostRect = new PostRect();
+
                 if (i == newFrom && newFrom > 0)
                 {
-                    newPostsDivider = new Rect(StartingPosition.x, StartingPosition.y + OutAllPostsHeight - IntervalBetweenPosts * 0.5f, Width, NewPostsDividerHeight);
+                    newPostsDivider = new Rect(
+                        StartingPosition.x,
+                        StartingPosition.y + OutAllPostsHeight - IntervalBetweenPosts * 0.5f,
+                        Width,
+                        NewPostsDividerHeight);
+
                     OutAllPostsHeight += NewPostsDividerHeight;
                 }
 
                 float CardHeight = PostPadding * 2;
 
-                float CreatorHeight = CreatorStyle.CalcHeight(new GUIContent(Post.Account.nick), Width - (PostPadding * 2));
-                float ContentHeight = ContentStyle.CalcHeight(new GUIContent(Post.text), Width - (PostPadding * 2));
+                float CreatorHeight = CreatorStyle.CalcHeight(
+                    new GUIContent(Post.Account.nick),
+                    Width - PostPadding * 2);
 
-                CurrentPostRect.UserRect = new Rect(StartingPosition.x + PostPadding + 10.0f, StartingPosition.y + OutAllPostsHeight + PostPadding, Width - (PostPadding * 2), CreatorHeight);
-                CardHeight += CreatorHeight + IntervalBetweenContentAndCreator + ContentHeight;
+                float ContentHeight = ContentStyle.CalcHeight(
+                    new GUIContent(Post.text),
+                    Width - PostPadding * 2);
+
+                CurrentPostRect.UserRect = new Rect(
+                    StartingPosition.x + PostPadding + 10.0f,
+                    StartingPosition.y + OutAllPostsHeight + PostPadding,
+                    Width - PostPadding * 2,
+                    CreatorHeight);
+
+                float metadataY = CurrentPostRect.UserRect.yMax + MetadataGap;
+
+                CurrentPostRect.TimeRect = new Rect(
+                    CurrentPostRect.UserRect.x,
+                    metadataY,
+                    92,
+                    MetadataHeight);
+
+                CurrentPostRect.LikesRect = new Rect(
+                    CurrentPostRect.TimeRect.xMax + 8,
+                    metadataY,
+                    82,
+                    MetadataHeight);
+
+                float contentY = metadataY + MetadataHeight + IntervalBetweenMetadataAndContent;
+
+                CardHeight += CreatorHeight
+                    + MetadataGap
+                    + MetadataHeight
+                    + IntervalBetweenMetadataAndContent
+                    + ContentHeight;
 
                 if (Post.GetDisplayComments())
                 {
                     CurrentPostRect.CommentAuthorRects = new List<Rect>();
                     CurrentPostRect.CommentRects = new List<Rect>();
                     CurrentPostRect.CommentLineRects = new List<Rect>();
-                    float YCursor = CurrentPostRect.UserRect.y + CreatorHeight + IntervalBetweenContentAndCreator + ContentHeight + IntervalBetweenCommentsAndContent;
+
+                    float YCursor = contentY + IntervalBetweenContentAndCreator + ContentHeight;
+
                     for (int j = 0; j < Post.Comments.Length; j++)
                     {
-                        float commentAuthorHeight = ContentStyle.CalcHeight(new GUIContent(Post.Comments[j].Account.nick), Width - (PostPadding * 2) - LeftCommentPadding);
-                        CurrentPostRect.CommentLineRects.Add(new Rect(StartingPosition.x + PostPadding, YCursor + commentAuthorHeight * 0.5f - 1.5f, LeftCommentPadding - 2, 3));
+                        float commentAuthorHeight = ContentStyle.CalcHeight(
+                            new GUIContent(Post.Comments[j].Account.nick),
+                            Width - PostPadding * 2 - LeftCommentPadding);
 
-                        CurrentPostRect.CommentAuthorRects.Add(new Rect(StartingPosition.x + PostPadding + LeftCommentPadding, YCursor, Width - (PostPadding * 2), commentAuthorHeight));
+                        CurrentPostRect.CommentLineRects.Add(
+                            new Rect(
+                                StartingPosition.x + PostPadding,
+                                YCursor + commentAuthorHeight * 0.5f - 1.5f,
+                                LeftCommentPadding - 2,
+                                3));
+
+                        CurrentPostRect.CommentAuthorRects.Add(
+                            new Rect(
+                                StartingPosition.x + PostPadding + LeftCommentPadding,
+                                YCursor,
+                                Width - PostPadding * 2,
+                                commentAuthorHeight));
+
                         CardHeight += commentAuthorHeight;
                         YCursor += commentAuthorHeight;
 
-                        float commentHeight = ContentStyle.CalcHeight(new GUIContent(Post.Comments[j].text), Width - (PostPadding * 2) - LeftCommentPadding);
-                        CurrentPostRect.CommentRects.Add(new Rect(StartingPosition.x + PostPadding + LeftCommentPadding, YCursor, Width - (PostPadding * 2) - LeftCommentPadding, commentHeight));
+                        float commentHeight = ContentStyle.CalcHeight(
+                            new GUIContent(Post.Comments[j].text),
+                            Width - PostPadding * 2 - LeftCommentPadding);
+
+                        CurrentPostRect.CommentRects.Add(
+                            new Rect(
+                                StartingPosition.x + PostPadding + LeftCommentPadding,
+                                YCursor,
+                                Width - PostPadding * 2 - LeftCommentPadding,
+                                commentHeight));
+
                         CardHeight += commentHeight;
                         YCursor += commentHeight;
                     }
+
                     CardHeight += 32;
                 }
 
-                CurrentPostRect.ContentRect = new Rect(StartingPosition.x + PostPadding, CurrentPostRect.UserRect.y + CreatorHeight + IntervalBetweenContentAndCreator, Width - (PostPadding * 2), ContentHeight);
+                CurrentPostRect.ContentRect = new Rect(
+                    StartingPosition.x + PostPadding,
+                    contentY,
+                    Width - PostPadding * 2,
+                    ContentHeight);
 
-                CurrentPostRect.SeparatorRect = new Rect(StartingPosition.x, StartingPosition.y + OutAllPostsHeight + CardHeight + (IntervalBetweenPosts * 0.5f), Width, 1);
+                CurrentPostRect.SeparatorRect = new Rect(
+                    StartingPosition.x,
+                    StartingPosition.y + OutAllPostsHeight + CardHeight + IntervalBetweenPosts * 0.5f,
+                    Width,
+                    1);
 
                 OutAllPostsHeight += CardHeight + IntervalBetweenPosts;
 
                 CurrentPostRect.FullPostRect = new Rect(
                     0,
-                    CurrentPostRect.UserRect.y - 16,
+                    CurrentPostRect.UserRect.y - PostPadding,
                     Width,
-                    CardHeight
-                    );
+                    CardHeight);
 
                 PostsRects.Add(CurrentPostRect);
             }
@@ -918,6 +1011,9 @@ namespace AreYouSure
                 if (Hit(postRect.UserRect))
                     CurrentlySelectedUser = Post.Account;
 
+                DrawPostMetadata(Post, postRect);
+
+
                 ContentStyle.normal.textColor = !Post.GetVisited()
                     ? WithAlpha(PhoneBlue, .55f + .45f * Mathf.Sin(Time.time * 4f))
                     : PhoneInk;
@@ -965,13 +1061,12 @@ namespace AreYouSure
             Shape(r, WithAlpha(PhoneWhite, .98f), 10);
             Fill(new Rect(r.x, r.y, r.width, LogoHeight), WithAlpha(PhoneBlue, .10f));
             Fill(new Rect(r.x, r.y + LogoHeight - 2, r.width, 2), WithAlpha(PhoneBlue, .35f));
-
-            if (CurrentLogoImage != null)
-                GUI.DrawTexture(
-                    new Rect(r.x + 10, r.y + 4, r.width - 20, LogoHeight - 8),
-                    CurrentLogoImage,
-                    ScaleMode.ScaleToFit,
-                    true);
+            
+            GUI.DrawTexture(
+                new Rect(r.x + 10, r.y + 4, r.width - 20, LogoHeight - 8),
+                LogoAnim.CurrentImage,
+                ScaleMode.ScaleToFit,
+                true);
 
             r.y += LogoHeight;
             r.height -= LogoHeight;
@@ -1136,6 +1231,63 @@ namespace AreYouSure
                 ProfileRects.FollowersRect,
                 User.followers.ToString("N0") + " obserwujących",
                 FollowersStyle);
+        }
+
+        void DrawPostMetadata(PostSO Post, PostRect PostRect)
+        {
+            const float IconSize = 15;
+
+            if (TimeAnim.CurrentImage != null)
+            {
+                GUI.DrawTexture(
+                    new Rect(
+                        PostRect.TimeRect.x,
+                        PostRect.TimeRect.y + 1,
+                        IconSize,
+                        IconSize),
+                    TimeAnim.CurrentImage,
+                    ScaleMode.ScaleToFit,
+                    true);
+            }
+
+            Text(
+                new Rect(
+                    PostRect.TimeRect.x + IconSize + 5,
+                    PostRect.TimeRect.y,
+                    PostRect.TimeRect.width - IconSize - 5,
+                    PostRect.TimeRect.height),
+                Post.timeAgo,
+                Face.System,
+                12,
+                PhoneMuted,
+                false,
+                TextAnchor.MiddleLeft);
+
+            if (HeartAnim.CurrentImage != null)
+            {
+                GUI.DrawTexture(
+                    new Rect(
+                        PostRect.LikesRect.x,
+                        PostRect.LikesRect.y + 1,
+                        IconSize,
+                        IconSize),
+                    HeartAnim.CurrentImage,
+                    ScaleMode.ScaleToFit,
+                    true);
+            }
+
+            Text(
+                new Rect(
+                    PostRect.LikesRect.x + IconSize + 5,
+                    PostRect.LikesRect.y,
+                    PostRect.LikesRect.width - IconSize - 5,
+                    PostRect.LikesRect.height),
+                Post.likes.ToString("N0"),
+                Face.System,
+                12,
+                PhoneMuted,
+                false,
+                TextAnchor.MiddleLeft);
         }
     }
 }
