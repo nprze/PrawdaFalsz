@@ -15,7 +15,7 @@ MonoBehaviour:
   channelCount: 2
   ads:
   - {fileID: 32900000, guid: ab199892684ecb142a575d1bcdac60c9, type: 3}
-  - {fileID: 32900000, guid: bb181b84537381c4a958ecec259f8335, type: 3}
+  - {fileID: 32900000, guid: cc435c16e03893845ae5dbd6a053ad79, type: 3}
   news:
   - {fileID: 32900000, guid: e872c20d27e0ddb4ba6752ce1a827ec8, type: 3}
   - {fileID: 32900000, guid: e906018c688db264f80f53a404dc53fb, type: 3}
