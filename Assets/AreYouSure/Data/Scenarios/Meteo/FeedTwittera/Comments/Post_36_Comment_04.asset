@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b0b3aff326852d4f8d5556b522663b1, type: 3}
+  m_Name: Post_36_Comment_04
+  m_EditorClassIdentifier: Assembly-CSharp::CommentSO
+  Account: {fileID: 11400000, guid: 85f5b6f57592951499fb02e0abde7059, type: 2}
+  Post: {fileID: 11400000, guid: bfcabfb2ef01ae94b91e461ee9227eff, type: 2}
+  text: "@ogrodniczka_ewa Na przyk\u0142ad has\u0142o \u201EMeteorologia\u201D na
+    Pikiwedii albo teksty Instytutu Wiedzy w Makowiskach. S\u0105 przypisy i podane
+    dane."

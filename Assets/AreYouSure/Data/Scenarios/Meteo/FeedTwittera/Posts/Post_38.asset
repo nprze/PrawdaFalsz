@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a98a82a4788dace49838ed32d5978d0c, type: 3}
+  m_Name: Post_38
+  m_EditorClassIdentifier: Assembly-CSharp::PostSO
+  Id: 7feb2803124158b49af020887cfe6658
+  Account: {fileID: 11400000, guid: 6d05e75aa72e12d47a6d910de19738a1, type: 2}
+  text: "Atlas Nieba (atlasnieba.com) ma dobry tekst o nowym trzydziestoleciu odniesienia.
+    To dlatego \u201Enormalna\u201D temperatura na mapach si\u0119 przesun\u0119\u0142a.
+    Nikt nie zmienia danych, zmienia si\u0119 punkt odniesienia."
+  timeAgo: 6 godz.
+  likes: 158
+  Comments: []
+  Kind: 1
+  StartsTvNews: 0
+  TvNewsSeconds: 60

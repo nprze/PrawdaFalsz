@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a98a82a4788dace49838ed32d5978d0c, type: 3}
+  m_Name: Post_35
+  m_EditorClassIdentifier: Assembly-CSharp::PostSO
+  Id: b005bee752a4a064380e29adc32ce124
+  Account: {fileID: 11400000, guid: 1bd43ad79b554b5459e62343bd5affea, type: 2}
+  text: "Pikiwedia? Tam ka\u017Cdy mo\u017Ce wpisa\u0107, co chce. A \u201EInstytut
+    Wiedzy\u201D z Makowisk \u017Cyje z grant\xF3w, wi\u0119c napisze to, co mu ka\u017C\u0105.
+    Nie dajcie si\u0119 zby\u0107 \u201Eekspertom\u201D."
+  timeAgo: 2 godz.
+  likes: 870
+  Comments:
+  - {fileID: 11400000, guid: 150b01957824a6d4e8a77410e8cb2ac0, type: 2}
+  - {fileID: 11400000, guid: f664375a25a5cc24eaecd1dbdfda9f25, type: 2}
+  - {fileID: 11400000, guid: 0dff504d356423445be899fb652b5585, type: 2}
+  Kind: 2
+  StartsTvNews: 0
+  TvNewsSeconds: 60
