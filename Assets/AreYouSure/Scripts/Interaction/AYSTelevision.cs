@@ -83,6 +83,7 @@ namespace AreYouSure
             sound=gameObject.AddComponent<AudioSource>();
             sound.playOnAwake=false;
             sound.spatialBlend=0;
+            if(owner.audioRig)sound.outputAudioMixerGroup=owner.audioRig.devicesBus;
             player=gameObject.AddComponent<VideoPlayer>();
             player.playOnAwake=false;
             player.renderMode=VideoRenderMode.RenderTexture;
@@ -143,8 +144,9 @@ namespace AreYouSure
         const float WatchingFieldOfView=30;
         void FrameScreen()
         {
-            var screen=GameObject.Find("TV_Screen");
-            if(!screen||!screen.TryGetComponent(out Renderer display)||!station.lookAt)return;
+            var display=station.ScreenRenderer;
+            if(!display && GameObject.Find("TV_Screen") is GameObject original)original.TryGetComponent(out display);
+            if(!display||!station.lookAt)return;
             station.lookAt.position=display.bounds.center;
             station.fieldOfView=WatchingFieldOfView;
         }
@@ -205,8 +207,17 @@ namespace AreYouSure
 
         void OnDestroy()
         {
-            if(player)player.loopPointReached-=FilmEnded;
-            if(stillPlayer){stillPlayer.prepareCompleted-=StillPrepared;stillPlayer.frameReady-=StillFrameReady;}
+            if(player){
+                player.loopPointReached-=FilmEnded;
+                player.Stop();
+                player.targetTexture=null;
+            }
+            if(stillPlayer){
+                stillPlayer.prepareCompleted-=StillPrepared;
+                stillPlayer.frameReady-=StillFrameReady;
+                stillPlayer.Stop();
+                stillPlayer.targetTexture=null;
+            }
             if(still){still.Release();Destroy(still);}
             if(picture)picture.Release();
             if(picture)Destroy(picture);

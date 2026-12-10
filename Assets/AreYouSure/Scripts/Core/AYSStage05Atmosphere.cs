@@ -59,6 +59,7 @@ namespace AreYouSure
             }
         }
 
+        public bool deferWindow;
         public Person marta,kamil;
         public Transform fanRotor;
         public Vector3 fanWorldAxis=Vector3.forward;
@@ -70,10 +71,9 @@ namespace AreYouSure
 
         void Awake()
         {
-            marta.Configure(kamil.root);
-            kamil.Configure(marta.root);
+            if(!deferWindow){marta.Configure(kamil.root);kamil.Configure(marta.root);}
             rotor=new Driven(fanRotor,fanWorldAxis);
-            var window=GameObject.Find("S04V_InteractiveWindow_Glazing");
+            var window=deferWindow?null:GameObject.Find("S04V_InteractiveWindow_Glazing");
             if(window)window.TryGetComponent(out windowGlass);
         }
 
@@ -81,15 +81,17 @@ namespace AreYouSure
         {
             float dt=Mathf.Min(Time.unscaledDeltaTime,.1f);
             float t=Time.unscaledTime;
-            int speaker=hud.WindowSpeaker;
+            int speaker=deferWindow?-1:hud.WindowSpeaker;
+            if(!deferWindow){
             marta.Animate(t,dt,speaker==0,speaker==1,0);
             kamil.Animate(t,dt,speaker==1,speaker==0,1);
+            }
             fanTurns=Mathf.Repeat(fanTurns+dt*320,360);
             rotor.Angle(fanTurns);
             audioRig.SetFocus(speaker>=0 || hud.game.Station && hud.game.Station.source==Source.Radio,dt);
         }
 
-        public Transform SpeakerHead(int speaker)=>speaker==0?marta.head:kamil.head;
+        public Transform SpeakerHead(int speaker)=>deferWindow?null:speaker==0?marta.head:kamil.head;
 
         public Vector2 SpeakerPane(Camera eye,float anchor)
         {

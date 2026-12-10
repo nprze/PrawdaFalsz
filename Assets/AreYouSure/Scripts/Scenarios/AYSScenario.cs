@@ -52,7 +52,7 @@ namespace AreYouSure
         public readonly HashSet<string> opened = new();
         readonly System.Random random;
 
-        public ScenarioRound(ScenarioData data, int seed)
+        public ScenarioRound(ScenarioData data, int seed, IReadOnlyDictionary<Source,int> readable=null)
         {
             this.data = data ?? throw new ArgumentNullException(nameof(data));
             this.seed = seed;
@@ -61,7 +61,7 @@ namespace AreYouSure
             foreach (Source source in Enum.GetValues(typeof(Source)))
                 // The phone carries no scenario material: its only messages are the personal ones drawn by the HUD.
                 if (source != Source.Phone)
-                for (int i = 0; i < 3; i++)
+                for (int i = 0; i < (readable==null ? 3 : readable.TryGetValue(source,out int count) ? count : 0); i++)
                     layout.Add(new StorySlot { source = source, slot = i });
             var critical = new[] { data.opening }.Concat(data.keyEvidence).ToArray();
             if (!AssignMandatory(layout,critical,0,new HashSet<Source>()))
@@ -84,7 +84,7 @@ namespace AreYouSure
                 used[slot.source].Add(slot.story);
             }
             slots.AddRange(layout);
-            Note(openingSource,data.opening);
+            if(readable==null)Note(openingSource,data.opening);
         }
 
         bool AssignMandatory(List<StorySlot> layout, Story[] stories, int index, HashSet<Source> used)

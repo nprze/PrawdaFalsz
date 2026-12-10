@@ -8,7 +8,7 @@ namespace AreYouSure
     public sealed partial class AYSHud
     {
         enum PhonePage { Home, Intro, Notifications, Sms, Feed, TowerStack }
-        enum PcPage { Desktop, Search, SearchPlaceholder, ResearchArchive, WeatherReport, WikiArticle, NewsArticle, NewsIndex, ResearchAuthor, NewsArchive, NewsArchiveEntry, NewsWeather }
+        enum PcPage { Desktop, Search, SearchPlaceholder, ResearchArchive, WeatherReport, WikiArticle, NewsArticle, NewsIndex, ResearchAuthor, NewsArchive, NewsArchiveEntry, NewsWeather, ScenarioArticle }
         AYSStation deviceOpen;
         Vector2 readerScroll;
         int fragment, photographed=-1;
@@ -61,6 +61,9 @@ namespace AreYouSure
                 return;
             }
             var story=game.Current;
+            if(game.useSceneStorySlots && story!=null && Event.current.type==EventType.Repaint &&
+                !game.Paused && !game.player.Busy && (station.source==Source.Newspaper || station.source==Source.Radio && game.Tuned))
+                game.Round.Note(station.source,story);
             switch(station.source)
             {
                 case Source.Computer: Computer(w,h); break;
