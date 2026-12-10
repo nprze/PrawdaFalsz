@@ -228,7 +228,7 @@ namespace AreYouSure
                     labels=new[]{browser.openItemHint,browser.scrollHint,browser.backHint};break;
                 case Source.Newspaper: keys=new[]{"← →","LPM","Esc"};labels=new[]{"Strony",newspaperZoom?"Zaznacz fragment":"Otwórz artykuł","Wróć"};break;
                 case Source.Radio: keys=new[]{"Scroll","← →","Esc"};labels=new[]{"Strojenie","Częstotliwość","Wyjdź"};break;
-                case Source.TV: keys=new[]{"← →","LPM","Esc"};labels=new[]{"Kanały","Zapisz kadr","Wyjdź"};break;
+                case Source.TV: keys=new[]{"← →","Esc"};labels=new[]{"Kanały","Wyjdź"};break;
                 default: keys=new[]{"Spacja","Esc"};labels=new[]{"Następna wypowiedź","Wyjdź"};break;
             }
             float width=0;
