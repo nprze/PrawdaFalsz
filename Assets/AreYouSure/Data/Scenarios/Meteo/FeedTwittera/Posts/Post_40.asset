@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a98a82a4788dace49838ed32d5978d0c, type: 3}
+  m_Name: Post_40
+  m_EditorClassIdentifier: Assembly-CSharp::PostSO
+  Id: 4abf424f120d1dc4893529f6b4a83675
+  Account: {fileID: 11400000, guid: 277e40a09e8370640ada46e5b19569b1, type: 2}
+  text: "W\u0142a\u015Bnie startujemy! Audycja \u201EPogoda pod lup\u0105\u201D na
+    106,2 FM. Zapytali\u015Bmy mieszka\u0144c\xF3w, czy mapy pogody nami manipuluj\u0105,
+    a dr J\xF3zef opowie o swoim raporcie: dlaczego tak rzadko sprawdzamy \u017Ar\xF3d\u0142a
+    i autor\xF3w informacji. Nastawcie radio!"
+  timeAgo: teraz
+  likes: 64
+  Comments: []
+  Kind: 1
+  StartsTvNews: 0
+  TvNewsSeconds: 60

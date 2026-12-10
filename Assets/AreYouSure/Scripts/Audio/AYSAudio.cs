@@ -9,7 +9,7 @@ namespace AreYouSure
         public Transform computer,television,radio,deskFan;
         public AudioMixerGroup ambienceBus,footstepsBus,devicesBus,uiBus,dialogueBus,exteriorBus;
         public Vector3 street=new(-4.2f,1.15f,3.55f);
-        AudioSource close,foot,pc,crt,dial,window,hinge,fan,conversation;
+        AudioSource close,foot,pc,crt,dial,program,window,hinge,fan,conversation;
         AudioClip wood,tile,click,paper,sms,staticClip,shift,clack,creak,traffic;
         float lastStatic;
         public float RadioVolume { get; private set; }=.7f;
@@ -24,6 +24,7 @@ namespace AreYouSure
             pc=MakeSource("Wentylator komputera",computer,.98f,2.7f,devicesBus);
             crt=MakeSource("Szum kineskopu",television,.98f,2.4f,devicesBus);
             dial=MakeSource("Głośnik radia",radio,.96f,3.8f,devicesBus);
+            program=MakeSource("Program radia",radio,.96f,3.8f,devicesBus);program.loop=true;
             window=MakeSource("Ulica i wiatr",null,1,12,exteriorBus);window.transform.position=street;
             conversation=MakeSource("Szum otoczenia rozmówców",null,1,6,dialogueBus);conversation.transform.position=street;
             wood=Clip("Krok na deskach",.23f,(t,n)=>(Osc(t,79)*.34f+Osc(t,119)*.14f+n*.52f)*Mathf.Exp(-t*23)*Envelope(t,.23f)*.25f,1400);
@@ -50,7 +51,8 @@ namespace AreYouSure
                 Loop(fan,Clip("Silnik i strumień powietrza",4,(t,n)=>(Osc(t,24)*.22f+Osc(t,48)*.09f+n*.59f)
                     *(.78f+.16f*Osc(t,4f))*.031f,610),.28f);
             }
-            dial.clip=staticClip;dial.loop=true;
+            // The recorded noise replaces the generated one when the sound library has it.
+            dial.clip=Sounds&&Sounds.radioNoise?Sounds.radioNoise:staticClip;dial.loop=true;
             nextCar=Time.unscaledTime+8.8f;
         }
 
@@ -139,9 +141,10 @@ namespace AreYouSure
         public void Sms(){if(close)close.PlayOneShot(sms,.55f*AYSHud.InterfaceVolume);}
 
         AYSSoundLibrary sounds;
+        public AYSSoundLibrary Sounds=>sounds?sounds:sounds=Resources.Load<AYSSoundLibrary>("Audio/SoundLibrary");
         public void Notification()
         {
-            if(!sounds)sounds=Resources.Load<AYSSoundLibrary>("Audio/SoundLibrary");
+            var sounds=Sounds;
             if(close && sounds && sounds.notification)close.PlayOneShot(sounds.notification,sounds.notificationVolume*AYSHud.InterfaceVolume);
         }
 
@@ -149,14 +152,49 @@ namespace AreYouSure
         {
             RadioVolume=Mathf.Clamp01(strength);
             PlayerPrefs.SetFloat("AYS07.radio",RadioVolume);
-            if(dial)dial.volume=lastStatic*.22f*RadioVolume;
+            if(dial)dial.volume=lastStatic*NoiseLevel*RadioVolume;
+            if(program)program.volume=StationLevel*RadioVolume;
+        }
+
+        float NoiseLevel=>dial&&Sounds&&dial.clip==Sounds.radioNoise?Sounds.radioNoiseVolume:.22f;
+        float StationLevel=>Sounds?Sounds.stationVolume:.8f;
+
+        // What the tuned station plays; at is where the broadcast is now, so tuning in joins it midway, like a live station.
+        public void RadioProgram(AudioClip clip,float at,bool paused)
+        {
+            if(!program)return;
+            if(!clip)
+            {
+                if(program.clip){program.Stop();program.clip=null;}
+                return;
+            }
+            program.volume=StationLevel*RadioVolume;
+            at=Mathf.Repeat(at,clip.length);
+            if(program.clip!=clip)
+            {
+                program.clip=clip;
+                program.time=at;
+                program.Play();
+            }
+            if(paused)
+            {
+                if(program.isPlaying)program.Pause();
+                return;
+            }
+            if(!program.isPlaying)
+            {
+                program.time=at;
+                program.UnPause();
+                if(!program.isPlaying)program.Play();
+            }
+            else if(Mathf.Abs(program.time-at)>1.5f)program.time=at;
         }
 
         public void Tune(float offStation)
         {
             if(!dial)return;
             lastStatic=Mathf.Clamp01(offStation);
-            dial.volume=lastStatic*.22f*RadioVolume;
+            dial.volume=lastStatic*NoiseLevel*RadioVolume;
             if(offStation>.01f && !dial.isPlaying)dial.Play();
             if(offStation<=.01f && dial.isPlaying)dial.Stop();
         }

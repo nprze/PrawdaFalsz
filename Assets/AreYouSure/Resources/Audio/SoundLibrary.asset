@@ -14,3 +14,35 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AreYouSure.AYSSoundLibrary
   notification: {fileID: 8300000, guid: d3d334f5a0122544a81dc51605fb3e74, type: 3}
   notificationVolume: 0.6
+  radioNoise: {fileID: 8300000, guid: 7aeecc062e3a5e14399d821fa4cd0735, type: 3}
+  radioNoiseVolume: 0.45
+  birdStation: {fileID: 8300000, guid: f65ca2317ad6a6f4b9af4c161a358f16, type: 3}
+  musicStation: {fileID: 8300000, guid: 56488125043e2c64ca5e19482a81ce18, type: 3}
+  storyStations:
+  - {fileID: 8300000, guid: eaca52dbec8c1cc45b991055ecd90a6c, type: 3}
+  - {fileID: 8300000, guid: ca948abb9ed6e8c4b955a806b157d501, type: 3}
+  - {fileID: 8300000, guid: eaca52dbec8c1cc45b991055ecd90a6c, type: 3}
+  stationVolume: 0.8
+  broadcast:
+  - {fileID: 8300000, guid: eaca52dbec8c1cc45b991055ecd90a6c, type: 3}
+  - {fileID: 8300000, guid: ca948abb9ed6e8c4b955a806b157d501, type: 3}
+  broadcastTranscript:
+  - "Zapytali\u015Bmy mieszka\u0144c\xF3w miasta, co s\u0105dz\u0105 na ten temat.
+    Okazuje si\u0119, \u017Ce wielu z nich s\u0142ysza\u0142o, \u017Ce nie nale\u017Cy
+    polega\u0107 wy\u0142\u0105cznie na jednym \u017Ar\xF3dle informacji i zawsze
+    warto weryfikowa\u0107 fakty w kilku miejscach.\nJedna z mieszkanek postanowi\u0142a
+    wi\u0119c sama to sprawdzi\u0107! Obejrza\u0142a prognozy pogody w dw\xF3ch r\xF3\u017Cnych
+    stacjach telewizyjnych. Ku jej zaskoczeniu, ka\u017Cda z nich przedstawia\u0142a
+    zupe\u0142nie inn\u0105 map\u0119 pogodow\u0105! Jak to mo\u017Cliwe, \u017Ce
+    dwie stacje pokazuj\u0105 co\u015B innego? Przecie\u017C pogoda jest jedna! Dla
+    niej to wygl\u0105da na czyst\u0105 manipulacj\u0119!"
+  - "Pan Doktor J\xF3zef przygotowa\u0142 raport naukowy, w kt\xF3rym opisa\u0142
+    zjawisko polegaj\u0105ce na tym, \u017Ce ludzie cz\u0119sto nie weryfikuj\u0105
+    \u017Ar\xF3de\u0142 informacji ani ich autor\xF3w, a mimo to ch\u0119tnie wypowiadaj\u0105
+    si\u0119 na tematy, o kt\xF3rych nie maj\u0105 wi\u0119kszego poj\u0119cia.\nPodobnie
+    jest z mapami pogodowymi, kt\xF3re mog\u0105 przedstawia\u0107 r\xF3\u017Cne
+    parametry i odnosi\u0107 si\u0119 do odmiennych danych. Wystarczy jednak dok\u0142adniej
+    przyjrze\u0107 si\u0119 ich legendom, przypisom i opisom, aby zrozumie\u0107,
+    \u017Ce w rzeczywisto\u015Bci przedstawiaj\u0105 te same informacje, jedynie
+    w nieco inny spos\xF3b."
+  broadcastAnnouncement: {fileID: 11400000, guid: 4abf424f120d1dc4893529f6b4a83675, type: 2}
