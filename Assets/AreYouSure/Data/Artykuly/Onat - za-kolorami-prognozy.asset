@@ -15,7 +15,7 @@ MonoBehaviour:
   length: 0
   summary: "Mapy pogodowe powstają z przetworzonych pomiarów. Te same dane można pokazać jako mapę, animację, wykres lub zestaw liczb zależnie od pytania odbiorcy."
   title: "Mapa to nie tylko obraz. Co znajduje się za kolorami prognozy?"
-  address: atlasnieba.com/pogoda/za-kolorami-prognozy
+  address: onat.com/pogoda/za-kolorami-prognozy
   credibility: 1
   preview: "Jak pomiary zamieniają się w kolorowe mapy pogody."
   lead: "Kolorowe obszary na mapach pogodowych mogą wyglądać jak prosta ilustracja, jednak za każdą grafiką stoją tysiące pomiarów i obliczeń."

@@ -20,9 +20,64 @@ MonoBehaviour:
   searchIcon: {fileID: 2800000, guid: 9095810959894c8187c5a270138b22f8, type: 3}
   profileIcon: {fileID: 2800000, guid: 4c9ce1dad316476e91d03e639fc50733, type: 3}
   articles:
-  - {fileID: 11400000, guid: 9843cc717b4f40dcacb6c62535cfee9e, type: 2}
-  - {fileID: 11400000, guid: 5dfda81b1e1849e2aa7b155d9f11c729, type: 2}
-  - {fileID: 11400000, guid: b930e4c4cbba4668907dcee4954deb81, type: 2}
+  - {fileID: 11400000, guid: 4ba6b74d9eb8487da6bbbf39f37871fc, type: 2}
+  - {fileID: 11400000, guid: 15390d27b67c49aa93f77923aa72b4be, type: 2}
+  - {fileID: 11400000, guid: 3933966085544b6b8bea4aefc99d0786, type: 2}
+  homeCardBackground: {fileID: 2800000, guid: 50bbaf0720884992be7d844ac32cb8aa, type: 3}
+  homePromotionFrame: {fileID: 2800000, guid: 863fae72a42342e19cf9d1c388c2891b, type: 3}
+  homePromotionText: "PROMOCJA!!"
+  homeSections:
+  - banner: {fileID: 2800000, guid: 08ffcba0d0c34f688551731bcca13c14, type: 3}
+    sidePromotion: {fileID: 2800000, guid: 9dfd0996c79c4acba0b3c8bb07964bd7, type: 3}
+    sidePromotionText: "KUP TANIEJ!!"
+    featured:
+      image: {fileID: 2800000, guid: 53901eb8bed44c6da10dffe26570a263, type: 3}
+      headline: "Mapa to nie tylko\nobraz. Co znajduje się\nza kolorami prognozy?"
+      article: {fileID: 11400000, guid: 4ba6b74d9eb8487da6bbbf39f37871fc, type: 2}
+    upperTeaser:
+      image: {fileID: 2800000, guid: 90be0173d3624826b777e7db9ea8e74f, type: 3}
+      headline: "67 powoduje uraz kręgosłupa!!"
+      article: {fileID: 0}
+    lowerTeaser:
+      image: {fileID: 2800000, guid: 0573eeced91b443bba34c128461cadf9, type: 3}
+      headline: "Afera o zmiany\nkolorów mapach?"
+      article: {fileID: 11400000, guid: 15390d27b67c49aa93f77923aa72b4be, type: 2}
+  - banner: {fileID: 2800000, guid: 271093a933f0499a9a89948ed069ecea, type: 3}
+    sidePromotion: {fileID: 2800000, guid: a7794669a3b64fbd980a62ae3ed0f94e, type: 3}
+    sidePromotionText: "TYLKO DZISIAJ!!"
+    featured:
+      image: {fileID: 2800000, guid: 9f79d81578ac45a7876a7e7e85905b4d, type: 3}
+      headline: "Deweloperzy sprzedają\nmieszkania kotom!\nZbulwersowani klienci"
+      article: {fileID: 0}
+    upperTeaser:
+      image: {fileID: 2800000, guid: c4b0986391684e6e8a6f422ee04181f4, type: 3}
+      headline: "Nowe przepisy są zaskakujące!!"
+      article: {fileID: 0}
+    lowerTeaser:
+      image: {fileID: 2800000, guid: ae449646e3c443d18564f1a663260393, type: 3}
+      headline: "Brak wspólnych\nzasad dla map\npogodowych."
+      article: {fileID: 11400000, guid: 3933966085544b6b8bea4aefc99d0786, type: 2}
+  articleDesigns:
+  - article: {fileID: 11400000, guid: 3933966085544b6b8bea4aefc99d0786, type: 2}
+    topAd: {fileID: 2800000, guid: 08ffcba0d0c34f688551731bcca13c14, type: 3}
+    sideAd: {fileID: 2800000, guid: 29ce8ee331284646b91ce6fac6d8cabd, type: 3}
+    sideAdText: "50%\ntaniej!!"
+    illustration: {fileID: 2800000, guid: ae449646e3c443d18564f1a663260393, type: 3}
+    author: "Anonim pogodowy"
+    authorBadge: {fileID: 0}
+    publicationDate: "7 listopada 2025"
+    viewCount: "80"
+    likeCount: "4"
+  - article: {fileID: 11400000, guid: 4ba6b74d9eb8487da6bbbf39f37871fc, type: 2}
+    topAd: {fileID: 2800000, guid: 271093a933f0499a9a89948ed069ecea, type: 3}
+    sideAd: {fileID: 2800000, guid: da1a083137b54d1eb045ce1e543f4a0b, type: 3}
+    sideAdText: "KUP JUŻ\nTERAZ!!!"
+    illustration: {fileID: 2800000, guid: 2325d0d190b74a0b85e002980c7d13b6, type: 3}
+    author: "Dr. Janusz K"
+    authorBadge: {fileID: 2800000, guid: e3da9a2bc4d8404b8a77dda146acdfd7, type: 3}
+    publicationDate: "20 listopada 2025"
+    viewCount: "46"
+    likeCount: "30"
   fallbackArticle: {fileID: 11400000, guid: 15390d27b67c49aa93f77923aa72b4be, type: 2}
   category: ""
   author: "Profesor XXX"

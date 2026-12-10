@@ -64,8 +64,8 @@ namespace AreYouSure
                 if (ResearchResultMatches(result,query,showAll)) matchCount++;
 
             float height = rowsY+rowHeight*Mathf.Max(matchCount,1)+95*scale;
-            tab.researchScroll = GUI.BeginScrollView(view,tab.researchScroll,
-                new Rect(0,0,width,Mathf.Max(view.height,height)));
+            tab.researchScroll = BeginPcPageScroll(view,tab.researchScroll,
+                new Rect(0,0,width,Mathf.Max(view.height,height)), PcDomain.ArchiwumNaukiDoliny);
             Text(new Rect(x,115*scale,contentWidth,70*scale),research.resultsHeading,Face.Sans,
                 ReaderSize(Mathf.RoundToInt(50*scale)),Color.black,true);
 
@@ -188,7 +188,7 @@ namespace AreYouSure
                     height += Height(section.body,bodyWidth,Face.Sans,bodySize)+gap;
             }
 
-            var scroll = GUI.BeginScrollView(view,tab.articleScroll,new Rect(0,0,width,Mathf.Max(view.height,height)));
+            var scroll = BeginPcPageScroll(view,tab.articleScroll,new Rect(0,0,width,Mathf.Max(view.height,height)), PcDomain.ArchiwumNaukiDoliny);
             tab.articleScroll = scroll;
             Text(new Rect(x,titleY,titleWidth,titleHeight),publication.title,Face.Sans,titleSize,Color.black,true);
             if (authorHeight > 0)

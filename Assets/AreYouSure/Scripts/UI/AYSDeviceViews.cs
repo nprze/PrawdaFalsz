@@ -7,19 +7,10 @@ namespace AreYouSure
 {
     public sealed partial class AYSHud
     {
-        enum PhonePage { Lock, Home, Notifications, Sms, Feed, Profile, Incoming, Comments }
-        enum PcPage { Desktop, Results, Article, Document, Search, SearchPlaceholder, ResearchArchive, WeatherReport, WikiArticle, NewsArticle, Social, NewsIndex, AtlasIndex, AtlasArticle }
-        PhonePage phonePage;
+        enum PhonePage { Lock, Home, Notifications, Sms, Incoming, TowerStack }
+        enum PcPage { Desktop, Search, SearchPlaceholder, ResearchArchive, WeatherReport, WikiArticle, NewsArticle, Social, NewsIndex, AtlasIndex, AtlasArticle }
         AYSStation deviceOpen;
         Vector2 readerScroll;
-        ref Vector2 ActiveReadingScroll
-        {
-            get
-            {
-                if(game.Station&&game.Station.source==Source.Computer&&ActivePcTab is { } tab)return ref tab.readerScroll;
-                return ref readerScroll;
-            }
-        }
         int fragment, photographed=-1;
         float pageChange;
         bool newspaperZoom;
@@ -31,7 +22,6 @@ namespace AreYouSure
         void ResetView(AYSStation station)
         {
             deviceOpen=station;
-            phonePage=PhonePage.Lock;
             ResetPcBrowser();
             pcSocialOpen=false;
             newspaperZoom=false;
@@ -43,56 +33,12 @@ namespace AreYouSure
             pageChange=Time.unscaledTime;
         }
 
-        // The phone keeps its own view state, so raising it over another device leaves that device's view intact.
-        bool phoneViewOpen;
-        Story enlargedBehindPhone;
-        void SyncPhoneView()
-        {
-            if(game.PhoneOpen==phoneViewOpen)return;
-            phoneViewOpen=game.PhoneOpen;
-            if(phoneViewOpen)
-            {
-                enlargedBehindPhone=enlargedStory;
-                enlargedStory=null;
-                phonePage=PhonePage.Lock;
-                pageChange=Time.unscaledTime;
-            }
-            else
-            {
-                enlargedStory=enlargedBehindPhone;
-                enlargedBehindPhone=null;
-            }
-        }
-
-        // The device in use stays on screen under the raised phone, but it ignores the mouse and keyboard.
-        void DeviceBehindPhone(float w,float h)
-        {
-            var input=Event.current;
-            var eventType=input.type;
-            bool block=eventType!=EventType.Layout&&eventType!=EventType.Repaint;
-            var phoneStory=enlargedStory;
-            enlargedStory=enlargedBehindPhone;
-            if(block)input.type=EventType.Ignore;
-            try { game.AsBehindPhone(()=>ShowDevice(w,h)); }
-            finally
-            {
-                if(block)input.type=eventType;
-                enlargedBehindPhone=enlargedStory;
-                enlargedStory=phoneStory;
-            }
-        }
-
         internal bool DeviceBack()
         {
-            if(!game.Station||deviceOpen!=game.Station&&!game.PhoneOpen)return false;
+            if(!game.Station||deviceOpen!=game.Station)return false;
             if(enlargedStory!=null) { enlargedStory=null; ChangedView(); return true; }
             switch(game.Station.source)
             {
-                case Source.Phone:
-                    if(phonePage==PhonePage.Lock)return false;
-                    GoPhone(phonePage==PhonePage.Profile||phonePage==PhonePage.Comments?PhonePage.Feed:
-                        phonePage==PhonePage.Home?PhonePage.Lock:PhonePage.Home);
-                    return true;
                 case Source.Computer:
                     if(pcSocialOpen)
                     {
@@ -114,16 +60,16 @@ namespace AreYouSure
         void ShowDevice(float w,float h)
         {
             var station=game.Station;
-            if(deviceOpen!=station&&!game.PhoneOpen)ResetView(station);
+            if(deviceOpen!=station)ResetView(station);
             if(enlargedStory!=null)
             {
-                PhotoDetail(w,h);
+                Fill(new Rect(0,0,w,h),WithAlpha(Night,.69f));
+                PhotoDetail(Center(w,h,Mathf.Min(900,w-120),h-86),station.source);
                 return;
             }
             var story=game.Current;
             switch(station.source)
             {
-                case Source.Phone: Phone(w,h,story); break;
                 case Source.Computer: Computer(w,h); break;
                 case Source.Newspaper: Newspaper(w,h,story); break;
                 case Source.Radio: Radio(w,h,story); break;
@@ -136,7 +82,7 @@ namespace AreYouSure
         void ChangedView(bool resetReaderScroll=true)
         {
             pageChange=Time.unscaledTime;
-            if(resetReaderScroll)ActiveReadingScroll=Vector2.zero;
+            if(resetReaderScroll)readerScroll=Vector2.zero;
             game.audioRig?.UiTick();
         }
 
@@ -146,42 +92,36 @@ namespace AreYouSure
             if(visibility>.001f)Fill(r,WithAlpha(Night,.16f*visibility));
         }
 
-        void ReadFragment(Rect r,Story story,int index,Face face,Color color,Color mark)
+        void ReadFragment(Rect r,Story story,int index,Face face,Color color,Color mark,Source source)
         {
             if(story==null || index<0 || index>=story.fragments.Length)return;
-            bool saved=game.Round.Contains(game.Station.source,story,index);
+            bool saved=game.Round.Contains(source,story,index);
             bool above=r.Contains(Event.current.mousePosition);
             if(saved||above)
                 Fill(new Rect(r.x,r.y+2,r.width,r.height-4),WithAlpha(mark,saved?.7f:.34f));
             int font=ReaderSize(16);
             Text(new Rect(r.x+5,r.y+3,r.width-31,r.height-4),story.fragments[index].text,face,font,color);
             if(saved||above)Glyph(saved?Icon.Check:Icon.Save,new Rect(r.xMax-23,r.y+5,16,16),color);
-            if(Hit(r))game.SaveFragment(index);
+            if(Hit(r))game.SaveFragment(index,source,story);
         }
 
-        void Reader(Rect viewport,Story story,Face face,Color text,Color wash,Color rule,bool showTitle=false)
+        void Reader(Rect viewport,Story story,Face face,Color text,Color wash,Color rule,Source source)
         {
             if(story==null)return;
-            float width=viewport.width-16, total=showTitle?Height(story.title,width-10,face,ReaderSize(22),true)+17:4;
+            ref Vector2 scroll=ref (source==Source.Phone?ref phoneScroll:ref readerScroll);
+            float width=viewport.width-16,total=4;
             foreach(var part in story.fragments)
                 total+=part.Visual&&game.quarry?width*.52f+Height(part.text,width-17,face,ReaderSize(13))+32:
                     Height(part.text,width-34,face,ReaderSize(16))+20;
-            ref var scroll=ref ActiveReadingScroll;
             scroll=GUI.BeginScrollView(viewport,scroll,new Rect(0,0,width,Mathf.Max(total+8,viewport.height-2)));
             float y=4;
-            if(showTitle)
-            {
-                float height=Height(story.title,width-10,face,ReaderSize(22),true);
-                Text(new Rect(4,y,width-8,height),story.title,face,ReaderSize(22),text,true);
-                y+=height+11;
-            }
             for(int i=0;i<story.fragments.Length;i++)
             {
                 var part=story.fragments[i];
                 if(part.Visual&&game.quarry)
                 {
                     var photo=new Rect(5,y,width-10,width*.49f);
-                    Photo(photo,story,i,text);
+                    Photo(photo,story,i,text,source);
                     y+=photo.height+5;
                     float caption=Height(part.text,width-14,face,ReaderSize(13));
                     Text(new Rect(6,y,width-14,caption),part.text,face,ReaderSize(13),text);
@@ -189,7 +129,7 @@ namespace AreYouSure
                     continue;
                 }
                 float block=Height(part.text,width-34,face,ReaderSize(16))+11;
-                ReadFragment(new Rect(2,y,width-4,block),story,i,face,text,wash);
+                ReadFragment(new Rect(2,y,width-4,block),story,i,face,text,wash,source);
                 y+=block+9;
                 Fill(new Rect(6,y-5,width-12,1),rule);
             }
@@ -198,38 +138,52 @@ namespace AreYouSure
 
         static int VisualPart(Story story)=>story==null?-1:Array.FindIndex(story.fragments,f=>f.Visual);
 
-        void Photo(Rect art,Story story,int index,Color ink)
+        void Photo(Rect art,Story story,int index,Color ink,Source source)
         {
             GUI.DrawTexture(art,game.quarry,ScaleMode.ScaleAndCrop);
-            if(game.Round.Contains(game.Station.source,story,index))CropMarks(art,new Color(.99f,.87f,.52f));
+            if(game.Round.Contains(source,story,index))CropMarks(art,new Color(.99f,.87f,.52f));
             if(Hit(art))
             {
-                photographed=index;
-                enlargedStory=story;
-                ChangedView();
+                if(source==Source.Phone)
+                {
+                    phonePhotoIndex=index;
+                    phonePhotoStory=story;
+                    game.audioRig?.UiTick();
+                }
+                else
+                {
+                    photographed=index;
+                    enlargedStory=story;
+                    ChangedView();
+                }
             }
             var control=new Rect(art.xMax-37,art.yMax-34,31,28);
             Fill(control,WithAlpha(Night,.83f));
             Glyph(Icon.Expand,new Rect(control.x+7,control.y+5,18,18),Cream);
         }
 
-        void PhotoDetail(float w,float h)
+        void PhotoDetail(Rect area,Source source)
         {
-            var story=enlargedStory;
+            bool onPhone=source==Source.Phone;
+            var story=onPhone?phonePhotoStory:enlargedStory;
+            int index=onPhone?phonePhotoIndex:photographed;
             if(story==null||!game.quarry)return;
-            var area=Center(w,h,Mathf.Min(900,w-120),h-86);
-            Fill(new Rect(0,0,w,h),WithAlpha(Night,.69f));
-            Fill(area,Night);
+
+            Shape(area,Night,onPhone?10:0);
             Text(new Rect(area.x+18,area.y+11,area.width-142,29),"Załącznik • "+story.source,Face.Sans,16,Cream,true);
-            if(QuietButton(new Rect(area.xMax-105,area.y+8,88,31),"Zamknij",Icon.Close,Cream,Petrol))DeviceBack();
-            if(enlargedStory==null)return;
+            if(QuietButton(new Rect(area.xMax-105,area.y+8,88,31),"Zamknij",Icon.Close,Cream,Petrol))
+            {
+                if(onPhone)PhoneBack();
+                else DeviceBack();
+                return;
+            }
             var photo=new Rect(area.x+18,area.y+47,area.width-36,area.height-154);
             GUI.DrawTexture(photo,game.quarry,ScaleMode.ScaleToFit);
-            bool saved=game.Round.Contains(game.Station.source,story,photographed);
+            bool saved=game.Round.Contains(source,story,index);
             if(saved)CropMarks(photo,Brass);
-            Text(new Rect(photo.x,photo.yMax+8,photo.width,38),story.fragments[photographed].text,Face.Sans,ReaderSize(15),Pale);
+            Text(new Rect(photo.x,photo.yMax+8,photo.width,54),story.fragments[index].text,Face.Sans,ReaderSize(15),Pale);
             if(QuietButton(new Rect(photo.x,area.yMax-46,218,35),saved?"Usuń zapisany kadr":"Zapisz kadr",saved?Icon.Check:Icon.Save,Cream,Petrol))
-                game.SaveFragment(photographed);
+                game.SaveFragment(index,source,story);
         }
 
         static void CropMarks(Rect r,Color color)

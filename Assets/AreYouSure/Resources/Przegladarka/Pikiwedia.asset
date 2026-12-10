@@ -42,8 +42,8 @@ MonoBehaviour:
       si\u0119 warunki w atmosferze. Meteorolodzy interpretuj\u0105 te wyniki z uwzgl\u0119dnieniem
       lokalnych obserwacji i warunk\xF3w terenowych [3]."
   illustration: {fileID: 2800000, guid: c636b5931b91b0f4783b3f5c31bc2264, type: 3}
-  illustrationCaption: "Balon z radiosond\u0105"
-  illustrationCredit: Ilustracja wygenerowana
+  illustrationCaption: Start balonu meteorologicznego
+  illustrationCredit: "Mike Coniglio / NOAA NSSL"
   referencesHeading: Przypisy
   references:
   - title: "Obserwacje i przyrz\u0105dy meteorologiczne"

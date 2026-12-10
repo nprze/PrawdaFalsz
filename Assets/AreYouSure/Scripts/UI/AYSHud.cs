@@ -14,6 +14,8 @@ namespace AreYouSure
         readonly Dictionary<(Face,int,Color,bool,TextAnchor,bool),GUIStyle> styles=new();
         Font[] fonts;
         Vector2Int windowedSize;
+        bool devicePointerCaptured;
+        static float HudScale=>Mathf.Min(Screen.width/1280f,Screen.height/720f);
 
         static Color Color32From(byte red,byte green,byte blue)=>new Color32(red,green,blue,255);
         Font LoadFont(string family)=>Font.CreateDynamicFontFromOSFont(family,22);
@@ -40,24 +42,37 @@ namespace AreYouSure
             return result;
         }
 
+        void OnDisable()
+        {
+            StopMediaExposure();
+            ReleasePhoneGame();
+            if(phonePage==PhonePage.TowerStack)ReturnPhoneToLock();
+        }
+
         void OnDestroy()
         {
             SetUiCursor(false);
             ResetPcPageTimes();
+            ResetMediaExposure();
+            ReleasePcScrollbarSkin();
             if(fonts!=null)foreach(var font in fonts)if(font)Destroy(font);
         }
 
         void OnGUI()
         {
-            if(!game || game.Round==null || game.HideGui)return;
+            if(!game || game.Round==null || game.HideGui)
+            {
+                StopMediaExposure();
+                return;
+            }
             ReadUiSettings();
             var transform=GUI.matrix;
-            float scale=Mathf.Min(Screen.width/1280f,Screen.height/720f);
+            float scale=HudScale;
             if(scale<.01f)return;
             float w=Screen.width/scale,h=Screen.height/scale;
             GUI.matrix=Matrix4x4.TRS(Vector3.zero,Quaternion.identity,new Vector3(scale,scale,1));
             SetUiCursor(game.Station && game.Station.source==Source.Computer &&
-                !game.player.Busy && !game.Notebook && !game.Paused);
+                !game.player.Busy && !game.Paused);
             try
             {
                 SearchHud(w,h);
@@ -68,7 +83,7 @@ namespace AreYouSure
         void SearchHud(float w,float h)
         {
             if(!game.Station)deviceOpen=null;
-            SyncPhoneView();
+            var phone=PhoneShell(w,h);
             bool paused=game.Paused, wasEnabled=GUI.enabled;
             var input=Event.current;
             var eventType=input.type;
@@ -79,13 +94,9 @@ namespace AreYouSure
             try
             {
                 RoundHud(w,h);
-                if(game.Notebook)Notebook(w,h);
-                else if(game.Station && (!game.player.Busy || game.PhoneOpen))
-                {
-                    if(game.BehindPhone)DeviceBehindPhone(w,h);
-                    ShowDevice(w,h);
-                }
-                if(!game.PhoneOpen)PhoneAtRest(w,h);
+                if(game.Station && !game.player.Busy)DrawPrimaryDevice(w,h,phone);
+                if(game.PhoneOpen)Phone(phone);
+                else PhoneAtRest(phone);
             }
             finally
             {
@@ -93,6 +104,7 @@ namespace AreYouSure
                 if(blockInput)input.type=eventType;
             }
 
+            ObserveRoundMedia(w,h);
             if(paused)
             {
                 Fill(new Rect(0,0,w,h),WithAlpha(Night,.38f));
@@ -104,6 +116,31 @@ namespace AreYouSure
             {
                 accessOpen=false;
                 EvidenceNotice(w,h);
+            }
+        }
+
+        void DrawPrimaryDevice(float w,float h,Rect phone)
+        {
+            var input=Event.current;
+            var type=input.type;
+            var pointer=input.mousePosition;
+            bool overPhone=game.PhoneOpen&&PhonePointerBounds(phone).Contains(pointer);
+            bool hidePointer=overPhone&&!devicePointerCaptured;
+            bool suppressEvent=hidePointer&&(input.isMouse||type==EventType.ScrollWheel);
+            if(suppressEvent)input.type=EventType.Ignore;
+            if(hidePointer)input.mousePosition=new Vector2(-10000,-10000);
+            try
+            {
+                ShowDevice(w,h);
+                if(type==EventType.MouseDown)
+                    devicePointerCaptured=!overPhone&&GUIUtility.hotControl!=0;
+                if(type==EventType.MouseUp||GUIUtility.hotControl==0)
+                    devicePointerCaptured=false;
+            }
+            finally
+            {
+                if(suppressEvent)input.type=type;
+                if(hidePointer)input.mousePosition=pointer;
             }
         }
 

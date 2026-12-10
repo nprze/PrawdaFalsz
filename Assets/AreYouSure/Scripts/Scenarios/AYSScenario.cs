@@ -16,7 +16,7 @@ namespace AreYouSure
     [Serializable] public sealed class Story
     {
         public string id, title, source, date;
-        public AYSPublicationCredibility credibility;
+        public AYSMaterialClassification credibility;
         public AYSArticleLength length;
         public string summary;
         public Source[] compatible;

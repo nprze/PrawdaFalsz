@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace AreYouSure
 {
@@ -9,60 +10,129 @@ namespace AreYouSure
         static readonly Color PhoneWhite=new(.953f,.963f,.969f), PhoneInk=new(.085f,.134f,.174f);
         static readonly Color PhoneBlue=new(.122f,.335f,.447f), PhoneMuted=new(.29f,.36f,.42f);
         static readonly Color PhoneLine=new(.13f,.24f,.31f,.16f), PhoneMark=new(.98f,.80f,.37f);
-        static readonly string[] PhoneNames={"Wiadomości","Krąg","Połączenia","Powiadomienia"};
-        static readonly Icon[] PhoneIcons={Icon.Mail,Icon.Feed,Icon.Phone,Icon.Bell};
+        static readonly string[] PhoneNames={"Wiadomości","Tower Stack","Połączenia","Powiadomienia"};
+        static readonly Icon[] PhoneIcons={Icon.Mail,Icon.Stack,Icon.Phone,Icon.Bell};
         static readonly Color[] AppColors={new(.147f,.305f,.38f),new(.25f,.31f,.43f),new(.19f,.34f,.32f),new(.32f,.28f,.36f)};
         readonly bool[] phoneSeen=new bool[3];
         readonly HashSet<string> replied=new();
         internal bool HasSentReply=>replied.Count>0;
-        ScenarioRound phoneRound;
+        PhonePage phonePage;
+        Vector2 phoneScroll;
+        Story phonePhotoStory;
+        int phonePhotoIndex;
         bool incomingConnected;
-        float sendTime;
+        float sendTime,phonePageChange;
         float phoneRaise;
         int phoneRaiseFrame=-1;
         const float PhonePeek=112;
 
+        internal void ResetPhoneView()
+        {
+            phonePage=PhonePage.Lock;
+            phonePhotoStory=null;
+            phoneScroll=Vector2.zero;
+            Array.Clear(phoneSeen,0,phoneSeen.Length);
+            replied.Clear();
+            incomingConnected=false;
+            ReleasePhoneGame();
+        }
+
+        internal bool PhoneBack()
+        {
+            if(phonePhotoStory!=null)
+            {
+                phonePhotoStory=null;
+                game.audioRig?.UiTick();
+                return true;
+            }
+            if(phonePage==PhonePage.Lock)return false;
+            GoPhone(phonePage==PhonePage.Home?PhonePage.Lock:PhonePage.Home);
+            return true;
+        }
+
         void GoPhone(PhonePage page)
         {
             phonePage=page;
-            ChangedView();
+            phonePageChange=Time.unscaledTime;
+            phoneScroll=Vector2.zero;
+            phonePhotoStory=null;
+            game.audioRig?.UiTick();
         }
 
         void OpenPhoneApp(int id)
         {
-            if(id==3) { GoPhone(PhonePage.Notifications); return; }
-            phoneSeen[id]=true;
-            game.SelectChannel(id);
-            incomingConnected=false;
-            GoPhone(id==0?PhonePage.Sms:id==1?PhonePage.Feed:PhonePage.Incoming);
+            switch(id)
+            {
+                case 0:
+                    OpenPhoneMessage(game.PhoneChannel==1?1:0);
+                    break;
+                case 1:
+                    StartPhoneGame();
+                    GoPhone(PhonePage.TowerStack);
+                    break;
+                case 2:
+                    phoneSeen[2]=true;
+                    game.SelectPhoneChannel(2);
+                    incomingConnected=false;
+                    GoPhone(PhonePage.Incoming);
+                    break;
+                case 3:
+                    GoPhone(PhonePage.Notifications);
+                    break;
+            }
         }
 
-        void Phone(float w,float h,Story story)
+        void OpenPhoneMessage(int channel)
         {
-            if(phoneRound!=game.Round)
-            {
-                phoneRound=game.Round;
-                Array.Clear(phoneSeen,0,phoneSeen.Length);
-                replied.Clear();
-                incomingConnected=false;
-            }
-            var shell=PhoneShell(w,h);
+            phoneSeen[channel]=true;
+            game.SelectPhoneChannel(channel);
+            GoPhone(PhonePage.Sms);
+        }
+
+        internal void ReturnPhoneToLock()
+        {
+            phonePage=PhonePage.Lock;
+            phonePhotoStory=null;
+            phoneScroll=Vector2.zero;
+        }
+
+        static Rect PhonePointerBounds(Rect shell)
+            =>Rect.MinMaxRect(shell.x,shell.y,shell.xMax+47,shell.yMax+7);
+
+        internal bool PhoneCoversPointer()
+        {
+            if(Mouse.current==null || HudScale<.01f)return false;
+            var pointer=Mouse.current.position.ReadValue();
+            pointer.y=Screen.height-pointer.y;
+            return PhonePointerBounds(PhoneShell(Screen.width/HudScale,Screen.height/HudScale)).Contains(pointer/HudScale);
+        }
+
+        void Phone(Rect shell)
+        {
+            var input=Event.current;
+            if(input.type==EventType.MouseDown&&PhonePointerBounds(shell).Contains(input.mousePosition))
+                GUIUtility.keyboardControl=0;
+
             var display=new Rect(shell.x+7,shell.y+7,shell.width-14,shell.height-14);
             bool system=phonePage is PhonePage.Lock or PhonePage.Home or PhonePage.Notifications||
                         phonePage==PhonePage.Incoming&&!incomingConnected;
             var ui=PhoneFrame(shell,display,system);
-            if(QuietButton(new Rect(shell.xMax+8,shell.y+3,37,35),"",Icon.Close,Cream,Petrol))game.ExitStation();
+            if(QuietButton(new Rect(shell.xMax+8,shell.y+3,37,35),"",Icon.Close,Cream,Petrol))
+            {
+                game.ClosePhone();
+                return;
+            }
 
-            switch(phonePage)
+            if(phonePhotoStory!=null)
+                PhotoDetail(new Rect(display.x+4,display.y+34,display.width-8,display.height-83),Source.Phone);
+            else switch(phonePage)
             {
                 case PhonePage.Lock: PhoneLock(display); break;
                 case PhonePage.Home: PhoneHome(display); break;
                 case PhonePage.Notifications: PhoneNotifications(display); break;
-                case PhonePage.Sms: PhoneSms(display,story); break;
-                case PhonePage.Feed: PhoneFeed(display,story,false); break;
-                case PhonePage.Profile: PhoneProfile(display,story); break;
-                case PhonePage.Comments: PhoneFeed(display,story,true); break;
-                case PhonePage.Incoming: PhoneIncoming(display,story); break;
+                case PhonePage.Sms: PhoneSms(display,game.PhoneStory); break;
+                case PhonePage.Incoming: PhoneIncoming(display,game.PhoneStory); break;
+                case PhonePage.TowerStack: PhoneTowerStack(display); break;
             }
 
             if(phonePage!=PhonePage.Lock)
@@ -70,11 +140,14 @@ namespace AreYouSure
                 var back=new Rect(display.x+17,display.yMax-40,41,31);
                 var home=new Rect(display.center.x-37,display.yMax-40,74,31);
                 Color hover=WithAlpha(system?Cream:PhoneBlue,.17f);
-                if(QuietButton(back,"",Icon.Back,ui,hover))DeviceBack();
+                if(QuietButton(back,"",Icon.Back,ui,hover))PhoneBack();
                 if(QuietButton(home,"",Icon.Home,ui,hover,phonePage!=PhonePage.Home))GoPhone(PhonePage.Home);
                 Shape(new Rect(display.center.x-32,display.yMax-7,64,3),WithAlpha(ui,.47f),1.5f);
             }
-            StageEntrance(new Rect(display.x+5,display.y+33,display.width-10,display.height-80));
+
+            float fade=1-Mathf.SmoothStep(0,1,(Time.unscaledTime-phonePageChange)/.15f);
+            if(fade>.001f)
+                Fill(new Rect(display.x+5,display.y+33,display.width-10,display.height-80),WithAlpha(Night,.16f*fade));
         }
 
         // Raise amount eased towards 1 while the phone is in use and towards 0 when it is put away.
@@ -112,14 +185,12 @@ namespace AreYouSure
         }
 
         // The edge of the phone stays visible in the lower right corner while it is not in use.
-        void PhoneAtRest(float w,float h)
+        void PhoneAtRest(Rect shell)
         {
-            var shell=PhoneShell(w,h);
-            if(shell.y>=h)return;
             var display=new Rect(shell.x+7,shell.y+7,shell.width-14,shell.height-14);
             PhoneFrame(shell,display,true);
             Text(new Rect(display.x,display.y+34,display.width,40),"18:53",Face.System,30,Cream,true,TextAnchor.MiddleCenter);
-            if(showHints&&phoneRaise<.01f)Key(new Rect(shell.x-34,h-PhonePeek+12,25,22),"Q",Cream);
+            if(showHints&&phoneRaise<.01f)Key(new Rect(shell.x-34,shell.y+12,25,22),"Q",Cream);
         }
 
         void PhoneLock(Rect r)
@@ -130,7 +201,7 @@ namespace AreYouSure
             Shape(panel,new Color(.08f,.116f,.159f,.83f),8);
             Glyph(Icon.Bell,new Rect(panel.x+13,panel.y+19,24,24),Cream);
             Text(new Rect(panel.x+49,panel.y+12,panel.width-57,21),"Powiadomienia",Face.System,17,Cream,true);
-            Text(new Rect(panel.x+49,panel.y+35,panel.width-57,21),"Wiadomości, Krąg i połączenia",Face.System,13,Pale);
+            Text(new Rect(panel.x+49,panel.y+35,panel.width-57,21),"Wiadomości i połączenia",Face.System,13,Pale);
             if(Hit(panel))GoPhone(PhonePage.Notifications);
             var unlock=new Rect(r.center.x-82,r.yMax-89,164,43);
             Shape(unlock,WithAlpha(PhoneInk,.78f),8);
@@ -150,7 +221,7 @@ namespace AreYouSure
                 Shape(tile,cell.Contains(Event.current.mousePosition)?Color.Lerp(AppColors[i],Cream,.15f):AppColors[i],10);
                 Glyph(PhoneIcons[i],new Rect(tile.x+10,tile.y+10,26,26),Cream);
                 Text(new Rect(cell.x,cell.y+51,width,20),PhoneNames[i],Face.System,14,Cream,true,TextAnchor.MiddleCenter);
-                if(i<3&&!phoneSeen[i])Shape(new Rect(tile.xMax-10,tile.y+3,7,7),new Color(.96f,.71f,.4f),3.5f);
+                if((i==0&&(!phoneSeen[0]||!phoneSeen[1]))||(i==2&&!phoneSeen[2]))Shape(new Rect(tile.xMax-10,tile.y+3,7,7),new Color(.96f,.71f,.4f),3.5f);
                 if(Hit(cell))OpenPhoneApp(i);
             }
         }
@@ -163,11 +234,16 @@ namespace AreYouSure
                 var line=new Rect(r.x+18,r.y+132+i*86,r.width-36,72);
                 var entry=game.Round.Get(Source.Phone,i);
                 Shape(line,line.Contains(Event.current.mousePosition)?new Color(.22f,.30f,.39f,.94f):new Color(.10f,.16f,.23f,.90f),7);
-                Glyph(PhoneIcons[i],new Rect(line.x+13,line.y+16,24,24),Cream);
-                Text(new Rect(line.x+50,line.y+9,line.width-70,19),PhoneNames[i],Face.System,14,Cream,true);
+                bool call=i==2;
+                Glyph(call?Icon.Phone:Icon.Mail,new Rect(line.x+13,line.y+16,24,24),Cream);
+                Text(new Rect(line.x+50,line.y+9,line.width-70,19),call?"Połączenie":"Wiadomość",Face.System,14,Cream,true);
                 Text(new Rect(line.x+50,line.y+32,line.width-69,33),entry.title,Face.System,ReaderSize(13),Pale);
                 Glyph(Icon.Forward,new Rect(line.xMax-23,line.center.y-7,13,13),Pale);
-                if(Hit(line))OpenPhoneApp(i);
+                if(Hit(line))
+                {
+                    if(call)OpenPhoneApp(2);
+                    else OpenPhoneMessage(i);
+                }
             }
         }
 
@@ -186,13 +262,23 @@ namespace AreYouSure
             var contact=Byline(story);
             PhoneHeader(r,"Wiadomości",contact.author.Length>0?contact.author:contact.publisher,Icon.Person);
             if(story==null)return;
-            float yStart=r.y+137, localWidth=r.width-46;
-            var view=new Rect(r.x+12,yStart,r.width-24,r.height-236);
+            float tabWidth=(r.width-46)*.5f;
+            for(int i=0;i<2;i++)
+            {
+                var tab=new Rect(r.x+20+i*(tabWidth+6),r.y+131,tabWidth,26);
+                if(QuietButton(tab,$"Wiadomość {i+1}",Icon.Mail,PhoneBlue,WithAlpha(PhoneBlue,.12f),true,game.PhoneChannel==i))
+                {
+                    OpenPhoneMessage(i);
+                    return;
+                }
+            }
+            float localWidth=r.width-46;
+            var view=new Rect(r.x+12,r.y+165,r.width-24,r.height-264);
             float count=65;
             foreach(var part in story.fragments)
                 count+=part.Visual&&game.quarry?126:Height(part.text,localWidth-52,Face.System,ReaderSize(15))+32;
             bool sent=replied.Contains(story.id);
-            readerScroll=GUI.BeginScrollView(view,readerScroll,new Rect(0,0,r.width-39,Mathf.Max(count+36,view.height-2)));
+            phoneScroll=GUI.BeginScrollView(view,phoneScroll,new Rect(0,0,r.width-39,Mathf.Max(count+36,view.height-2)));
             Text(new Rect(6,5,localWidth-4,24),story.date,Face.System,13,PhoneMuted,false,TextAnchor.MiddleCenter);
             float y=35;
             for(int i=0;i<story.fragments.Length;i++)
@@ -200,7 +286,7 @@ namespace AreYouSure
                 var part=story.fragments[i];
                 if(part.Visual&&game.quarry)
                 {
-                    Photo(new Rect(9,y,localWidth-51,111),story,i,PhoneInk); y+=122;
+                    Photo(new Rect(9,y,localWidth-51,111),story,i,PhoneInk,Source.Phone); y+=122;
                     continue;
                 }
                 float height=Height(part.text,localWidth-59,Face.System,ReaderSize(15))+25;
@@ -209,7 +295,7 @@ namespace AreYouSure
                 Shape(bubble,selected?new Color(.98f,.90f,.63f):bubble.Contains(Event.current.mousePosition)?new Color(.87f,.92f,.944f):new Color(.90f,.93f,.945f),10);
                 Text(new Rect(bubble.x+12,bubble.y+9,bubble.width-33,bubble.height-12),part.text,Face.System,ReaderSize(15),PhoneInk);
                 if(selected)Glyph(Icon.Check,new Rect(bubble.xMax-17,bubble.yMax-18,12,12),PhoneBlue);
-                if(Hit(bubble))game.SaveFragment(i);
+                if(Hit(bubble))game.SaveFragment(i,Source.Phone,story);
                 y+=height+9;
             }
             if(sent)
@@ -224,66 +310,9 @@ namespace AreYouSure
             {
                 replied.Add(story.id);
                 sendTime=Time.unscaledTime;
-                readerScroll.y=10000;
+                phoneScroll.y=10000;
                 game.audioRig?.UiTick();
             }
-        }
-
-        void PhoneFeed(Rect r,Story story,bool comments)
-        {
-            if(story==null)return;
-            var who=Byline(story);
-            PhoneHeader(r,comments?"Komentarze":"krąg.",comments?"Rozmowa pod publikacją":"Publikacje i rozmowy",comments?Icon.Comments:Icon.Feed);
-            if(comments)
-            {
-                int idx=Array.FindIndex(story.fragments,f=>f.text.StartsWith("Komentarz",StringComparison.OrdinalIgnoreCase));
-                Text(new Rect(r.x+22,r.y+137,r.width-44,44),story.title,Face.System,ReaderSize(16),PhoneInk,true);
-                if(idx>=0)
-                {
-                    Shape(new Rect(r.x+21,r.y+198,r.width-42,109),new Color(.89f,.925f,.947f),8);
-                    Text(new Rect(r.x+31,r.y+206,r.width-64,21),"Wątek publiczny",Face.System,13,PhoneMuted,true);
-                    ReadFragment(new Rect(r.x+28,r.y+234,r.width-56,60),story,idx,Face.System,PhoneInk,PhoneMark);
-                }
-                else Text(new Rect(r.x+22,r.y+203,r.width-44,54),"Pod tą publikacją nie ma komentarzy.",Face.System,ReaderSize(16),PhoneMuted);
-                return;
-            }
-
-            var author=new Rect(r.x+17,r.y+131,r.width-34,39);
-            if(QuietButton(author,who.author.Length>0?who.author:who.publisher,Icon.Person,PhoneBlue,WithAlpha(PhoneBlue,.10f)))
-                GoPhone(PhonePage.Profile);
-            Text(new Rect(r.x+24,r.y+171,r.width-48,25),story.date,Face.System,13,PhoneMuted);
-            Reader(new Rect(r.x+15,r.y+202,r.width-29,r.height-331),story,Face.System,PhoneInk,PhoneMark,PhoneLine,true);
-            Rule(r.x+19,r.yMax-124,r.width-38,PhoneLine);
-            var pages=new Rect(r.x+22,r.yMax-121,r.width-44,29);
-            if(QuietButton(new Rect(pages.x,pages.y,31,28),"",Icon.Back,PhoneBlue,WithAlpha(PhoneBlue,.12f),game.Channel>0))
-            {
-                game.SelectChannel(game.Channel-1);ChangedView();
-            }
-            Text(pages,$"Publikacja {game.Channel+1} z 3",Face.System,13,PhoneMuted,false,TextAnchor.MiddleCenter);
-            if(QuietButton(new Rect(pages.xMax-31,pages.y,31,28),"",Icon.Forward,PhoneBlue,WithAlpha(PhoneBlue,.12f),game.Channel<2))
-            {
-                game.SelectChannel(game.Channel+1);ChangedView();
-            }
-            int replies=Array.Exists(story.fragments,f=>f.text.StartsWith("Komentarz",StringComparison.OrdinalIgnoreCase))?1:0;
-            if(QuietButton(new Rect(r.x+20,r.yMax-84,r.width-40,31),$"Komentarze ({replies})",Icon.Comments,PhoneBlue,WithAlpha(PhoneBlue,.10f)))
-                GoPhone(PhonePage.Comments);
-        }
-
-        void PhoneProfile(Rect r,Story story)
-        {
-            if(story==null)return;
-            var who=Byline(story);
-            PhoneHeader(r,"Profil","Krąg",Icon.Person);
-            Fill(new Rect(r.x+13,r.y+136,r.width-26,74),new Color(.14f,.29f,.36f));
-            Shape(new Rect(r.x+24,r.y+176,66,66),PhoneWhite,33);
-            Shape(new Rect(r.x+28,r.y+180,58,58),new Color(.81f,.89f,.91f),29);
-            Glyph(Icon.Person,new Rect(r.x+42,r.y+194,30,30),PhoneBlue);
-            var name=who.author.Length>0?who.author:who.publisher;
-            Text(new Rect(r.x+23,r.y+252,r.width-46,49),name,Face.System,ReaderSize(22),PhoneInk,true);
-            Text(new Rect(r.x+23,r.y+305,r.width-46,50),who.author.Length>0?who.publisher:"Nazwa wyświetlana przy publikacji",Face.System,ReaderSize(15),PhoneMuted);
-            Rule(r.x+23,r.y+367,r.width-46,PhoneLine);
-            Text(new Rect(r.x+23,r.y+382,r.width-46,24),"Publikacja w tej rozmowie",Face.System,14,PhoneInk,true);
-            if(QuietButton(new Rect(r.x+17,r.y+421,r.width-34,36),"Wróć do publikacji",Icon.Feed,PhoneBlue,WithAlpha(PhoneBlue,.12f)))GoPhone(PhonePage.Feed);
         }
 
         void PhoneIncoming(Rect r,Story story)
@@ -293,7 +322,7 @@ namespace AreYouSure
             {
                 PhoneHeader(r,"Połączenie",story.source,Icon.Phone);
                 Text(new Rect(r.x+23,r.y+143,r.width-46,23),"Zapis wypowiedzi",Face.System,14,PhoneMuted,true);
-                Reader(new Rect(r.x+19,r.y+174,r.width-33,r.height-228),story,Face.System,PhoneInk,PhoneMark,PhoneLine);
+                Reader(new Rect(r.x+19,r.y+174,r.width-33,r.height-228),story,Face.System,PhoneInk,PhoneMark,PhoneLine,Source.Phone);
                 return;
             }
             Shape(new Rect(r.center.x-38,r.y+97,76,76),new Color(.13f,.26f,.36f,.91f),38);
@@ -306,7 +335,7 @@ namespace AreYouSure
             if(QuietButton(answer,"Odbierz",Icon.Phone,Cream,new Color(.18f,.43f,.38f)))
             {
                 incomingConnected=true;
-                ChangedView();
+                game.audioRig?.UiTick();
             }
             if(QuietButton(new Rect(r.center.x-68,y+54,136,35),"Odrzuć",Icon.Close,Cream,WithAlpha(Cream,.16f)))GoPhone(PhonePage.Home);
         }

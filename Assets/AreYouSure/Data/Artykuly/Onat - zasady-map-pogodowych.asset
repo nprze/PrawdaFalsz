@@ -15,7 +15,7 @@ MonoBehaviour:
   length: 0
   summary: "Tekst łączy brak wspólnej palety z pełną dowolnością przedstawiania danych. Znaczenie kolorów opisują legendy poszczególnych map."
   title: "Brak wspólnych zasad dla map pogodowych. Media mają pełną dowolność"
-  address: atlasnieba.com/pogoda/zasady-map-pogodowych
+  address: onat.com/pogoda/zasady-map-pogodowych
   credibility: 2
   preview: "Różne skale utrudniają porównywanie prognoz."
   lead: "W przeciwieństwie do wielu innych dziedzin, prognozy pogody nie posiadają jednego obowiązkowego systemu kolorów używanego przez wszystkie media."

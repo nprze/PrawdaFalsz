@@ -6,12 +6,12 @@ namespace AreYouSure
 {
     public sealed partial class AYSHud
     {
-        internal enum Icon { Close, Back, Forward, Home, Mail, Feed, Phone, Bell, Archive, Paper, Tv, Radio, Globe, Photo, Check, Save, Expand, Person, Comments, Share, Heart, Arrow, Volume, Search, Minus, Pause, Plus, TabClose }
+        internal enum Icon { Close, Back, Forward, Home, Mail, Feed, Phone, Bell, Archive, Paper, Tv, Radio, Globe, Photo, Check, Save, Expand, Person, Comments, Share, Heart, Arrow, Volume, Search, Minus, Pause, Plus, TabClose, NavigateBack, NavigateForward, Stack }
         static float typeScale=1,markerStrength=.8f,interfaceVolume=.72f;
         static bool showHints=true,loadedUi;
         readonly RaycastHit[] visibilityHits=new RaycastHit[32];
         readonly float[] markerFade=new float[6];
-        static readonly Texture2D[] glyphs=new Texture2D[(int)Icon.TabClose+1];
+        static readonly Texture2D[] glyphs=new Texture2D[(int)Icon.Stack+1];
         int markerFrame=-1;
         Texture2D phoneBackdrop,cursorTexture;
         bool usingPcCursor;
@@ -113,10 +113,16 @@ namespace AreYouSure
                 =>StrokeLine(new Vector2(x,y),new Vector2(x,y),diameter*.5f);
             switch(icon)
             {
+                case Icon.Stack:
+                    Box(.14f,.65f,.72f,.16f);Box(.23f,.40f,.54f,.15f);Box(.36f,.15f,.46f,.15f);break;
                 case Icon.Pause:L(.39f,.21f,.39f,.80f);L(.62f,.22f,.62f,.78f);break;
                 case Icon.Close:L(.24f,.24f,.76f,.76f);L(.76f,.24f,.24f,.76f);break;
                 case Icon.Back:L(.69f,.18f,.30f,.5f);L(.30f,.5f,.69f,.82f);break;
                 case Icon.Forward:L(.31f,.18f,.70f,.5f);L(.70f,.5f,.31f,.82f);break;
+                case Icon.NavigateBack:
+                    L(.17f,.50f,.84f,.50f);L(.17f,.50f,.47f,.20f);L(.17f,.50f,.47f,.80f);break;
+                case Icon.NavigateForward:
+                    L(.16f,.50f,.83f,.50f);L(.83f,.50f,.53f,.20f);L(.83f,.50f,.53f,.80f);break;
                 case Icon.Arrow:L(.16f,.34f,.50f,.67f);L(.50f,.67f,.84f,.34f);break;
                 case Icon.Home:L(.13f,.46f,.50f,.16f);L(.50f,.16f,.87f,.46f);L(.24f,.41f,.24f,.82f);L(.24f,.82f,.76f,.82f);L(.76f,.82f,.76f,.41f);break;
                 case Icon.Mail:Box(.10f,.22f,.80f,.58f);L(.13f,.26f,.50f,.57f);L(.50f,.57f,.87f,.26f);break;
@@ -216,7 +222,6 @@ namespace AreYouSure
             }
             switch(source)
             {
-                case Source.Phone: keys=new[]{"LPM","Scroll","Esc"};labels=new[]{"Otwórz / zaznacz","Przewiń","Wróć"};break;
                 case Source.Computer when PcBrowserVisible:
                     keys=new[]{browser.clickKey,browser.scrollKey};
                     labels=new[]{pcPage==PcPage.Search?browser.openResultHint:browser.openItemHint,browser.scrollHint};break;

@@ -15,6 +15,11 @@ namespace AreYouSure
             var site = BrowserContent.news;
             Fill(view, Color.white);
             if (!site) return;
+            if (site.homeSections.Length > 0)
+            {
+                PcOnatHomepage(view, site);
+                return;
+            }
 
             var tab = ActivePcTab;
             float width = view.width - 17;
@@ -27,8 +32,8 @@ namespace AreYouSure
                 y += Height(article.title, columnWidth - 60, Face.Sans, titleSize, true)
                     + Height(article.lead, columnWidth - 60, Face.Sans, leadSize) + 35;
 
-            tab.newsIndexScroll = GUI.BeginScrollView(view, tab.newsIndexScroll,
-                new Rect(0, 0, width, Mathf.Max(view.height, y + 16)));
+            tab.newsIndexScroll = BeginPcPageScroll(view, tab.newsIndexScroll,
+                new Rect(0, 0, width, Mathf.Max(view.height, y + 16)), PcDomain.Onat);
             PcNewsMasthead(width, site);
             AYSBrowserArticle opened = null;
             y = top;
@@ -54,6 +59,110 @@ namespace AreYouSure
             if (opened != null) GoPc(PcPage.NewsArticle, game.Channel, article:opened);
         }
 
+        void PcOnatHomepage(Rect view, AYSKronikaContent site)
+        {
+            const float designWidth = 1920, minimumSectionHeight = 950, sectionBottomMargin = 48;
+            const float featuredTitleWidth = 650, featuredTitleOffset = 370, featuredBottomPadding = 28;
+            const float teaserWidth = 330, teaserTitleOffset = 164, teaserGap = 16;
+            float width = view.width - 17;
+            float scale = Mathf.Min(width / designWidth, 1);
+            float left = (width - designWidth * scale) * .5f;
+            float mastheadHeight = NewsHeaderHeight * Mathf.Min(width / NewsDesignWidth, 1);
+            int featuredFontSize = ReaderSize(Mathf.RoundToInt(51 * scale));
+            int teaserFontSize = ReaderSize(Mathf.RoundToInt(38 * scale));
+            var heights = new (float featured, float upper, float lower, float section)[site.homeSections.Length];
+
+            float totalHeight = mastheadHeight + sectionBottomMargin * scale;
+            for (int i = 0; i < heights.Length; i++)
+            {
+                var section = site.homeSections[i];
+                float rowY = i % 2 == 1 ? 276 : 240;
+                float teasersY = i % 2 == 1 ? rowY : rowY + 37;
+                float featured = Mathf.Max(616, featuredTitleOffset + featuredBottomPadding
+                    + Height(OnatHeadline(section.featured), featuredTitleWidth * scale, Face.Sans, featuredFontSize, true) / scale);
+                float upper = Mathf.Max(259, teaserTitleOffset
+                    + Height(OnatHeadline(section.upperTeaser), teaserWidth * scale, Face.Sans, teaserFontSize) / scale);
+                float lower = Mathf.Max(298, teaserTitleOffset
+                    + Height(OnatHeadline(section.lowerTeaser), teaserWidth * scale, Face.Sans, teaserFontSize) / scale);
+                float bottom = Mathf.Max(rowY + featured, teasersY + upper + teaserGap + lower);
+                float sectionHeight = Mathf.Max(minimumSectionHeight, bottom + sectionBottomMargin);
+                heights[i] = (featured, upper, lower, sectionHeight);
+                totalHeight += sectionHeight * scale;
+            }
+
+            var tab = ActivePcTab;
+            tab.newsIndexScroll = BeginPcPageScroll(view, tab.newsIndexScroll,
+                new Rect(0, 0, width, Mathf.Max(view.height, totalHeight)), PcDomain.Onat);
+            PcNewsMasthead(width, site);
+
+            AYSBrowserArticle opened = null;
+            float top = mastheadHeight;
+            for (int i = 0; i < site.homeSections.Length; i++)
+            {
+                var section = site.homeSections[i];
+                var (featuredHeight, upperHeight, lowerHeight, sectionHeight) = heights[i];
+                Rect At(float x, float y, float w, float h) => new(left + x * scale, top + y * scale, w * scale, h * scale);
+                bool mirror = i % 2 == 1;
+                float featuredX = mirror ? 1101 : 108;
+                float teaserX = mirror ? 659 : 899;
+                float rowY = mirror ? 276 : 240;
+
+                DrawNewsTexture(At(108, 44, 1644, 112), section.banner);
+                OnatPromotionBadge(At(mirror ? 1317 : 61, mirror ? 24 : 116, 495, 80),
+                    site.homePromotionFrame, site.homePromotionText, scale);
+                DrawNewsTexture(mirror ? At(96, rowY, 507, 639) : At(1339, rowY, 474, 598), section.sidePromotion);
+                OnatPromotionBadge(mirror ? At(46, rowY + 28, 495, 80) : At(1375, rowY + 493, 520, 84),
+                    site.homePromotionFrame, section.sidePromotionText, scale);
+
+                var featured = OnatHomeCard(i * 3, section.featured, At(featuredX, rowY, 712, featuredHeight),
+                    At(featuredX + 18, rowY + 42, 676, 299),
+                    At(featuredX + 31, rowY + featuredTitleOffset, featuredTitleWidth, featuredHeight - featuredTitleOffset - featuredBottomPadding),
+                    site.homeCardBackground, featuredFontSize, scale);
+
+                float teasersY = rowY + (mirror ? 0 : 37);
+                float lowerY = teasersY + upperHeight + teaserGap;
+                var upper = OnatHomeCard(i * 3 + 1, section.upperTeaser, At(teaserX, teasersY, teaserWidth, upperHeight),
+                    At(teaserX, teasersY, teaserWidth, 154),
+                    At(teaserX, teasersY + teaserTitleOffset, teaserWidth, upperHeight - teaserTitleOffset), null, teaserFontSize, scale);
+                var lower = OnatHomeCard(i * 3 + 2, section.lowerTeaser, At(teaserX, lowerY, teaserWidth, lowerHeight),
+                    At(teaserX, lowerY, teaserWidth, 154),
+                    At(teaserX, lowerY + teaserTitleOffset, teaserWidth, lowerHeight - teaserTitleOffset), null, teaserFontSize, scale);
+                opened = featured ?? upper ?? lower ?? opened;
+                top += sectionHeight * scale;
+            }
+
+            GUI.EndScrollView();
+            if (opened) GoPc(PcPage.NewsArticle, game.Channel, article:opened);
+        }
+
+        static string OnatHeadline(AYSOnatHomeCard card) =>
+            string.IsNullOrWhiteSpace(card?.headline) ? card?.article?.Title : card.headline;
+
+        void OnatPromotionBadge(Rect rect, Texture2D frame, string caption, float scale)
+        {
+            DrawNewsTexture(rect, frame);
+            Text(rect, caption, Face.Sans, Mathf.RoundToInt(44 * scale), Color.black, true, TextAnchor.MiddleCenter);
+        }
+
+        AYSBrowserArticle OnatHomeCard(int hoverId, AYSOnatHomeCard card, Rect area, Rect picture, Rect caption,
+            Texture2D background, int fontSize, float scale)
+        {
+            if (card == null) return null;
+            float hover = card.article ? PcHover(hoverId, area, 8f) : 0;
+            DrawNewsTexture(area, background);
+            if (hover > 0)
+                Shape(area, WithAlpha(background ? Color.white : KronikaMasthead, hover * .08f), 18 * scale);
+            if (card.image)
+            {
+                GUI.DrawTexture(picture, card.image, ScaleMode.ScaleAndCrop);
+                if (hover > 0) Stroke(picture, WithAlpha(KronikaMasthead, hover), Mathf.Max(1, 2 * scale));
+            }
+
+            Color color = background ? Color.white : Color.Lerp(Color.black, KronikaMasthead, hover);
+            Text(caption, OnatHeadline(card), Face.Sans, fontSize, color, background);
+            return card.article && Hit(area) ? card.article : null;
+        }
+
         void PcNewsPage(Rect view)
         {
             var article = BrowserContent.news;
@@ -64,6 +173,13 @@ namespace AreYouSure
             var selected = tab.article;
             var publication = selected ? selected : article.fallbackArticle;
             if (!publication) return;
+            var design = System.Array.Find(article.articleDesigns, item => item != null && item.article == publication);
+            var topAd = design?.topAd ? design.topAd : article.topAd;
+            var sideAd = design == null ? article.sideAd : design.sideAd;
+            var illustration = design == null ? article.illustration : design.illustration;
+            string sideAdText = design == null ? article.sideAdText : design.sideAdText;
+            string illustrationCaption = design == null ? article.illustrationCaption : null;
+            bool showByline = publication == article.fallbackArticle || design != null;
             string title = publication.title, lead = publication.lead;
             var sections = publication.sections;
             const float mainX = 86, mainRight = 946, rightImageX = 1007, rightImageWidth = 303;
@@ -76,12 +192,13 @@ namespace AreYouSure
             int Size(float points) => Mathf.Max(1, Mathf.RoundToInt(points * scale));
 
             int titleSize = ReaderSize(Size(51)), bodySize = ReaderSize(Size(19));
-            float titleY = article.topAd ? 193 : 86;
+            float titleY = topAd ? 193 : 86;
             float categoryHeight = selected != null || string.IsNullOrEmpty(article.category) ? 0 :
                 Height(article.category, (mainRight - mainX) * scale, Face.Sans, bodySize, true) / scale + 4;
-            float titleHeight = Height(title, (mainRight - 92) * scale, Face.Sans, titleSize, true) / scale;
+            float titleWidth = (design == null ? mainRight : 1310) - 92;
+            float titleHeight = Height(title, titleWidth * scale, Face.Sans, titleSize, true) / scale;
             float bylineY = titleY + categoryHeight + titleHeight + 10;
-            float leadY = bylineY + (selected == null ? 78 : 10);
+            float leadY = bylineY + (showByline ? 78 : 10);
             float textWidth = (mainRight - textX) * scale;
             float leadHeight = Height(lead, textWidth, Face.Sans, bodySize) / scale;
             float bodyStart = leadY + leadHeight + blockGap;
@@ -93,37 +210,42 @@ namespace AreYouSure
                 bodyEnd += Height(section.body, textWidth, Face.Sans, bodySize) / scale + blockGap;
             }
 
-            float sidebarY = titleY + 49;
-            float imageY = sidebarY + (article.sideAd ? 222 : 0);
-            float imageHeight = article.illustration ? rightImageWidth * article.illustration.height / article.illustration.width : 0;
-            float captionHeight = article.illustration && !string.IsNullOrEmpty(article.illustrationCaption)
-                ? Height(article.illustrationCaption, rightImageWidth * scale, Face.Sans, Size(13)) / scale + 7 : 0;
+            float sidebarY = design == null ? titleY + 49 : Mathf.Max(titleY + 49, bylineY);
+            float sideAdWidth = design != null && sideAd ? Mathf.Min(310, sideAd.width * NewsDesignWidth / 1920f) : 310;
+            float sideAdHeight = sideAd ? sideAdWidth * sideAd.height / sideAd.width : 0;
+            float imageY = sidebarY + (sideAd ? sideAdHeight + 50 : 0);
+            float imageHeight = illustration ? rightImageWidth * illustration.height / illustration.width : 0;
+            float captionHeight = illustration && !string.IsNullOrEmpty(illustrationCaption)
+                ? Height(illustrationCaption, rightImageWidth * scale, Face.Sans, Size(13)) / scale + 7 : 0;
             float sidebarEnd = imageY + imageHeight + captionHeight;
             float pageHeight = (Mathf.Max(bodyEnd, sidebarEnd) + 35) * scale;
-            var scroll = GUI.BeginScrollView(view, selected == null ? tab.newsScroll : tab.articleScroll,
-                new Rect(0, 0, width, Mathf.Max(view.height, pageHeight)));
+            var scroll = BeginPcPageScroll(view, selected == null ? tab.newsScroll : tab.articleScroll,
+                new Rect(0, 0, width, Mathf.Max(view.height, pageHeight)), PcDomain.Onat);
             if (selected == null) tab.newsScroll = scroll;
             else tab.articleScroll = scroll;
             bool openIndex = PcNewsMasthead(width, article, article.articles.Length > 0);
 
-            if (article.topAd)
+            if (topAd)
             {
-                DrawNewsTexture(At(77, 87, 1169, 80), article.topAd);
+                DrawNewsTexture(At(77, 87, 1169, 80), topAd);
                 DrawNewsTexture(At(928, 76, 402, 65), article.topAdFrame);
                 Text(At(932, 76, 394, 65), article.topAdText, Face.System, Size(24), KronikaAdRed, true, TextAnchor.MiddleCenter);
             }
 
             Text(At(mainX, titleY, mainRight - mainX, categoryHeight), article.category, Face.Sans, bodySize, Color.black, true);
-            Text(At(92, titleY + categoryHeight, mainRight - 92, titleHeight), title, Face.Sans, titleSize, Color.black, true);
-            if (selected == null)
+            Text(At(92, titleY + categoryHeight, titleWidth, titleHeight), title, Face.Sans, titleSize, Color.black, true);
+            if (showByline)
             {
                 DrawNewsTexture(At(mainX, bylineY, 275, 33), article.authorBackground);
                 float authorX = article.authorBackground ? 134 : mainX;
-                Text(At(authorX, bylineY, 355 - authorX, 33), article.author, Face.Sans, Size(17), Color.black, false, TextAnchor.MiddleLeft);
-                Text(At(mainX, bylineY + 46, 290, 19), article.publicationDate, Face.Sans, Size(13), Color.black);
+                bool hasBadge = design != null && design.authorBadge;
+                Text(At(authorX, bylineY, (hasBadge ? 315 : 355) - authorX, 33), design?.author ?? article.author,
+                    Face.Sans, Size(17), Color.black, false, TextAnchor.MiddleLeft);
+                if (hasBadge) DrawNewsTexture(At(319, bylineY + 6, 20, 20), design.authorBadge);
+                Text(At(mainX, bylineY + 46, 290, 19), design?.publicationDate ?? article.publicationDate, Face.Sans, Size(13), Color.black);
                 DrawNewsTexture(At(719, bylineY + 9, 227, 43), article.metricsBackground);
-                Text(At(771, bylineY + 9, 47, 43), article.viewCount, Face.Sans, Size(17), Color.black, false, TextAnchor.MiddleCenter);
-                Text(At(890, bylineY + 9, 47, 43), article.likeCount, Face.Sans, Size(17), Color.black, false, TextAnchor.MiddleCenter);
+                Text(At(771, bylineY + 9, 47, 43), design?.viewCount ?? article.viewCount, Face.Sans, Size(17), Color.black, false, TextAnchor.MiddleCenter);
+                Text(At(890, bylineY + 9, 47, 43), design?.likeCount ?? article.likeCount, Face.Sans, Size(17), Color.black, false, TextAnchor.MiddleCenter);
             }
             Text(At(textX, leadY, mainRight - textX, leadHeight), lead, Face.Sans, bodySize, Color.black);
 
@@ -141,19 +263,20 @@ namespace AreYouSure
                 y += bodyHeight + blockGap;
             }
 
-            if (article.sideAd)
+            if (sideAd)
             {
-                DrawNewsTexture(At(997, sidebarY, 310, 172), article.sideAd);
-                DrawNewsTexture(At(1152, sidebarY + 116, 173, 75), article.sideAdFrame);
-                Text(At(1157, sidebarY + 117, 163, 70), article.sideAdText, Face.Serif, Size(26), KronikaAdRed, true, TextAnchor.MiddleCenter);
+                DrawNewsTexture(At(997, sidebarY, sideAdWidth, sideAdHeight), sideAd);
+                float badgeY = sidebarY + sideAdHeight - 56;
+                DrawNewsTexture(At(1152, badgeY, 173, 75), article.sideAdFrame);
+                Text(At(1157, badgeY + 1, 163, 70), sideAdText, Face.Serif, Size(26), KronikaAdRed, true, TextAnchor.MiddleCenter);
             }
-            if (article.illustration)
+            if (illustration)
             {
                 var image = At(rightImageX, imageY, rightImageWidth, imageHeight);
-                DrawNewsTexture(image, article.illustration);
-                Stroke(image, KronikaImageBorder, 2 * scale);
+                DrawNewsTexture(image, illustration);
+                if (design == null) Stroke(image, KronikaImageBorder, 2 * scale);
                 Text(At(rightImageX, imageY + imageHeight + 7, rightImageWidth, captionHeight),
-                    article.illustrationCaption, Face.Sans, Size(13), Color.black);
+                    illustrationCaption, Face.Sans, Size(13), Color.black);
             }
             GUI.EndScrollView();
             if (openIndex)

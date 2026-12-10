@@ -20,7 +20,7 @@ namespace AreYouSure
             var wiki = content.wiki;
             Fill(view,WikiPaper);
 
-            const float sidebarWidth = 250, columnGap = 30, headingHeight = 38, sectionGap = 20;
+            const float sidebarWidth = 338, columnGap = 30, headingHeight = 38, sectionGap = 20, photoPadding = 8;
             float width = view.width-17;
             float contentWidth = Mathf.Min(width-64,1100);
             float x = (width-contentWidth)*.5f;
@@ -32,6 +32,20 @@ namespace AreYouSure
             float verificationDescriptionHeight = Mathf.Max(24,Height(wiki.verificationDescription,noticeTextWidth,Face.System,verificationDescriptionSize));
             var notice = new Rect(x,140,contentWidth,23+verificationTitleHeight+verificationDescriptionHeight);
             float articleY = notice.yMax+23;
+            float photoWidth = sidebarWidth-2*photoPadding;
+            float photoAspect = wiki.illustration ? (float)wiki.illustration.height/wiki.illustration.width : 2f/3;
+            float photoHeight = Mathf.Min(photoWidth,photoWidth*photoAspect);
+            float figureX = x+bodyWidth+columnGap;
+            var photo = new Rect(figureX+photoPadding,articleY+photoPadding,photoWidth,photoHeight);
+            const float captionPadding = 12;
+            int captionSize = ReaderSize(13), creditSize = ReaderSize(11);
+            float captionWidth = sidebarWidth-2*captionPadding;
+            var caption = new Rect(figureX+captionPadding,photo.yMax+9,captionWidth,
+                Height(wiki.illustrationCaption,captionWidth,Face.System,captionSize,true));
+            float creditHeight = string.IsNullOrEmpty(wiki.illustrationCredit) ? 0 :
+                Height(wiki.illustrationCredit,captionWidth,Face.System,creditSize)+3;
+            var credit = new Rect(caption.x,caption.yMax+3,captionWidth,creditHeight);
+            var figure = new Rect(figureX,articleY,sidebarWidth,caption.yMax-articleY+creditHeight+11);
             float introHeight = Height(wiki.introduction,bodyWidth,Face.System,bodySize);
             float linkHeight = ReaderSize(16)+10;
             float contentHeight = articleY+introHeight+sectionGap;
@@ -39,8 +53,10 @@ namespace AreYouSure
                 contentHeight += headingHeight+Height(section.body,bodyWidth,Face.System,bodySize)+sectionGap;
             contentHeight += 2*headingHeight+(wiki.references.Length+wiki.externalLinks.Length)*linkHeight+sectionGap+26;
 
+            contentHeight = Mathf.Max(contentHeight,figure.yMax+sectionGap);
+
             var tab = ActivePcTab;
-            tab.wikiScroll = GUI.BeginScrollView(view,tab.wikiScroll,new Rect(0,0,width,Mathf.Max(view.height,contentHeight)));
+            tab.wikiScroll = BeginPcPageScroll(view,tab.wikiScroll,new Rect(0,0,width,Mathf.Max(view.height,contentHeight)), PcDomain.Pikiwedia);
             Fill(new Rect(0,0,width,58),WikiTeal);
             var logo = new Rect(x,12,34,34);
             float brandWidth = Style(Face.Serif,26,WikiPaper,true,TextAnchor.MiddleLeft,false)
@@ -63,15 +79,11 @@ namespace AreYouSure
             Text(new Rect(notice.x+64,notice.y+13+verificationTitleHeight,noticeTextWidth,verificationDescriptionHeight),
                 wiki.verificationDescription,Face.System,verificationDescriptionSize,WikiMuted);
 
-            var figure = new Rect(x+bodyWidth+columnGap,articleY,sidebarWidth,236);
             Fill(figure,Color.white);
             Stroke(figure,WikiBorder);
-            if(wiki.illustration)
-                GUI.DrawTexture(new Rect(figure.x+7,figure.y+7,figure.width-14,176),wiki.illustration,ScaleMode.ScaleToFit);
-            Text(new Rect(figure.x+12,figure.y+188,figure.width-24,20),
-                wiki.illustrationCaption,Face.System,13,WikiInk,true);
-            Text(new Rect(figure.x+12,figure.y+209,figure.width-24,17),
-                wiki.illustrationCredit,Face.System,11,WikiMuted);
+            if(wiki.illustration)GUI.DrawTexture(photo,wiki.illustration,ScaleMode.ScaleToFit);
+            Text(caption,wiki.illustrationCaption,Face.System,captionSize,WikiInk,true);
+            Text(credit,wiki.illustrationCredit,Face.System,creditSize,WikiMuted);
 
             Text(new Rect(x,articleY,bodyWidth,introHeight),wiki.introduction,Face.System,bodySize,WikiInk);
             float y = articleY+introHeight+sectionGap;

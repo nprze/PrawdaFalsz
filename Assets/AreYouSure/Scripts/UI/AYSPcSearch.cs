@@ -46,7 +46,7 @@ namespace AreYouSure
             float listBottom = resultsTop+headingHeight+listHeight-sponsoredHeight;
             float pageHeight = Mathf.Max(view.height,Mathf.Max(listBottom,sidebar.yMax)+11);
             var tab = ActivePcTab;
-            tab.searchScroll = GUI.BeginScrollView(view,tab.searchScroll,new Rect(0,0,pageWidth,pageHeight));
+            tab.searchScroll = BeginPcPageScroll(view,tab.searchScroll,new Rect(0,0,pageWidth,pageHeight), PcDomain.Latarnia);
 
             const float headerY = 15, headerHeight = 40;
             var logo = new Rect(22,headerY+3,34,34);

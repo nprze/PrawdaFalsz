@@ -13,7 +13,7 @@ namespace AreYouSure
             public AYSBrowserArticle article;
             public readonly Stack<(PcPage page,int channel,AYSBrowserSearchResult result,AYSBrowserArticle article,Vector2 articleScroll)> back=new();
             public readonly Stack<(PcPage page,int channel,AYSBrowserSearchResult result,AYSBrowserArticle article,Vector2 articleScroll)> forward=new();
-            public Vector2 readerScroll, searchScroll, researchScroll, wikiScroll, newsScroll, newsIndexScroll, articleScroll, atlasScroll;
+            public Vector2 searchScroll, researchScroll, wikiScroll, newsScroll, newsIndexScroll, articleScroll, atlasScroll;
             public string researchQuery, researchFilter;
             public bool focusResearchQuery;
         }
@@ -111,9 +111,32 @@ namespace AreYouSure
             return true;
         }
 
+        static readonly Color
+            BrowserFrameBorder=Color32From(131,133,156),
+            BrowserTabBar=Color32From(224,226,240),
+            BrowserToolbar=Color32From(250,250,255),
+            BrowserTab=Color32From(233,235,247),
+            BrowserTabBorder=Color32From(194,197,219),
+            BrowserActiveBorder=Color32From(136,128,187),
+            BrowserAddress=Color32From(239,240,249),
+            BrowserAddressBorder=Color32From(220,221,238),
+            BrowserText=Color32From(39,44,65),
+            BrowserAccent=Color32From(86,74,145),
+            BrowserHover=Color32From(212,215,237),
+            BrowserCloseHover=Color32From(247,207,218);
+
+        bool PcChromeButton(Rect area,Icon icon,Color hover,bool enabled=true)
+        {
+            if(GUI.enabled&&enabled&&area.Contains(Event.current.mousePosition))
+                Shape(area,hover,area.height*.5f);
+            Glyph(icon,new Rect(area.center.x-8,area.center.y-8,16,16),
+                enabled?BrowserText:WithAlpha(BrowserText,.42f));
+            return enabled&&Hit(area);
+        }
+
         void PcTabStrip(Rect strip,AYSBrowserContent content)
         {
-            const float controlWidth=29, minimumTabWidth=146, maximumTabWidth=203;
+            const float controlWidth=31, minimumTabWidth=132, maximumTabWidth=208;
             float tabSpace=strip.width-controlWidth;
             bool overflow=pcTabs.Count>Mathf.FloorToInt(tabSpace/minimumTabWidth);
             if(overflow)tabSpace-=2*controlWidth;
@@ -121,40 +144,40 @@ namespace AreYouSure
             int lastStart=pcTabs.Count-visible;
             pcFirstVisibleTab=Mathf.Clamp(pcFirstVisibleTab,0,lastStart);
 
-            var hover=new Color(.89f,.91f,.86f);
-            var tabFill=new Color(.80f,.85f,.81f);
-            var tabBorder=new Color(.43f,.52f,.49f);
-            var activeBorder=new Color(.25f,.40f,.38f);
-            var closeHover=new Color(.86f,.73f,.66f);
             float slot=Mathf.Min(maximumTabWidth,tabSpace/Mathf.Max(1,visible));
             int clicked=-1, closing=-1;
             for(int i=0;i<visible;i++)
             {
                 int index=pcFirstVisibleTab+i;
                 var (label,icon)=PcTabLabel(pcTabs[index],content);
-                var rect=new Rect(strip.x+i*slot,strip.y,slot-4,strip.height);
                 bool selected=index==pcTabIndex;
-                bool hovered=rect.Contains(Event.current.mousePosition);
-                Shape(rect,selected?activeBorder:tabBorder,4);
-                Shape(new Rect(rect.x+1.5f,rect.y+1.5f,rect.width-3,rect.height-3),selected||hovered?hover:tabFill,3);
-                Glyph(icon,new Rect(rect.x+8,rect.center.y-8,16,16),DesktopInk);
-                var close=new Rect(rect.xMax-25,rect.y+3,21,rect.height-6);
-                var tabBody=new Rect(rect.x,rect.y,close.x-rect.x,rect.height);
-                GUI.Label(new Rect(rect.x+30,rect.y,tabBody.width-34,rect.height),label,
-                    Style(Face.Sans,14,DesktopInk,selected,TextAnchor.MiddleLeft,false));
-                if(QuietButton(close,string.Empty,Icon.TabClose,DesktopInk,closeHover))closing=index;
+                var rect=new Rect(strip.x+i*slot+2,strip.y,slot-4,strip.height-(selected?0:4));
+                Color surface=selected?BrowserToolbar:
+                    GUI.enabled&&rect.Contains(Event.current.mousePosition)?BrowserHover:BrowserTab;
+                Color border=selected?BrowserActiveBorder:BrowserTabBorder;
+                Shape(rect,border,9);
+                Shape(new Rect(rect.x+1,rect.y+1,rect.width-2,rect.height-2),surface,8);
+                if(selected)
+                    Fill(new Rect(rect.x+1,rect.yMax-9,rect.width-2,9),surface);
+
+                var close=new Rect(rect.xMax-27,rect.center.y-11,22,22);
+                var tabBody=Rect.MinMaxRect(rect.x,rect.y,close.x,rect.yMax);
+                Glyph(icon,new Rect(rect.x+10,rect.center.y-7,14,14),selected?BrowserAccent:BrowserText);
+                GUI.Label(new Rect(rect.x+31,rect.y,tabBody.width-35,rect.height),label,
+                    Style(Face.Sans,13,BrowserText,selected,TextAnchor.MiddleLeft,false));
+                if(PcChromeButton(close,Icon.TabClose,BrowserHover))closing=index;
                 if(Hit(tabBody))clicked=index;
             }
 
-            var plus=new Rect(strip.x+visible*slot,strip.y,controlWidth-3,strip.height);
-            bool add=QuietButton(plus,string.Empty,Icon.Plus,DesktopInk,hover);
-
+            float controlsY=strip.y+1;
+            var plus=new Rect(strip.x+visible*slot+3,controlsY,27,27);
+            bool add=PcChromeButton(plus,Icon.Plus,BrowserHover);
             if(overflow)
             {
-                var previous=new Rect(strip.xMax-2*controlWidth,strip.y,controlWidth-3,strip.height);
-                var next=new Rect(strip.xMax-controlWidth,strip.y,controlWidth-3,strip.height);
-                if(QuietButton(previous,string.Empty,Icon.Back,DesktopInk,hover,pcFirstVisibleTab>0))pcFirstVisibleTab--;
-                if(QuietButton(next,string.Empty,Icon.Forward,DesktopInk,hover,pcFirstVisibleTab<lastStart))pcFirstVisibleTab++;
+                var previous=new Rect(strip.xMax-2*controlWidth+2,controlsY,27,27);
+                var next=new Rect(strip.xMax-controlWidth+2,controlsY,27,27);
+                if(PcChromeButton(previous,Icon.Back,BrowserHover,pcFirstVisibleTab>0))pcFirstVisibleTab--;
+                if(PcChromeButton(next,Icon.Forward,BrowserHover,pcFirstVisibleTab<lastStart))pcFirstVisibleTab++;
             }
             if(closing>=0)ClosePcTab(closing);
             else if(add)AddPcTab(PcPage.Search,game.Channel);
@@ -168,9 +191,6 @@ namespace AreYouSure
             PcPage.WikiArticle => (content.wiki.brand,Icon.Globe),
             PcPage.NewsIndex or PcPage.NewsArticle => (content.news?.brand,Icon.Feed),
             PcPage.AtlasIndex or PcPage.AtlasArticle => (content.atlas?.brand,Icon.Globe),
-            PcPage.Results => (content.archiveButton,Icon.Archive),
-            PcPage.Article => (content.articleTab,Icon.Feed),
-            PcPage.Document => (content.documentTab,Icon.Paper),
             _ => (content.searchTab,Icon.Search)
         };
     }
