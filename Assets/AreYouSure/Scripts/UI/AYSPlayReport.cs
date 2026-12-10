@@ -345,25 +345,26 @@ namespace AreYouSure
         static string HtmlReport(PlayReport r)
         {
             string Esc(string s)=>(s??"").Replace("&","&amp;").Replace("<","&lt;").Replace(">","&gt;").Replace("\"","&quot;");
-            string Hex(Color c)=>"#"+ColorUtility.ToHtmlStringRGB(c);
+            string Hex(Color c)=>"#"+ColorUtility.ToHtmlStringRGB(AYSAccessibility.ContrastColor(c));
             var good=new Color(.45f,.78f,.55f);
             var bad=new Color(.93f,.47f,.42f);
             var html=new StringBuilder();
             html.Append("<!DOCTYPE html>\n<html lang=\"pl\">\n<head>\n<meta charset=\"utf-8\">\n");
             html.Append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
             html.Append($"<title>Podsumowanie rundy – {Esc(r.profile)}</title>\n<style>\n");
+            html.Append($"html{{font-size:{AYSAccessibility.FontSize(16)}px}}\n");
             html.Append($"body{{margin:0;background:{Hex(Night)};color:{Hex(Pale)};font-family:'Segoe UI',Arial,sans-serif;line-height:1.45}}\n");
             html.Append("main{max-width:1000px;margin:0 auto;padding:40px 24px 64px}\n");
-            html.Append($"h1{{color:{Hex(Cream)};font-size:40px;margin:4px 0 6px}}\n");
-            html.Append($"h2{{color:{Hex(Pale)};font-size:14px;letter-spacing:.08em;text-transform:uppercase;margin:40px 0 14px}}\n");
-            html.Append($".kicker{{font-size:14px;font-weight:600;letter-spacing:.08em;color:{Hex(Pale)}}}\n");
-            html.Append($".lead{{font-size:18px;margin:0}}\n.answer{{margin-top:14px;padding:12px 16px;border-left:4px solid {Hex(Brass)};background:rgba(255,255,255,.04)}}\n");
+            html.Append($"h1{{color:{Hex(Cream)};font-size:2.5rem;margin:4px 0 6px}}\n");
+            html.Append($"h2{{color:{Hex(Pale)};font-size:0.875rem;letter-spacing:.08em;text-transform:uppercase;margin:40px 0 14px}}\n");
+            html.Append($".kicker{{font-size:0.875rem;font-weight:600;letter-spacing:.08em;color:{Hex(Pale)}}}\n");
+            html.Append($".lead{{font-size:1.125rem;margin:0}}\n.answer{{margin-top:14px;padding:12px 16px;border-left:4px solid {Hex(Brass)};background:rgba(255,255,255,.04)}}\n");
             html.Append(".findings{list-style:none;padding:0;margin:0}\n.findings li{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}\n");
-            html.Append(".dot{flex:none;width:20px;height:20px;border-radius:50%;margin-top:2px;color:#162022;font-weight:700;font-size:16px;line-height:20px;text-align:center}\n");
+            html.Append(".dot{flex:none;width:20px;height:20px;border-radius:50%;margin-top:2px;color:#162022;font-weight:700;font-size:1rem;line-height:20px;text-align:center}\n");
             html.Append($".findings b{{color:{Hex(Cream)}}}\n.findings p{{margin:2px 0 0}}\n");
             html.Append("svg{display:block;width:100%;height:auto}\n.tip{cursor:help}\n.tip:hover{stroke:#fff;stroke-width:1.5}\ng.tip:hover{stroke:none}\ng.tip:hover rect{fill-opacity:.06}\n");
-            html.Append($"#tip{{position:fixed;display:none;max-width:320px;padding:8px 10px;border-radius:6px;background:{Hex(Cream)};color:{Hex(Night)};font-size:13px;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.4);z-index:10}}\n");
-            html.Append($"details{{margin-top:28px;border-top:1px solid rgba(255,255,255,.1)}}\nsummary{{cursor:pointer;padding:14px 0;color:{Hex(Pale)};font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}}\n");
+            html.Append($"#tip{{position:fixed;display:none;max-width:320px;padding:8px 10px;border-radius:6px;background:{Hex(Cream)};color:{Hex(Night)};font-size:0.8125rem;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.4);z-index:10}}\n");
+            html.Append($"details{{margin-top:28px;border-top:1px solid rgba(255,255,255,.1)}}\nsummary{{cursor:pointer;padding:14px 0;color:{Hex(Pale)};font-size:0.875rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase}}\n");
             html.Append(".data{margin:0;padding-left:20px}\n.data li{margin:4px 0}\n");
             html.Append($"table{{border-collapse:collapse;width:100%}}\ntd{{padding:4px 8px;border-bottom:1px solid rgba(255,255,255,.06)}}\ntd:first-child{{color:{Hex(Dim)};white-space:nowrap;width:70px;text-align:right}}\n");
             html.Append("</style>\n</head>\n<body>\n<main>\n");

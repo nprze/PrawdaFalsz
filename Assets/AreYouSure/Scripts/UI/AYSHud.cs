@@ -29,12 +29,11 @@ namespace AreYouSure
         Font LoadFont(string family)=>Font.CreateDynamicFontFromOSFont(family,22);
 
         GUIStyle Style(Face face,int size,Color color,bool bold=false,TextAnchor anchor=TextAnchor.UpperLeft,bool wrap=true)
+            => LabelStyle(face, AYSAccessibility.FontSize(size), color, bold, anchor, wrap);
+
+        GUIStyle LabelStyle(Face face,int size,Color color,bool bold,TextAnchor anchor,bool wrap)
         {
-            if(color.a<.999f)
-            {
-                var opaque=Style(face,size,new Color(color.r,color.g,color.b,1),bold,anchor,wrap);
-                return opaque;
-            }
+            color=AYSAccessibility.ContrastColor(WithAlpha(color,1),text:true);
             var key=(face,size,color,bold,anchor,wrap);
             if(styles.TryGetValue(key,out var result))return result;
             fonts??=new[]{LoadFont("Segoe UI"),LoadFont("Georgia"),LoadFont("Consolas"),LoadFont("Tahoma"),LoadFont("Segoe Print")};
@@ -50,8 +49,31 @@ namespace AreYouSure
             return result;
         }
 
+        GUIStyle FitLabel(Rect bounds, GUIContent content, Face face, int points, Color color, bool bold, TextAnchor anchor)
+        {
+            int enlarged=AYSAccessibility.FontSize(points);
+            var style=LabelStyle(face,enlarged,color,bold,anchor,true);
+            if(enlarged<=points || style.CalcHeight(content,bounds.width)<=bounds.height+.5f) return style;
+
+            // Tight icon labels and fixed controls keep their fit when paragraph text grows.
+            int low=points, high=enlarged-1;
+            while(low<high)
+            {
+                int mid=(low+high+1)/2;
+                var test=LabelStyle(face,mid,color,bold,anchor,true);
+                if(test.CalcHeight(content,bounds.width)<=bounds.height+.5f) low=mid;
+                else high=mid-1;
+            }
+            return LabelStyle(face,low,color,bold,anchor,true);
+        }
+
+        void OnEnable() => AYSAccessibility.Changed += ClearAccessibleStyles;
+
+        void ClearAccessibleStyles() => styles.Clear();
+
         void OnDisable()
         {
+            AYSAccessibility.Changed -= ClearAccessibleStyles;
             StopMediaExposure();
             StopPcPageTiming();
             ReleasePhoneGame();
@@ -75,7 +97,6 @@ namespace AreYouSure
                 StopMediaExposure();
                 return;
             }
-            ReadUiSettings();
             var transform=GUI.matrix;
             float scale=HudScale;
             if(scale<.01f)return;
@@ -124,7 +145,7 @@ namespace AreYouSure
             }
             else
             {
-                accessOpen=false;
+                CloseAccess();
                 displayDraft=null;
             }
         }
@@ -189,7 +210,7 @@ namespace AreYouSure
         {
             if(area.width<=0||area.height<=0)return;
             var old=GUI.color;
-            GUI.color=color;
+            GUI.color=AYSAccessibility.ContrastColor(color);
             GUI.DrawTexture(area,Texture2D.whiteTexture);
             GUI.color=old;
         }
@@ -203,9 +224,18 @@ namespace AreYouSure
         void Text(Rect r,string value,Face face,int size,Color color,bool bold=false,TextAnchor anchor=TextAnchor.UpperLeft)
         {
             if(Event.current.type!=EventType.Repaint || string.IsNullOrEmpty(value) || r.width<=0 || r.height<=0)return;
+            var label=new GUIContent(value);
+            var style=FitLabel(r,label,face,size,color,bold,anchor);
             var old=GUI.color;
             GUI.color=new Color(old.r,old.g,old.b,old.a*color.a);
-            GUI.Label(r,value,Style(face,size,color,bold,anchor));
+            if(AYSAccessibility.Current.highContrast)
+            {
+                var shadow=LabelStyle(face,style.fontSize,color.grayscale<.5f?Color.white:Color.black,bold,anchor,true);
+                GUI.color=WithAlpha(old,old.a*color.a*.75f);
+                GUI.Label(new Rect(r.x+1,r.y+1,r.width,r.height),label,shadow);
+                GUI.color=WithAlpha(old,old.a*color.a);
+            }
+            GUI.Label(r,label,style);
             GUI.color=old;
         }
 
@@ -215,7 +245,8 @@ namespace AreYouSure
         bool Link(Rect r,string text,Face face,int size,Color color,Color hover,bool selected=false,bool center=false)
         {
             if(selected||r.Contains(Event.current.mousePosition))Fill(r,hover);
-            return GUI.Button(r,text,Style(face,size,color,selected,center?TextAnchor.MiddleCenter:TextAnchor.MiddleLeft));
+            var content=new GUIContent(text);
+            return GUI.Button(r,content,FitLabel(r,content,face,size,color,selected,center?TextAnchor.MiddleCenter:TextAnchor.MiddleLeft));
         }
 
         bool Hit(Rect area)=>GUI.Button(area,GUIContent.none,GUIStyle.none);

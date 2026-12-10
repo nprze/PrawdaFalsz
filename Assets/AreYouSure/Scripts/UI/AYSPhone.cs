@@ -338,13 +338,14 @@ namespace AreYouSure
             if(phoneRaiseFrame!=Time.frameCount)
             {
                 phoneRaiseFrame=Time.frameCount;
-                phoneRaise=Mathf.MoveTowards(phoneRaise,game.PhoneOpen?1:0,Time.unscaledDeltaTime*4.2f);
+                float step=AYSAccessibility.Current.reduceMotion?2f:Time.unscaledDeltaTime;
+                phoneRaise=Mathf.MoveTowards(phoneRaise,game.PhoneOpen?1:0,step*4.2f);
                 // Move out of the player's line of sight as soon as walking is available.
-                phoneCenter=Mathf.MoveTowards(phoneCenter,game.IntroActive&&game.PhoneOpen?1:0,Time.unscaledDeltaTime*4.2f);
+                phoneCenter=Mathf.MoveTowards(phoneCenter,game.IntroActive&&game.PhoneOpen?1:0,step*4.2f);
                 // The close up lasts until the brother's message has been read, then the phone eases back to normal size.
                 // At the end of the game the close up lasts until the brother's last message has been read.
-                phoneZoom=Mathf.MoveTowards(phoneZoom,game.IntroActive&&game.PhoneOpen&&!(ending&&endingRead)?1:0,Time.unscaledDeltaTime*2.2f);
-                zoomShown=Mathf.MoveTowards(zoomShown,ending||introStep==IntroStep.Reply?EndingZoomShown:PhoneZoomShown,Time.unscaledDeltaTime*.5f);
+                phoneZoom=Mathf.MoveTowards(phoneZoom,game.IntroActive&&game.PhoneOpen&&!(ending&&endingRead)?1:0,step*2.2f);
+                zoomShown=Mathf.MoveTowards(zoomShown,ending||introStep==IntroStep.Reply?EndingZoomShown:PhoneZoomShown,step*.5f);
             }
             float height=Mathf.Min(h-79,641),width=height*.565f;
             float raised=(h-height-24)*.5f, lowered=h-PhonePeek;
@@ -372,6 +373,7 @@ namespace AreYouSure
         const float BuzzTime=.6f, FlashTime=.9f;
         Vector2 PostBuzz()
         {
+            if(AYSAccessibility.Current.reduceMotion) return Vector2.zero;
             float age=Time.unscaledTime-game.LastPostAt;
             float duration=Mathf.Lerp(BuzzTime,BuzzTime*.5f,phoneRaise);
             if(age<0||age>duration||game.Paused)return Vector2.zero;
@@ -383,6 +385,7 @@ namespace AreYouSure
         // The resting phone also lights its screen up for a moment.
         void PostFlash(Rect display)
         {
+            if(AYSAccessibility.Current.reduceMotion) return;
             float age=Time.unscaledTime-game.LastPostAt;
             if(age<0||age>FlashTime||phoneRaise>.01f)return;
             float glow=age<.08f?age/.08f:1-(age-.08f)/(FlashTime-.08f);
@@ -455,7 +458,7 @@ namespace AreYouSure
         {
             bool over=panel.Contains(Event.current.mousePosition);
             var fill=new Color(.08f,.116f,.159f,.83f);
-            if(highlight)fill=Color.Lerp(fill,PhoneBlue,.55f+.25f*Mathf.Sin(Time.unscaledTime*3.2f));
+            if(highlight)fill=Color.Lerp(fill,PhoneBlue,.55f+.25f*AYSAccessibility.MotionWave(Time.unscaledTime*3.2f));
             Shape(panel,over?Color.Lerp(fill,Cream,.12f):fill,8);
             Glyph(icon,new Rect(panel.x+13,panel.y+19,24,24),Cream);
             Text(new Rect(panel.x+49,panel.y+12,panel.width-57,21),title,Face.System,17,Cream,true);
@@ -608,7 +611,7 @@ namespace AreYouSure
             Shape(line,line.Contains(Event.current.mousePosition)?new Color(.22f,.30f,.39f,.94f):new Color(.10f,.16f,.23f,.90f),7);
             Glyph(icon,new Rect(line.x+13,line.y+16,24,24),Cream);
             Text(new Rect(line.x+50,line.y+9,line.width-70,19),title,Face.System,14,Cream,true);
-            Text(new Rect(line.x+50,line.y+32,line.width-69,33),detail,Face.System,ReaderSize(13),Pale);
+            Text(new Rect(line.x+50,line.y+32,line.width-69,33),detail,Face.System,13,Pale);
             Glyph(Icon.Forward,new Rect(line.xMax-23,line.center.y-7,13,13),Pale);
             return Hit(line);
         }
@@ -657,7 +660,7 @@ namespace AreYouSure
         {
             float localWidth=r.width-46;
             Text(new Rect(r.x+12,r.y+136,r.width-24,24),"Dziś, "+BrotherTime,Face.System,13,PhoneMuted,false,TextAnchor.MiddleCenter);
-            float height=Height(BrotherText,localWidth-59,Face.System,ReaderSize(15))+25;
+            float height=Height(BrotherText,localWidth-59,Face.System,15)+25;
             var bubble=new Rect(r.x+19,r.y+168,localWidth-29,height);
             bool waiting=introStep==IntroStep.Arrived;
             bool over=bubble.Contains(Event.current.mousePosition);
@@ -665,12 +668,12 @@ namespace AreYouSure
             // While the intro waits for it, the unread message is marked and reacts to the pointer.
             if(waiting)
             {
-                float pulse=.5f+.5f*Mathf.Sin(Time.unscaledTime*3.2f);
+                float pulse=.5f+.5f*AYSAccessibility.MotionWave(Time.unscaledTime*3.2f);
                 Shape(new Rect(bubble.x-3,bubble.y-3,bubble.width+6,bubble.height+6),WithAlpha(PhoneBlue,.25f+.35f*pulse),12);
                 if(over)fill=Color.Lerp(fill,PhoneBlue,.12f);
             }
             Shape(bubble,fill,10);
-            Text(new Rect(bubble.x+12,bubble.y+9,bubble.width-33,bubble.height-12),BrotherText,Face.System,ReaderSize(15),PhoneInk);
+            Text(new Rect(bubble.x+12,bubble.y+9,bubble.width-33,bubble.height-12),BrotherText,Face.System,15,PhoneInk);
             if(waiting)
             {
                 Text(new Rect(bubble.x,bubble.yMax+8,bubble.width,20),"Kliknij wiadomość, aby ją przeczytać",Face.System,12,PhoneMuted);
@@ -681,15 +684,15 @@ namespace AreYouSure
 
             // The player's reply: first a pulsing button to send it, then the sent message.
             float replyWidth=localWidth-59;
-            float replyHeight=Height(IntroReplyText,replyWidth-24,Face.System,ReaderSize(15))+25;
+            float replyHeight=Height(IntroReplyText,replyWidth-24,Face.System,15)+25;
             var reply=new Rect(r.xMax-19-replyWidth,below,replyWidth,replyHeight);
             if(introStep==IntroStep.Reply)
             {
-                float pulse=.5f+.5f*Mathf.Sin(Time.unscaledTime*4f);
+                float pulse=.5f+.5f*AYSAccessibility.MotionWave(Time.unscaledTime*4f);
                 Shape(new Rect(reply.x-4,reply.y-4,reply.width+8,reply.height+8),WithAlpha(PhoneBlue,.2f+.45f*pulse),13);
                 bool overReply=reply.Contains(Event.current.mousePosition);
                 Shape(reply,Color.Lerp(Color.Lerp(PhoneWhite,PhoneBlue,.15f),PhoneBlue,overReply?.55f:.3f*pulse),10);
-                Text(new Rect(reply.x+12,reply.y+9,reply.width-24,reply.height-12),IntroReplyText,Face.System,ReaderSize(15),overReply?Cream:PhoneInk);
+                Text(new Rect(reply.x+12,reply.y+9,reply.width-24,reply.height-12),IntroReplyText,Face.System,15,overReply?Cream:PhoneInk);
                 Text(new Rect(reply.x,reply.yMax+8,reply.width,20),"Kliknij, aby odpowiedzieć",Face.System,12,PhoneMuted,false,TextAnchor.UpperRight);
                 if(Hit(reply))SendIntroReply();
                 return reply.yMax+30;
@@ -697,7 +700,7 @@ namespace AreYouSure
             if(introStep==IntroStep.Done)
             {
                 Shape(reply,PhoneBlue,10);
-                Text(new Rect(reply.x+12,reply.y+9,reply.width-24,reply.height-12),IntroReplyText,Face.System,ReaderSize(15),Cream);
+                Text(new Rect(reply.x+12,reply.y+9,reply.width-24,reply.height-12),IntroReplyText,Face.System,15,Cream);
                 Text(new Rect(reply.x,reply.yMax+6,reply.width,20),"Wysłano",Face.System,12,PhoneMuted,false,TextAnchor.UpperRight);
                 below=reply.yMax+26;
             }
@@ -707,17 +710,17 @@ namespace AreYouSure
         // The brother's last message, under the first one. Like in the intro it is read with a click; the game stays over.
         float EndingBubble(Rect r,float y,float localWidth)
         {
-            float height=Height(BrotherEndText,localWidth-59,Face.System,ReaderSize(15))+25;
+            float height=Height(BrotherEndText,localWidth-59,Face.System,15)+25;
             var bubble=new Rect(r.x+19,y,localWidth-29,height);
             var fill=new Color(.90f,.93f,.945f);
             if(!endingRead)
             {
-                float pulse=.5f+.5f*Mathf.Sin(Time.unscaledTime*3.2f);
+                float pulse=.5f+.5f*AYSAccessibility.MotionWave(Time.unscaledTime*3.2f);
                 Shape(new Rect(bubble.x-3,bubble.y-3,bubble.width+6,bubble.height+6),WithAlpha(PhoneBlue,.25f+.35f*pulse),12);
                 if(bubble.Contains(Event.current.mousePosition))fill=Color.Lerp(fill,PhoneBlue,.12f);
             }
             Shape(bubble,fill,10);
-            Text(new Rect(bubble.x+12,bubble.y+9,bubble.width-33,bubble.height-12),BrotherEndText,Face.System,ReaderSize(15),PhoneInk);
+            Text(new Rect(bubble.x+12,bubble.y+9,bubble.width-33,bubble.height-12),BrotherEndText,Face.System,15,PhoneInk);
             if(!endingRead)
             {
                 Text(new Rect(bubble.x,bubble.yMax+8,bubble.width,20),"Kliknij wiadomość, aby ją przeczytać",Face.System,12,PhoneMuted);
@@ -739,12 +742,12 @@ namespace AreYouSure
                 y2+=22;
                 for(int i=0;i<EndingAnswers.Length;i++)
                 {
-                    float h=Height(EndingAnswers[i],replyWidth-24,Face.System,ReaderSize(14))+14;
+                    float h=Height(EndingAnswers[i],replyWidth-24,Face.System,14)+14;
                     var option=new Rect(r.xMax-19-replyWidth,y2,replyWidth,h);
                     bool overOption=option.Contains(Event.current.mousePosition);
                     Shape(option,overOption?Color.Lerp(PhoneWhite,PhoneBlue,.22f):Color.Lerp(PhoneWhite,PhoneBlue,.08f),10);
                     Stroke(option,WithAlpha(PhoneBlue,.55f),1);
-                    Text(new Rect(option.x+12,option.y+6,option.width-24,option.height-8),EndingAnswers[i],Face.System,ReaderSize(14),PhoneInk);
+                    Text(new Rect(option.x+12,option.y+6,option.width-24,option.height-8),EndingAnswers[i],Face.System,14,PhoneInk);
                     if(Hit(option))
                     {
                         endingAnswer=i;
@@ -755,10 +758,10 @@ namespace AreYouSure
                 }
                 return y2;
             }
-            float replyHeight=Height(EndingAnswers[endingAnswer],replyWidth-33,Face.System,ReaderSize(15))+25;
+            float replyHeight=Height(EndingAnswers[endingAnswer],replyWidth-33,Face.System,15)+25;
             var reply=new Rect(r.xMax-19-replyWidth,y2,replyWidth,replyHeight);
             Shape(reply,PhoneBlue,10);
-            Text(new Rect(reply.x+12,reply.y+9,reply.width-24,reply.height-12),EndingAnswers[endingAnswer],Face.System,ReaderSize(15),Cream);
+            Text(new Rect(reply.x+12,reply.y+9,reply.width-24,reply.height-12),EndingAnswers[endingAnswer],Face.System,15,Cream);
             Text(new Rect(reply.x,reply.yMax+6,reply.width,20),"Wysłano",Face.System,12,PhoneMuted,false,TextAnchor.UpperRight);
 
             // The round summary is in the HTML report; this opens it in the browser.
@@ -769,7 +772,7 @@ namespace AreYouSure
                 var open=new Rect(r.center.x-110,buttonsTop,220,46);
                 bool overOpen=open.Contains(Event.current.mousePosition);
                 var summaryColor=EndOrange;
-                float pulse=.5f+.5f*Mathf.Sin(Time.unscaledTime*3.2f);
+                float pulse=.5f+.5f*AYSAccessibility.MotionWave(Time.unscaledTime*3.2f);
                 Shape(new Rect(open.x-4,open.y-4,open.width+8,open.height+8),WithAlpha(summaryColor,.25f+.35f*pulse),14);
                 Shape(open,overOpen?Color.Lerp(summaryColor,Color.white,.2f):summaryColor,11);
                 Text(open,"Podsumowanie rozgrywki",Face.System,16,EndInk,true,TextAnchor.MiddleCenter);
@@ -813,36 +816,37 @@ namespace AreYouSure
             LogoAnim.UpdateAnim();
             ContentStyle = new GUIStyle(GUI.skin.label)
             {
-                fontSize = 14,
+                fontSize = AYSAccessibility.FontSize(14),
                 wordWrap = true,
                 richText = true
             };
 
             CreatorStyle = new GUIStyle(GUI.skin.label)
             {
-                fontSize = 15,
+                fontSize = AYSAccessibility.FontSize(15),
                 fontStyle = FontStyle.Bold,
                 wordWrap = true
             };
 
             NameStyle = new GUIStyle(GUI.skin.label)
             {
-                fontSize = 24,
+                fontSize = AYSAccessibility.FontSize(24),
+                wordWrap = true
             };
 
             DescriptionStyle = new GUIStyle(GUI.skin.label)
             {
-                fontSize = 14,
+                fontSize = AYSAccessibility.FontSize(14),
                 wordWrap = true
             };
 
             FollowersStyle = new GUIStyle(GUI.skin.label)
             {
-                fontSize = 16,
+                fontSize = AYSAccessibility.FontSize(16),
                 fontStyle = FontStyle.Bold
             };
             BackButtonStyle = new GUIStyle(GUI.skin.button);
-            BackButtonStyle.fontSize = 14;
+            BackButtonStyle.fontSize = AYSAccessibility.FontSize(14);
             BackButtonStyle.fontStyle = FontStyle.Bold;
             BackButtonStyle.normal.textColor = Color.white;
             BackButtonStyle.padding = new RectOffset(14, 14, 8, 8);
@@ -867,20 +871,14 @@ namespace AreYouSure
 
         void ConfigureFeedStyles()
         {
-            ContentStyle.normal.textColor = PhoneInk;
-            ContentStyle.hover.textColor = PhoneBlue;
-
-            CreatorStyle.normal.textColor = PhoneInk;
-            CreatorStyle.hover.textColor = PhoneBlue;
-
-            NameStyle.normal.textColor = PhoneInk;
-            NameStyle.hover.textColor = PhoneBlue;
-
-            DescriptionStyle.normal.textColor = PhoneMuted;
-            DescriptionStyle.hover.textColor = PhoneBlue;
-
-            FollowersStyle.normal.textColor = PhoneBlue;
-            FollowersStyle.hover.textColor = PhoneInk;
+            var ink = AYSAccessibility.ContrastColor(PhoneInk,text:true);
+            var blue = AYSAccessibility.ContrastColor(PhoneBlue,text:true);
+            ContentStyle.normal.textColor = CreatorStyle.normal.textColor = NameStyle.normal.textColor = ink;
+            ContentStyle.hover.textColor = CreatorStyle.hover.textColor = NameStyle.hover.textColor = blue;
+            DescriptionStyle.normal.textColor = AYSAccessibility.ContrastColor(PhoneMuted,text:true);
+            DescriptionStyle.hover.textColor = blue;
+            FollowersStyle.normal.textColor = blue;
+            FollowersStyle.hover.textColor = ink;
         }
 
 
@@ -1087,9 +1085,6 @@ namespace AreYouSure
 
         void DrawPosts(PostSO[] Posts, List<PostRect> PostRects, float ContentWidth, int newFrom = -1)
         {
-            CreatorStyle.normal.textColor = PhoneInk;
-            CreatorStyle.hover.textColor = PhoneBlue;
-
             for (int i = 0; i < Posts.Length; i++)
             {
                 PostSO Post = Posts[i];
@@ -1146,10 +1141,12 @@ namespace AreYouSure
                 DrawPostMetadata(Post, postRect);
 
 
+                var blue = AYSAccessibility.ContrastColor(PhoneBlue,text:true);
+                var accessibility = AYSAccessibility.Current;
+                bool animate = !accessibility.reduceMotion && !accessibility.highContrast;
                 ContentStyle.normal.textColor = !Post.GetVisited()
-                    ? WithAlpha(PhoneBlue, .55f + .45f * Mathf.Sin(Time.time * 4f))
-                    : PhoneInk;
-                ContentStyle.hover.textColor = PhoneBlue;
+                    ? WithAlpha(blue, animate ? .55f + .45f * Mathf.Sin(Time.time * 4f) : 1)
+                    : AYSAccessibility.ContrastColor(PhoneInk,text:true);
 
                 GUI.Label(postRect.ContentRect, Post.text, ContentStyle);
 

@@ -265,7 +265,7 @@ namespace AreYouSure
             Rule(bx,by,bw,WithAlpha(Cream,.40f));by+=11;
             var (publisher,author)=Byline(story);
             Text(new Rect(bx,by,bw,24),publisher,Face.Serif,17,Cream,true);by+=29;
-            int titleSize=ReaderSize(28);
+            int titleSize=28;
             float headline=Height(story.title,bw,Face.Serif,titleSize,true);
             Text(new Rect(bx,by,bw,headline),story.title,Face.Serif,titleSize,Cream,true);
             by+=headline+7;

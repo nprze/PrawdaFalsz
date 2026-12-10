@@ -47,7 +47,7 @@ namespace AreYouSure
             var pane=atmosphere.SpeakerPane(cam,raw.x);
             float left=Mathf.Max(17,pane.x*w+8),right=Mathf.Min(w-17,pane.y*w-8);
             if(right-left<270) { left=18;right=w-18; }
-            int type=ReaderSize(17);
+            int type=17;
             float measure=Style(Face.Script,type,BubbleInk,false,TextAnchor.UpperLeft,false).CalcSize(new GUIContent(line)).x;
             float width=Mathf.Clamp(measure+39,229,Mathf.Min(384,right-left));
             float height=Height(line,width-31,Face.Script,type)+63;

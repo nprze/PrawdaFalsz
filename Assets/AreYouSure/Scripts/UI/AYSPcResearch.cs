@@ -56,7 +56,7 @@ namespace AreYouSure
             float width = view.width-17, x = 108*scale;
             float contentWidth = width-x-138*scale, rowsY = 382*scale;
             float rowHeight = 59*scale;
-            int rowSize = ReaderSize(Mathf.RoundToInt(33*scale));
+            int rowSize = Mathf.RoundToInt(33*scale);
             string query = tab.researchFilter;
             bool showAll = string.IsNullOrEmpty(query) || string.Equals(query,research.defaultQuery,StringComparison.OrdinalIgnoreCase);
             bool showFallback = research.results.Length == 0 && research.fallbackReport;
@@ -68,7 +68,7 @@ namespace AreYouSure
             tab.researchScroll = BeginPcPageScroll(view,tab.researchScroll,
                 new Rect(0,0,width,Mathf.Max(view.height,height)), PcDomain.ArchiwumNaukiDoliny);
             Text(new Rect(x,115*scale,contentWidth,70*scale),research.resultsHeading,Face.Sans,
-                ReaderSize(Mathf.RoundToInt(50*scale)),Color.black,true);
+                Mathf.RoundToInt(50*scale),Color.black,true);
 
             var form = new Rect(x,237*scale,contentWidth,81*scale);
             bool search = ResearchSearchForm(form,research,tab,scale);
@@ -110,7 +110,7 @@ namespace AreYouSure
             var queryField = new Rect(form.x,form.y,form.width*.585f,form.height);
             var category = new Rect(queryField.xMax,form.y,form.width*.27f,form.height);
             var button = Rect.MinMaxRect(category.xMax,form.y,form.xMax,form.yMax);
-            int size = ReaderSize(Mathf.RoundToInt(38*scale));
+            int size = Mathf.RoundToInt(38*scale);
             float border = 4*scale;
             var input = new Rect(queryField.x+31*scale,form.y+border,queryField.width-55*scale,form.height-2*border);
             var categoryLabel = new Rect(category.x+35*scale,form.y,category.width-116*scale,form.height);
@@ -181,10 +181,10 @@ namespace AreYouSure
             float titleWidth = Mathf.Min(width-2*x,1200*scale);
             float bodyX = x+44*scale, bulletWidth = 31*scale;
             float bodyWidth = width-bodyX-bulletWidth-140*scale;
-            int titleSize = ReaderSize(Mathf.RoundToInt(56*scale));
-            int dateSize = ReaderSize(Mathf.RoundToInt(38*scale));
-            int bodySize = ReaderSize(Mathf.RoundToInt(29*scale));
-            int authorSize = ReaderSize(Mathf.RoundToInt(30*scale));
+            int titleSize = Mathf.RoundToInt(56*scale);
+            int dateSize = Mathf.RoundToInt(38*scale);
+            int bodySize = Mathf.RoundToInt(29*scale);
+            int authorSize = Mathf.RoundToInt(30*scale);
             float titleY = 59*scale;
             const string authorSeparator = ", ";
             var authorStyle = Style(Face.Sans,authorSize,ResearchLink,false,TextAnchor.MiddleLeft,false);
@@ -294,9 +294,9 @@ namespace AreYouSure
                 titleY = back.yMax+20*scale;
             }
             float bulletWidth = 31*scale, gap = 12*scale;
-            int titleSize = ReaderSize(Mathf.RoundToInt(56*scale));
-            int headingSize = ReaderSize(Mathf.RoundToInt(38*scale));
-            int bodySize = ReaderSize(Mathf.RoundToInt(29*scale));
+            int titleSize = Mathf.RoundToInt(56*scale);
+            int headingSize = Mathf.RoundToInt(38*scale);
+            int bodySize = Mathf.RoundToInt(29*scale);
             float titleHeight = Height(author.name,columnWidth,Face.Sans,titleSize,true);
             float headingY = titleY+titleHeight+20*scale;
             float headingHeight = Height(research.authorArticlesHeading,columnWidth,Face.Sans,headingSize,true);

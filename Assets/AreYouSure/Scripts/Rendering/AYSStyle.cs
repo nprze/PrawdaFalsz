@@ -19,6 +19,7 @@ namespace AreYouSure
         UniversalRenderPipelineAsset runtimePipeline;
         RenderPipelineAsset originalPipeline;
         bool restoreApartmentGrading;
+        bool accessibilityGradingApplied;
         public FullScreenPassRendererFeature inkFeature;
         public static readonly string[] Names = { "Sketchbook", "B · Graphic Analog", "C · Cinematic Retro", "URP Lit" };
 
@@ -26,8 +27,10 @@ namespace AreYouSure
         {
             if(Application.isPlaying)
             {
+                AYSAccessibility.Changed += ApplyAccessibility;
                 worldDither=AYSGraphics.Filter!=AYSFilter.Off;
                 SetSchool(school);
+                ApplyAccessibility();
             }
             else Apply(activeProfile);
         }
@@ -89,6 +92,28 @@ namespace AreYouSure
             current.overrideState=authored.overrideState;
         }
 
+        void ApplyAccessibility()
+        {
+            if(!volume) return;
+            bool adjusted=AYSAccessibility.Current.highContrast;
+            if(!adjusted && !accessibilityGradingApplied) return;
+
+            var profile=volume.profile;
+            if(!profile.TryGet<ColorAdjustments>(out var grading))
+                grading=profile.Add<ColorAdjustments>(false);
+            ColorAdjustments authored=null;
+            if(volume.sharedProfile) volume.sharedProfile.TryGet(out authored);
+            ApplyOffset(grading.contrast,authored?.contrast,adjusted ? 20f : 0f);
+            ApplyOffset(grading.postExposure,authored?.postExposure,adjusted ? .15f : 0f);
+            accessibilityGradingApplied=adjusted;
+        }
+
+        static void ApplyOffset(VolumeParameter<float> parameter,VolumeParameter<float> authored,float offset)
+        {
+            parameter.value=(authored?.value ?? 0f)+offset;
+            parameter.overrideState=offset!=0 || (authored?.overrideState ?? false);
+        }
+
         public void SetDither(bool enabled)
         {
             worldDither=enabled;
@@ -123,6 +148,7 @@ namespace AreYouSure
 
         void OnDisable()
         {
+            AYSAccessibility.Changed -= ApplyAccessibility;
             if (!runtimePipeline) return;
             if (QualitySettings.renderPipeline == runtimePipeline) QualitySettings.renderPipeline = originalPipeline;
             Destroy(runtimePipeline);

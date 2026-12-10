@@ -42,7 +42,7 @@ namespace AreYouSure
                 pauseFade.Apply(false, true);
             }
             var previous = GUI.color;
-            GUI.color = PauseBackdrop;
+            GUI.color = AYSAccessibility.ContrastColor(PauseBackdrop);
             GUI.DrawTexture(new Rect(edge, 0, Mathf.Min(250, w-edge), h), pauseFade);
             GUI.color = previous;
         }
