@@ -22,6 +22,7 @@ namespace AreYouSure
         public int ChannelCount => newsOnChannel.Length;
         public Texture Picture => playing>=0 && player.isPrepared ? picture : null;
         public int NewsCount => content ? content.news.Length : 0;
+        public bool IsNews(VideoClip clip) => content && clip && System.Array.IndexOf(content.news,clip)>=0;
 
         internal bool TryGetPlayingFilm(out int channel,out VideoClip clip)
         {
