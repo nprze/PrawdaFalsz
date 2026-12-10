@@ -10,7 +10,7 @@ namespace AreYouSure
         public AudioMixerGroup ambienceBus,footstepsBus,devicesBus,uiBus,dialogueBus,exteriorBus;
         public Vector3 street=new(-4.2f,1.15f,3.55f);
         AudioSource close,foot,pc,crt,dial,window,hinge,fan,conversation;
-        AudioClip wood,tile,click,paper,sms,staticClip,shift,clack,creak,traffic,save;
+        AudioClip wood,tile,click,paper,sms,staticClip,shift,clack,creak,traffic;
         float lastStatic;
         public float RadioVolume { get; private set; }=.7f;
         float nextCar,nextCreak;
@@ -30,7 +30,6 @@ namespace AreYouSure
             tile=Clip("Krok na ceramice",.19f,(t,n)=>(Osc(t,145)*.13f+Osc(t,260)*.13f+n*.64f)*Mathf.Exp(-t*25)*Envelope(t,.19f)*.22f,2200);
             click=Clip("Przełącznik",.085f,(t,n)=>(n*.72f+Osc(t,280)*.19f)*Mathf.Exp(-t*56)*Envelope(t,.085f)*.16f,2000);
             paper=Clip("Przewrócenie papieru",.30f,(t,n)=>Mathf.Sin(Mathf.PI*t/.30f)*n*.082f,2100);
-            save=Clip("Zapis materiału",.19f,(t,n)=>(Osc(t,388)*.51f+Osc(t,543)*.31f)*Mathf.Exp(-t*14)*Envelope(t,.19f)*.099f,980);
             RadioVolume=Mathf.Clamp01(PlayerPrefs.GetFloat("AYS07.radio",.7f));
             sms=Clip("Wiadomość",.35f,(t,n)=>(Osc(t,480)*.8f+Osc(t,720)*.16f)*Mathf.Exp(-t*11)*Envelope(t,.35f)*.10f,1400);
             staticClip=Clip("Przytłumiony szmer radia",2,(t,n)=>(n*.84f+Osc(t,55)*.10f)*(.83f+.17f*Osc(t,1.5f))*.069f,1400);
@@ -135,12 +134,6 @@ namespace AreYouSure
         public void UiTick(float strength=1)
         {
             if(close)close.PlayOneShot(click,.22f*Mathf.Clamp01(strength)*AYSHud.InterfaceVolume);
-        }
-
-        public void Evidence(bool stored,bool photo)
-        {
-            if(!close)return;
-            close.PlayOneShot(stored?save:click,(photo?.33f:.27f)*AYSHud.InterfaceVolume);
         }
 
         public void Sms(){if(close)close.PlayOneShot(sms,.55f*AYSHud.InterfaceVolume);}

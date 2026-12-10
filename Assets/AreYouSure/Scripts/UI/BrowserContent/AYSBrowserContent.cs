@@ -29,10 +29,6 @@ namespace AreYouSure
         public string desktopButton;
         [Tooltip("Podpis ikony przeglądarki na pulpicie i jej przycisku na pasku zadań.")]
         public string browserButton;
-        [Tooltip("Nazwa aplikacji społecznościowej pod ikoną pulpitu i na jej ekranie.")]
-        public string socialButton;
-        [Tooltip("Podpis na ekranie testowym aplikacji społecznościowej.")]
-        public string socialSubtitle;
         [Tooltip("Tytuł na pasku okna przy przeglądaniu stron.")]
         public string browserTitle;
         [Tooltip("Nazwa karty wyświetlanej, gdy jest na niej otwarta Latarnia. Nowe karty zaczynają od Latarni.")]

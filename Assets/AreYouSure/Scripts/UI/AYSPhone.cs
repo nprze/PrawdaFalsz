@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace AreYouSure
 {
@@ -9,9 +8,9 @@ namespace AreYouSure
     {
         static readonly Color PhoneWhite=new(.953f,.963f,.969f), PhoneInk=new(.085f,.134f,.174f);
         static readonly Color PhoneBlue=new(.122f,.335f,.447f), PhoneMuted=new(.29f,.36f,.42f);
-        static readonly Color PhoneLine=new(.13f,.24f,.31f,.16f), PhoneMark=new(.98f,.80f,.37f);
-        static readonly string[] PhoneNames={"Wiadomości","Tower Stack","Połączenia","Powiadomienia"};
-        static readonly Icon[] PhoneIcons={Icon.Mail,Icon.Stack,Icon.Phone,Icon.Bell};
+        static readonly Color PhoneLine=new(.13f,.24f,.31f,.16f);
+        static readonly string[] PhoneNames={"Wiadomości","Krąg","Tower Stack","Powiadomienia"};
+        static readonly Icon[] PhoneIcons={Icon.Mail,Icon.Feed,Icon.Stack,Icon.Bell};
         static readonly Color[] AppColors={new(.147f,.305f,.38f),new(.25f,.31f,.43f),new(.19f,.34f,.32f),new(.32f,.28f,.36f)};
         readonly bool[] phoneSeen=new bool[3];
         readonly HashSet<string> replied=new();
@@ -20,7 +19,9 @@ namespace AreYouSure
         Vector2 phoneScroll;
         Story phonePhotoStory;
         int phonePhotoIndex;
-        bool incomingConnected;
+        static readonly Color SotialSeparator=new(.2f,.2f,.2f);
+        Vector2 SocialScroll,UserScroll;
+        AccountSO CurrentlySelectedUser;
         float sendTime,phonePageChange;
         float phoneRaise;
         int phoneRaiseFrame=-1;
@@ -33,7 +34,8 @@ namespace AreYouSure
             phoneScroll=Vector2.zero;
             Array.Clear(phoneSeen,0,phoneSeen.Length);
             replied.Clear();
-            incomingConnected=false;
+            ReturnToPhoneFeed();
+            SocialScroll=Vector2.zero;
             ReleasePhoneGame();
         }
 
@@ -46,6 +48,12 @@ namespace AreYouSure
                 return true;
             }
             if(phonePage==PhonePage.Lock)return false;
+            if(phonePage==PhonePage.Feed && CurrentlySelectedUser)
+            {
+                ReturnToPhoneFeed();
+                game.audioRig?.UiTick();
+                return true;
+            }
             GoPhone(phonePage==PhonePage.Home?PhonePage.Lock:PhonePage.Home);
             return true;
         }
@@ -64,17 +72,15 @@ namespace AreYouSure
             switch(id)
             {
                 case 0:
-                    OpenPhoneMessage(game.PhoneChannel==1?1:0);
+                    OpenPhoneMessage(game.Channel);
                     break;
                 case 1:
-                    StartPhoneGame();
-                    GoPhone(PhonePage.TowerStack);
+                    ReturnToPhoneFeed();
+                    GoPhone(PhonePage.Feed);
                     break;
                 case 2:
-                    phoneSeen[2]=true;
-                    game.SelectPhoneChannel(2);
-                    incomingConnected=false;
-                    GoPhone(PhonePage.Incoming);
+                    StartPhoneGame();
+                    GoPhone(PhonePage.TowerStack);
                     break;
                 case 3:
                     GoPhone(PhonePage.Notifications);
@@ -85,7 +91,7 @@ namespace AreYouSure
         void OpenPhoneMessage(int channel)
         {
             phoneSeen[channel]=true;
-            game.SelectPhoneChannel(channel);
+            game.SelectChannel(channel);
             GoPhone(PhonePage.Sms);
         }
 
@@ -96,30 +102,15 @@ namespace AreYouSure
             phoneScroll=Vector2.zero;
         }
 
-        static Rect PhonePointerBounds(Rect shell)
-            =>Rect.MinMaxRect(shell.x,shell.y,shell.xMax+47,shell.yMax+7);
-
-        internal bool PhoneCoversPointer()
-        {
-            if(Mouse.current==null || HudScale<.01f)return false;
-            var pointer=Mouse.current.position.ReadValue();
-            pointer.y=Screen.height-pointer.y;
-            return PhonePointerBounds(PhoneShell(Screen.width/HudScale,Screen.height/HudScale)).Contains(pointer/HudScale);
-        }
-
         void Phone(Rect shell)
         {
-            var input=Event.current;
-            if(input.type==EventType.MouseDown&&PhonePointerBounds(shell).Contains(input.mousePosition))
-                GUIUtility.keyboardControl=0;
-
+            var story=game.Current;
             var display=new Rect(shell.x+7,shell.y+7,shell.width-14,shell.height-14);
-            bool system=phonePage is PhonePage.Lock or PhonePage.Home or PhonePage.Notifications||
-                        phonePage==PhonePage.Incoming&&!incomingConnected;
+            bool system=phonePage is PhonePage.Lock or PhonePage.Home or PhonePage.Notifications;
             var ui=PhoneFrame(shell,display,system);
             if(QuietButton(new Rect(shell.xMax+8,shell.y+3,37,35),"",Icon.Close,Cream,Petrol))
             {
-                game.ClosePhone();
+                game.ExitStation();
                 return;
             }
 
@@ -130,8 +121,8 @@ namespace AreYouSure
                 case PhonePage.Lock: PhoneLock(display); break;
                 case PhonePage.Home: PhoneHome(display); break;
                 case PhonePage.Notifications: PhoneNotifications(display); break;
-                case PhonePage.Sms: PhoneSms(display,game.PhoneStory); break;
-                case PhonePage.Incoming: PhoneIncoming(display,game.PhoneStory); break;
+                case PhonePage.Sms: PhoneSms(display,story); break;
+                case PhonePage.Feed: PhoneSocial(display); break;
                 case PhonePage.TowerStack: PhoneTowerStack(display); break;
             }
 
@@ -201,7 +192,7 @@ namespace AreYouSure
             Shape(panel,new Color(.08f,.116f,.159f,.83f),8);
             Glyph(Icon.Bell,new Rect(panel.x+13,panel.y+19,24,24),Cream);
             Text(new Rect(panel.x+49,panel.y+12,panel.width-57,21),"Powiadomienia",Face.System,17,Cream,true);
-            Text(new Rect(panel.x+49,panel.y+35,panel.width-57,21),"Wiadomości i połączenia",Face.System,13,Pale);
+            Text(new Rect(panel.x+49,panel.y+35,panel.width-57,21),"Nowe wiadomości",Face.System,13,Pale);
             if(Hit(panel))GoPhone(PhonePage.Notifications);
             var unlock=new Rect(r.center.x-82,r.yMax-89,164,43);
             Shape(unlock,WithAlpha(PhoneInk,.78f),8);
@@ -221,7 +212,7 @@ namespace AreYouSure
                 Shape(tile,cell.Contains(Event.current.mousePosition)?Color.Lerp(AppColors[i],Cream,.15f):AppColors[i],10);
                 Glyph(PhoneIcons[i],new Rect(tile.x+10,tile.y+10,26,26),Cream);
                 Text(new Rect(cell.x,cell.y+51,width,20),PhoneNames[i],Face.System,14,Cream,true,TextAnchor.MiddleCenter);
-                if((i==0&&(!phoneSeen[0]||!phoneSeen[1]))||(i==2&&!phoneSeen[2]))Shape(new Rect(tile.xMax-10,tile.y+3,7,7),new Color(.96f,.71f,.4f),3.5f);
+                if(i==0&&Array.IndexOf(phoneSeen,false)>=0)Shape(new Rect(tile.xMax-10,tile.y+3,7,7),new Color(.96f,.71f,.4f),3.5f);
                 if(Hit(cell))OpenPhoneApp(i);
             }
         }
@@ -234,16 +225,11 @@ namespace AreYouSure
                 var line=new Rect(r.x+18,r.y+132+i*86,r.width-36,72);
                 var entry=game.Round.Get(Source.Phone,i);
                 Shape(line,line.Contains(Event.current.mousePosition)?new Color(.22f,.30f,.39f,.94f):new Color(.10f,.16f,.23f,.90f),7);
-                bool call=i==2;
-                Glyph(call?Icon.Phone:Icon.Mail,new Rect(line.x+13,line.y+16,24,24),Cream);
-                Text(new Rect(line.x+50,line.y+9,line.width-70,19),call?"Połączenie":"Wiadomość",Face.System,14,Cream,true);
+                Glyph(Icon.Mail,new Rect(line.x+13,line.y+16,24,24),Cream);
+                Text(new Rect(line.x+50,line.y+9,line.width-70,19),"Wiadomość",Face.System,14,Cream,true);
                 Text(new Rect(line.x+50,line.y+32,line.width-69,33),entry.title,Face.System,ReaderSize(13),Pale);
                 Glyph(Icon.Forward,new Rect(line.xMax-23,line.center.y-7,13,13),Pale);
-                if(Hit(line))
-                {
-                    if(call)OpenPhoneApp(2);
-                    else OpenPhoneMessage(i);
-                }
+                if(Hit(line))OpenPhoneMessage(i);
             }
         }
 
@@ -262,11 +248,11 @@ namespace AreYouSure
             var contact=Byline(story);
             PhoneHeader(r,"Wiadomości",contact.author.Length>0?contact.author:contact.publisher,Icon.Person);
             if(story==null)return;
-            float tabWidth=(r.width-46)*.5f;
-            for(int i=0;i<2;i++)
+            float tabWidth=(r.width-52)/phoneSeen.Length;
+            for(int i=0;i<phoneSeen.Length;i++)
             {
                 var tab=new Rect(r.x+20+i*(tabWidth+6),r.y+131,tabWidth,26);
-                if(QuietButton(tab,$"Wiadomość {i+1}",Icon.Mail,PhoneBlue,WithAlpha(PhoneBlue,.12f),true,game.PhoneChannel==i))
+                if(Link(tab,$"Wiadomość {i+1}",Face.System,12,PhoneBlue,WithAlpha(PhoneBlue,.12f),game.Channel==i,center:true))
                 {
                     OpenPhoneMessage(i);
                     return;
@@ -286,16 +272,13 @@ namespace AreYouSure
                 var part=story.fragments[i];
                 if(part.Visual&&game.quarry)
                 {
-                    Photo(new Rect(9,y,localWidth-51,111),story,i,PhoneInk,Source.Phone); y+=122;
+                    Photo(new Rect(9,y,localWidth-51,111),story,i,Source.Phone); y+=122;
                     continue;
                 }
                 float height=Height(part.text,localWidth-59,Face.System,ReaderSize(15))+25;
                 var bubble=new Rect(7,y,localWidth-29,height);
-                bool selected=game.Round.Contains(Source.Phone,story,i);
-                Shape(bubble,selected?new Color(.98f,.90f,.63f):bubble.Contains(Event.current.mousePosition)?new Color(.87f,.92f,.944f):new Color(.90f,.93f,.945f),10);
+                Shape(bubble,new Color(.90f,.93f,.945f),10);
                 Text(new Rect(bubble.x+12,bubble.y+9,bubble.width-33,bubble.height-12),part.text,Face.System,ReaderSize(15),PhoneInk);
-                if(selected)Glyph(Icon.Check,new Rect(bubble.xMax-17,bubble.yMax-18,12,12),PhoneBlue);
-                if(Hit(bubble))game.SaveFragment(i,Source.Phone,story);
                 y+=height+9;
             }
             if(sent)
@@ -315,29 +298,323 @@ namespace AreYouSure
             }
         }
 
-        void PhoneIncoming(Rect r,Story story)
+        void PhoneSocial(Rect r)
         {
-            if(story==null)return;
-            if(incomingConnected)
+            DrawFeed(new Rect(r.x+5,r.y+32,r.width-10,r.height-75));
+        }
+
+        void ReturnToPhoneFeed()
+        {
+            CurrentlySelectedUser=null;
+            UserScroll=Vector2.zero;
+        }
+
+        class PostRect
+        {
+            public Rect FullPostRect;
+            public Rect UserRect;
+            public Rect ContentRect;
+            public Rect SeparatorRect;
+            public List<Rect> CommentAuthorRects;
+            public List<Rect> CommentRects;
+        }
+        class UserProfileRect
+        {
+            public Rect NameRect;
+            public Rect DescriptionRect;
+            public Rect FollowersRect;
+        }
+
+        float CalcAllPostsHeight(PostSO[] Posts, Vector2 StartingPosition, float Width, out List<PostRect> PostsRects)
+        {
+            float OutAllPostsHeight = 0;
+            const float IntervalBetweenPosts = 24;
+            const float IntervalBetweenContentAndCreator = 12;
+            const float PostPadding = 16;
+            const float LeftCommentPadding = 16;
+            PostsRects = new List<PostRect>();
+
+            GUIStyle CreatorStyle = new GUIStyle(GUI.skin.label)
             {
-                PhoneHeader(r,"Połączenie",story.source,Icon.Phone);
-                Text(new Rect(r.x+23,r.y+143,r.width-46,23),"Zapis wypowiedzi",Face.System,14,PhoneMuted,true);
-                Reader(new Rect(r.x+19,r.y+174,r.width-33,r.height-228),story,Face.System,PhoneInk,PhoneMark,PhoneLine,Source.Phone);
-                return;
-            }
-            Shape(new Rect(r.center.x-38,r.y+97,76,76),new Color(.13f,.26f,.36f,.91f),38);
-            Glyph(Icon.Person,new Rect(r.center.x-18,r.y+116,36,36),Cream);
-            Text(new Rect(r.x+21,r.y+199,r.width-42,27),"Połączenie przychodzące",Face.System,16,Pale,false,TextAnchor.MiddleCenter);
-            Text(new Rect(r.x+21,r.y+231,r.width-42,91),Byline(story).publisher,Face.System,ReaderSize(24),Cream,true,TextAnchor.UpperCenter);
-            float y=r.yMax-146;
-            var answer=new Rect(r.x+28,y,r.width-56,43);
-            Shape(answer,new Color(.14f,.35f,.31f),10);
-            if(QuietButton(answer,"Odbierz",Icon.Phone,Cream,new Color(.18f,.43f,.38f)))
+                fontSize = 15,
+                fontStyle = FontStyle.Bold,
+                wordWrap = true
+            };
+
+            GUIStyle ContentStyle = new GUIStyle(GUI.skin.label)
             {
-                incomingConnected=true;
-                game.audioRig?.UiTick();
+                fontSize = 14,
+                wordWrap = true,
+                richText = true
+            };
+
+            for (int i = 0; i < Posts.Length; i++)
+            {
+                PostSO Post = Posts[i];
+                PostRect CurrentPostRect = new PostRect();
+
+                float CardHeight = PostPadding * 2;
+
+                float CreatorHeight = CreatorStyle.CalcHeight(new GUIContent(Post.Account.fullName), Width - (PostPadding * 2));
+                float ContentHeight = ContentStyle.CalcHeight(new GUIContent(Post.text), Width - (PostPadding * 2));
+
+                CurrentPostRect.UserRect = new Rect(StartingPosition.x + PostPadding + 10.0f, StartingPosition.y + OutAllPostsHeight + PostPadding, Width - (PostPadding * 2), CreatorHeight);
+                CardHeight += CreatorHeight + IntervalBetweenContentAndCreator + ContentHeight;
+
+                if (Post.GetDisplayComments())
+                {
+                    CurrentPostRect.CommentAuthorRects = new List<Rect>();
+                    CurrentPostRect.CommentRects = new List<Rect>();
+                    float YCursor = CurrentPostRect.UserRect.y + CreatorHeight + IntervalBetweenContentAndCreator + 50.0f;
+                    for (int j = 0; j < Post.Comments.Length; j++)
+                    {
+                        float commentAuthorHeight = ContentStyle.CalcHeight(new GUIContent(Post.Comments[j].Account.fullName), Width - (PostPadding * 2) - LeftCommentPadding);
+                        CurrentPostRect.CommentAuthorRects.Add(new Rect(StartingPosition.x + PostPadding + LeftCommentPadding, YCursor, Width - (PostPadding * 2), commentAuthorHeight));
+                        CardHeight += commentAuthorHeight;
+                        YCursor += commentAuthorHeight;
+
+                        float commentHeight = ContentStyle.CalcHeight(new GUIContent(Post.Comments[j].text), Width - (PostPadding * 2) - LeftCommentPadding);
+                        CurrentPostRect.CommentRects.Add(new Rect(StartingPosition.x + PostPadding + LeftCommentPadding, YCursor, Width - (PostPadding * 2), commentHeight));
+                        CardHeight += commentHeight;
+                        YCursor += commentHeight;
+                    }
+                    CardHeight += 32;
+                }
+
+                CurrentPostRect.ContentRect = new Rect(StartingPosition.x + PostPadding, CurrentPostRect.UserRect.y + CreatorHeight + IntervalBetweenContentAndCreator, Width - (PostPadding * 2), ContentHeight);
+
+                CurrentPostRect.SeparatorRect = new Rect(StartingPosition.x, StartingPosition.y + OutAllPostsHeight + CardHeight + (IntervalBetweenPosts * 0.5f), Width, 1);
+
+                OutAllPostsHeight += CardHeight + IntervalBetweenPosts;
+
+                CurrentPostRect.FullPostRect = new Rect(
+                    0,
+                    CurrentPostRect.UserRect.y - 16,
+                    Width,
+                    CardHeight
+                    );
+
+                PostsRects.Add(CurrentPostRect);
             }
-            if(QuietButton(new Rect(r.center.x-68,y+54,136,35),"Odrzuć",Icon.Close,Cream,WithAlpha(Cream,.16f)))GoPhone(PhonePage.Home);
+
+            return OutAllPostsHeight;
+        }
+        float CalcUserProfileHeight(AccountSO User, Vector2 StartingPosition, float Width, out UserProfileRect ProfileRects)
+        {
+            float OutProfileHeight = 0;
+            const float Padding = 20.0f;
+            ProfileRects = new UserProfileRect();
+
+            GUIStyle NameStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 24
+            };
+
+            GUIStyle DescriptionStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 14,
+                wordWrap = true
+            };
+
+            GUIStyle FollowersStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 16,
+                fontStyle = FontStyle.Bold
+            };
+
+            float NameHeight = NameStyle.CalcHeight(new GUIContent(User.fullName), Width - (Padding * 2));
+            float DescriptionHeight = DescriptionStyle.CalcHeight(new GUIContent(User.description), Width - (Padding * 2));
+            float FollowersHeight = FollowersStyle.CalcHeight(new GUIContent(User.followers.ToString("N0") + " Followers"), Width - (Padding * 2));
+
+            float CurrentY = StartingPosition.y + Padding;
+
+            ProfileRects.NameRect = new Rect(StartingPosition.x + Padding, CurrentY, Width - (Padding * 2), NameHeight);
+            CurrentY += NameHeight + 20.0f;
+
+            ProfileRects.DescriptionRect = new Rect(StartingPosition.x + Padding, CurrentY, Width - (Padding * 2), DescriptionHeight);
+            CurrentY += DescriptionHeight + 30.0f;
+
+            ProfileRects.FollowersRect = new Rect(StartingPosition.x + Padding, CurrentY, Width - (Padding * 2), FollowersHeight);
+            CurrentY += FollowersHeight + Padding;
+
+            OutProfileHeight = CurrentY - StartingPosition.y;
+
+            return OutProfileHeight;
+        }
+
+        void DrawPosts(PostSO[] Posts, List<PostRect> PostRects, float ContentWidth)
+        {
+            GUIStyle CreatorStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 15,
+                fontStyle = FontStyle.Bold,
+                normal = { textColor = WebInk }
+            };
+
+            GUIStyle ContentStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 14,
+                wordWrap = true,
+                richText = true,
+                normal = { textColor = WebInk }
+            };
+
+            for (int i = 0; i < Posts.Length; i++)
+            {
+                PostSO Post = Posts[i];
+
+                Fill(PostRects[i].FullPostRect, new UnityEngine.Color(0.12f, 0.14f, 0.19f, 0.35f));
+
+                Rect AvatarRect = new Rect(
+                    PostRects[i].UserRect.x - 10.0f,
+                    PostRects[i].UserRect.y + 1,
+                    5,
+                    18
+                );
+
+                Fill(AvatarRect, SotialSeparator);
+
+                GUI.Label(PostRects[i].UserRect, Post.Account.fullName, CreatorStyle);
+
+                if (Hit(PostRects[i].UserRect))
+                {
+                    CurrentlySelectedUser = Post.Account;
+                }
+
+                GUI.Label(PostRects[i].ContentRect, Post.text, ContentStyle);
+
+
+                if (Post.GetDisplayComments())
+                {
+                    // a frame delay
+                    if (Post.GetDisplayComments())
+                    {
+                        for (int j = 0; j < Post.Comments.Length; j++)
+                        {
+                            GUI.Label(PostRects[i].CommentAuthorRects[j], Post.Comments[j].Account.fullName, CreatorStyle);
+                            GUI.Label(PostRects[i].CommentRects[j], Post.Comments[j].text, ContentStyle);
+                        }
+                    }
+                }
+
+                if (Hit(PostRects[i].ContentRect))
+                {
+                    Post.SetDisplayComments(!Post.GetDisplayComments());
+                }
+
+                if (i < Posts.Length - 1)
+                {
+                    Fill(PostRects[i].SeparatorRect, SotialSeparator);
+                }
+            }
+        }
+
+        void DrawFeed(Rect r)
+        {
+            Fill(r, DesktopGlass);
+
+            var feed=game.CurrentFeed;
+            if(!feed || feed.Posts==null)return;
+
+            float ContentWidth = r.width;
+            bool DrawUserPanel = CurrentlySelectedUser != null;
+            Rect ContentScrollBox = r;
+
+            if (!DrawUserPanel)
+            {
+                List<PostRect> PostRects = new List<PostRect>();
+
+                float AllPostsHeight = CalcAllPostsHeight(feed.Posts, new Vector2(0, 0), ContentWidth, out PostRects);
+
+                SocialScroll = GUI.BeginScrollView(
+                    ContentScrollBox,
+                    SocialScroll,
+                    new Rect(0, 0, ContentWidth, AllPostsHeight),
+                    GUIStyle.none,
+                    GUIStyle.none
+                );
+                DrawPosts(feed.Posts, PostRects, ContentWidth);
+                ObservePhoneSocial(feed.Posts,PostRects,ContentScrollBox,SocialScroll,null);
+
+                GUI.EndScrollView();
+            }
+            else
+            {
+                Rect BackButtonRect = new Rect(ContentScrollBox.x, ContentScrollBox.y, ContentWidth, 30);
+
+                GUIStyle BackSytle = new GUIStyle(GUI.skin.label)
+                {
+                    fontSize = 24,
+                    normal = { textColor = WebInk }
+                };
+
+                GUI.Label(BackButtonRect, "<- Back to feed", BackSytle);
+                if (Hit(BackButtonRect))
+                {
+                    ReturnToPhoneFeed();
+                    return;
+                }
+
+                ContentScrollBox.yMin=BackButtonRect.yMax;
+                List<PostSO> UserPosts = new List<PostSO>();
+
+                foreach (PostSO Post in feed.Posts)
+                {
+                    if (Post.Account == CurrentlySelectedUser)
+                    {
+                        UserPosts.Add(Post);
+                    }
+                }
+
+                var profilePosts=UserPosts.ToArray();
+                UserProfileRect ProfileRects;
+                float ProfileHeight = CalcUserProfileHeight(CurrentlySelectedUser, Vector2.zero, ContentWidth, out ProfileRects);
+
+                List<PostRect> PostRects = new List<PostRect>();
+                float PostsHeight = CalcAllPostsHeight(profilePosts, new Vector2(0, ProfileHeight), ContentWidth, out PostRects);
+
+                float TotalHeight = ProfileHeight + PostsHeight;
+
+                UserScroll = GUI.BeginScrollView(
+                    ContentScrollBox,
+                    UserScroll,
+                    new Rect(0, 0, ContentWidth, TotalHeight),
+                    GUIStyle.none,
+                    GUIStyle.none
+                );
+
+                DrawUserProfile(CurrentlySelectedUser, ProfileRects);
+                DrawPosts(profilePosts, PostRects, ContentWidth);
+                ObservePhoneSocial(profilePosts,PostRects,ContentScrollBox,UserScroll,CurrentlySelectedUser);
+
+                GUI.EndScrollView();
+            }
+        }
+        void DrawUserProfile(AccountSO User, UserProfileRect ProfileRects)
+        {
+            GUIStyle NameStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 24,
+                normal = { textColor = WebInk }
+            };
+
+            GUIStyle DescriptionStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 14,
+                wordWrap = true,
+                normal = { textColor = WebInk }
+            };
+
+            GUIStyle FollowersStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 16,
+                fontStyle = FontStyle.Bold,
+                normal = { textColor = WebInk }
+            };
+
+            GUI.Label(ProfileRects.NameRect, User.fullName, NameStyle);
+            GUI.Label(ProfileRects.DescriptionRect, User.description, DescriptionStyle);
+            GUI.Label(ProfileRects.FollowersRect, User.followers.ToString("N0") + " Followers", FollowersStyle);
         }
     }
 }

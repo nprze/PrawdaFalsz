@@ -132,12 +132,6 @@ namespace AreYouSure
             }
         }
 
-        internal AYSStation StationInView()
-        {
-            FindInteraction();
-            return Hovered;
-        }
-
         public bool BeginStation(AYSStation target)
         {
             if(!target || !target.cameraPoint || !target.lookAt || Busy || !home)return false;

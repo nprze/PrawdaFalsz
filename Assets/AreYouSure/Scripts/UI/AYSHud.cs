@@ -14,7 +14,6 @@ namespace AreYouSure
         readonly Dictionary<(Face,int,Color,bool,TextAnchor,bool),GUIStyle> styles=new();
         Font[] fonts;
         Vector2Int windowedSize;
-        bool devicePointerCaptured;
         static float HudScale=>Mathf.Min(Screen.width/1280f,Screen.height/720f);
 
         static Color Color32From(byte red,byte green,byte blue)=>new Color32(red,green,blue,255);
@@ -83,6 +82,7 @@ namespace AreYouSure
         void SearchHud(float w,float h)
         {
             if(!game.Station)deviceOpen=null;
+            BeginMediaObservation();
             var phone=PhoneShell(w,h);
             bool paused=game.Paused, wasEnabled=GUI.enabled;
             var input=Event.current;
@@ -94,9 +94,16 @@ namespace AreYouSure
             try
             {
                 RoundHud(w,h);
-                if(game.Station && !game.player.Busy)DrawPrimaryDevice(w,h,phone);
-                if(game.PhoneOpen)Phone(phone);
-                else PhoneAtRest(phone);
+                if(game.PhoneOpen)
+                {
+                    if(game.BehindPhone)DrawDeviceBehindPhone(w,h);
+                    Phone(phone);
+                }
+                else
+                {
+                    if(game.Station && !game.player.Busy)ShowDevice(w,h);
+                    PhoneAtRest(phone);
+                }
             }
             finally
             {
@@ -104,7 +111,6 @@ namespace AreYouSure
                 if(blockInput)input.type=eventType;
             }
 
-            ObserveRoundMedia(w,h);
             if(paused)
             {
                 Fill(new Rect(0,0,w,h),WithAlpha(Night,.38f));
@@ -112,35 +118,22 @@ namespace AreYouSure
                 else if(graphicsPage!=0)GraphicsPanel(w,h);
                 else Pause(w,h);
             }
-            else
-            {
-                accessOpen=false;
-                EvidenceNotice(w,h);
-            }
+            else accessOpen=false;
         }
 
-        void DrawPrimaryDevice(float w,float h,Rect phone)
+        void DrawDeviceBehindPhone(float w,float h)
         {
             var input=Event.current;
             var type=input.type;
             var pointer=input.mousePosition;
-            bool overPhone=game.PhoneOpen&&PhonePointerBounds(phone).Contains(pointer);
-            bool hidePointer=overPhone&&!devicePointerCaptured;
-            bool suppressEvent=hidePointer&&(input.isMouse||type==EventType.ScrollWheel);
-            if(suppressEvent)input.type=EventType.Ignore;
-            if(hidePointer)input.mousePosition=new Vector2(-10000,-10000);
-            try
-            {
-                ShowDevice(w,h);
-                if(type==EventType.MouseDown)
-                    devicePointerCaptured=!overPhone&&GUIUtility.hotControl!=0;
-                if(type==EventType.MouseUp||GUIUtility.hotControl==0)
-                    devicePointerCaptured=false;
-            }
+            bool blockInput=type!=EventType.Layout && type!=EventType.Repaint;
+            if(blockInput)input.type=EventType.Ignore;
+            input.mousePosition=new Vector2(-10000,-10000);
+            try { game.AsBehindPhone(()=>ShowDevice(w,h)); }
             finally
             {
-                if(suppressEvent)input.type=type;
-                if(hidePointer)input.mousePosition=pointer;
+                input.mousePosition=pointer;
+                if(blockInput)input.type=type;
             }
         }
 

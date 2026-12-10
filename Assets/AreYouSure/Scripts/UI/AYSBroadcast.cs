@@ -4,10 +4,7 @@ namespace AreYouSure
 {
     public sealed partial class AYSHud
     {
-        static readonly string[] ChannelName={"DOLINA 1","LOKALNA 2","PRYZMAT 3"};
-        static readonly Color[] ChannelColor={new(.105f,.30f,.39f),new(.40f,.16f,.16f),new(.21f,.31f,.23f)};
         string broadcastKey;
-        Texture2D newsPresenter;
         Vector2 bubblePosition;
         int bubbleSpeaker=-1,bubbleFrame=-1;
         float bubbleReveal,dragFrequency,dragVolume;
@@ -27,71 +24,35 @@ namespace AreYouSure
             fragment=0;
         }
 
-        void Television(float w,float h,Story story)
+        // The TV shows the film of the selected channel, framed by the TV screen as seen from the camera.
+        void Television(float w,float h)
         {
-            if(story==null)return;
-            StartBroadcast(story);
             int channel=game.Channel;
-            var camera=game.player.eye;
-            var normalized=game.Station.ScreenRect(camera);
+            var normalized=game.Station.ScreenRect(game.player.eye);
             var picture=new Rect(normalized.x*w,normalized.y*h,normalized.width*w,normalized.height*h);
-            picture=Rect.MinMaxRect(Mathf.Max(21,picture.xMin),Mathf.Max(38,picture.yMin),Mathf.Min(w-22,picture.xMax),Mathf.Min(h-196,picture.yMax));
-            int image=VisualPart(story);
-            if(picture.width>=185&&picture.height>=102)
+            picture=Rect.MinMaxRect(Mathf.Max(21,picture.xMin),Mathf.Max(38,picture.yMin),Mathf.Min(w-22,picture.xMax),Mathf.Min(h-22,picture.yMax));
+            if(picture.width>=40&&picture.height>=24)
             {
-                var tint=ChannelColor[channel];
-                TvStudio(picture,channel,tint);
-                var report=new Rect(picture.x+picture.width*.07f,picture.y+picture.height*.13f,picture.width*.47f,picture.height*.44f);
-                if(image>=0&&game.quarry)
+                Fill(picture,Color.black);
+                var film=game.television?game.television.Picture:null;
+                if(film)
                 {
-                    GUI.DrawTexture(report,game.quarry,ScaleMode.ScaleAndCrop);
-                    if(Hit(report))game.SaveFragment(image);
-                    if(game.Round.Contains(Source.TV,story,image))CropMarks(report,Brass);
+                    GUI.DrawTexture(picture,film,ScaleMode.ScaleToFit);
+                    ObserveTelevision(game.television);
                 }
-                else Text(report,Byline(story).publisher,Face.System,Mathf.Clamp((int)(picture.width*.036f),16,26),Cream,true);
-                if(!newsPresenter)newsPresenter=Resources.Load<Texture2D>("AYS08/Presenter");
-                var anchor=new Rect(picture.x+picture.width*.49f,picture.y+picture.height*.07f,picture.width*.49f,picture.height*.70f);
-                if(newsPresenter)GUI.DrawTexture(anchor,newsPresenter,ScaleMode.ScaleToFit);
-                for(float line=picture.y+4;line<picture.yMax-60;line+=4)
-                    Rule(picture.x,line,picture.width,new Color(.03f,.06f,.07f,.065f));
-                var bug=new Rect(picture.xMax-125,picture.y+9,114,22);
-                Fill(bug,tint);
-                Text(bug,ChannelName[channel],Face.Mono,12,Cream,true,TextAnchor.MiddleCenter);
-                float lowerHeight=Mathf.Min(74,Mathf.Max(47,picture.height*.24f));
-                var lower=new Rect(picture.x,picture.yMax-lowerHeight,picture.width,lowerHeight);
-                Fill(lower,tint);
-                Text(new Rect(lower.x+8,lower.y+5,lower.width-16,lower.height-23),story.title,channel==1?Face.Serif:Face.System,
-                    Mathf.Clamp(Mathf.RoundToInt(picture.width*.036f),14,23),Cream,true);
-                var crawl=new Rect(lower.x,lower.yMax-19,lower.width,19);
-                Fill(crawl,new Color(.045f,.084f,.09f));
-                Text(new Rect(crawl.x+7,crawl.y+2,crawl.width-15,16),Byline(story).publisher+"  /  "+story.date,Face.Mono,11,Cream);
                 if(game.SwitchFx>.03f)Fill(picture,WithAlpha(Night,.17f*game.SwitchFx/.16f));
             }
-            var remote=new Rect(w-316,22,298,38);
+            int channels=game.ChannelCount(Source.TV);
+            var remote=new Rect(w-18-(channels*56+130),22,channels*56+130,38);
             Shape(remote,WithAlpha(Night,.94f),5);
-            for(int i=0;i<3;i++)
+            for(int i=0;i<channels;i++)
             {
                 var btn=new Rect(remote.x+5+i*56,remote.y+4,52,30);
-                if(QuietButton(btn,$"{i+1}",Icon.Tv,Cream,i==channel?ChannelColor[i]:Petrol,true,i==channel))
+                if(QuietButton(btn,$"{i+1}",Icon.Tv,Cream,i==channel?Brass:Petrol,true,i==channel))
                     game.SelectChannel(i);
             }
-            if(QuietButton(new Rect(remote.x+174,remote.y+4,31,30),"",Icon.Pause,Cream,Petrol))game.SetPause(true);
+            if(QuietButton(new Rect(remote.x+11+channels*56,remote.y+4,31,30),"",Icon.Pause,Cream,Petrol))game.SetPause(true);
             if(QuietButton(new Rect(remote.xMax-87,remote.y+4,82,30),"Wyjdź",Icon.Close,Cream,Petrol))game.ExitStation();
-            if(game.Station)Transcript(w,h,story,ChannelName[channel]+"    /    "+Byline(story).publisher,image);
-        }
-
-        void TvStudio(Rect r,int channel,Color tint)
-        {
-            Fill(r,Color.Lerp(new Color(.085f,.13f,.16f),tint,.72f));
-            int bands=7;
-            for(int i=0;i<bands;i++)
-            {
-                float x=r.x+r.width*(i/(float)bands);
-                Fill(new Rect(x,r.y,r.width/bands,r.height),WithAlpha(tint,.12f+.042f*i));
-            }
-            var field=new Rect(r.x+r.width*.065f,r.y+r.height*.117f,r.width*.48f,r.height*.47f);
-            Stroke(field,WithAlpha(Cream,.38f),1);
-            Rule(r.x,r.y+r.height*.69f,r.width,WithAlpha(Cream,.48f));
         }
 
         void Radio(float w,float h,Story story)
@@ -115,8 +76,9 @@ namespace AreYouSure
                 Text(bar,"Szmer między stacjami",Face.Sans,15,Pale,false,TextAnchor.MiddleCenter);
                 return;
             }
+            ObserveRadio(game.Channel,story);
             StartBroadcast(story);
-            Transcript(w,h,story,$"FM {game.Frequency:0.0}    /    {Byline(story).publisher}",-1);
+            Transcript(w,h,story,$"FM {game.Frequency:0.0}    /    {Byline(story).publisher}");
         }
 
         void DrawKnob(Transform knob,bool tune,float w,float h)
@@ -171,7 +133,7 @@ namespace AreYouSure
             Text(legend,tune?"Przeciągnij, aby stroić":$"Głośność  {game.audioRig.RadioVolume:P0}",Face.Sans,13,Cream,false,TextAnchor.MiddleCenter);
         }
 
-        void Transcript(float w,float h,Story story,string source,int photo)
+        void Transcript(float w,float h,Story story,string source)
         {
             if(story.fragments.Length==0)return;
             fragment=Mathf.Clamp(fragment,0,story.fragments.Length-1);
@@ -183,17 +145,11 @@ namespace AreYouSure
             var bar=new Rect((w-width)*.5f,h-(43+textHeight+66),width,textHeight+63);
             Shape(bar,new Color(.036f,.065f,.069f,.98f),5);
             Text(new Rect(bar.x+16,bar.y+7,bar.width-32,21),source,Face.Mono,12,Brass,true);
-            bool saved=game.Round.Contains(game.Station.source,story,fragment);
-            if(saved)Fill(new Rect(bar.x+15,bar.y+29,bar.width-30,textHeight),WithAlpha(Brass,.16f));
             Text(new Rect(bar.x+16,bar.y+28,bar.width-32,textHeight),line.text,voice,text,Cream);
             float y=bar.yMax-30;
             if(QuietButton(new Rect(bar.x+6,y,29,25),"",Icon.Back,Cream,Petrol,fragment>0))MoveTranscript(-1,story);
             if(QuietButton(new Rect(bar.x+37,y,29,25),"",Icon.Forward,Cream,Petrol,fragment+1<story.fragments.Length))MoveTranscript(1,story);
             Text(new Rect(bar.x+71,y+3,98,23),$"{fragment+1} z {story.fragments.Length}",Face.Mono,12,Pale);
-            if(photo>=0&&photo!=fragment&&QuietButton(new Rect(bar.xMax-296,y,125,25),"Zapisz kadr",Icon.Photo,Cream,Petrol))
-                game.SaveFragment(photo);
-            if(QuietButton(new Rect(bar.xMax-170,y,163,25),saved?"Usuń zapis":"Zapisz fragment",saved?Icon.Check:Icon.Save,Cream,Petrol))
-                game.SaveFragment(fragment);
         }
 
         void MoveTranscript(int direction,Story story)

@@ -7,8 +7,8 @@ namespace AreYouSure
 {
     public sealed partial class AYSHud
     {
-        enum PhonePage { Lock, Home, Notifications, Sms, Incoming, TowerStack }
-        enum PcPage { Desktop, Search, SearchPlaceholder, ResearchArchive, WeatherReport, WikiArticle, NewsArticle, Social, NewsIndex, AtlasIndex, AtlasArticle }
+        enum PhonePage { Lock, Home, Notifications, Sms, Feed, TowerStack }
+        enum PcPage { Desktop, Search, SearchPlaceholder, ResearchArchive, WeatherReport, WikiArticle, NewsArticle, NewsIndex, AtlasIndex, AtlasArticle }
         AYSStation deviceOpen;
         Vector2 readerScroll;
         int fragment, photographed=-1;
@@ -23,7 +23,6 @@ namespace AreYouSure
         {
             deviceOpen=station;
             ResetPcBrowser();
-            pcSocialOpen=false;
             newspaperZoom=false;
             enlargedStory=null;
             photographed=-1;
@@ -35,16 +34,12 @@ namespace AreYouSure
 
         internal bool DeviceBack()
         {
+            if(game.PhoneOpen)return PhoneBack();
             if(!game.Station||deviceOpen!=game.Station)return false;
             if(enlargedStory!=null) { enlargedStory=null; ChangedView(); return true; }
             switch(game.Station.source)
             {
                 case Source.Computer:
-                    if(pcSocialOpen)
-                    {
-                        SetPcSocialOpen(false);
-                        return true;
-                    }
                     if(PcDesktopVisible)return false;
                     if(pcPage==PcPage.Search)return true;
                     if(!PcHistory(-1))GoPc(PcPage.Desktop,game.Channel);
@@ -73,7 +68,7 @@ namespace AreYouSure
                 case Source.Computer: Computer(w,h); break;
                 case Source.Newspaper: Newspaper(w,h,story); break;
                 case Source.Radio: Radio(w,h,story); break;
-                case Source.TV: Television(w,h,story); break;
+                case Source.TV: Television(w,h); break;
                 case Source.Window: Window(w,h,story); break;
             }
             DeviceHints(w,h,station.source);
@@ -92,20 +87,7 @@ namespace AreYouSure
             if(visibility>.001f)Fill(r,WithAlpha(Night,.16f*visibility));
         }
 
-        void ReadFragment(Rect r,Story story,int index,Face face,Color color,Color mark,Source source)
-        {
-            if(story==null || index<0 || index>=story.fragments.Length)return;
-            bool saved=game.Round.Contains(source,story,index);
-            bool above=r.Contains(Event.current.mousePosition);
-            if(saved||above)
-                Fill(new Rect(r.x,r.y+2,r.width,r.height-4),WithAlpha(mark,saved?.7f:.34f));
-            int font=ReaderSize(16);
-            Text(new Rect(r.x+5,r.y+3,r.width-31,r.height-4),story.fragments[index].text,face,font,color);
-            if(saved||above)Glyph(saved?Icon.Check:Icon.Save,new Rect(r.xMax-23,r.y+5,16,16),color);
-            if(Hit(r))game.SaveFragment(index,source,story);
-        }
-
-        void Reader(Rect viewport,Story story,Face face,Color text,Color wash,Color rule,Source source)
+        void Reader(Rect viewport,Story story,Face face,Color text,Color rule,Source source)
         {
             if(story==null)return;
             ref Vector2 scroll=ref (source==Source.Phone?ref phoneScroll:ref readerScroll);
@@ -121,7 +103,7 @@ namespace AreYouSure
                 if(part.Visual&&game.quarry)
                 {
                     var photo=new Rect(5,y,width-10,width*.49f);
-                    Photo(photo,story,i,text,source);
+                    Photo(photo,story,i,source);
                     y+=photo.height+5;
                     float caption=Height(part.text,width-14,face,ReaderSize(13));
                     Text(new Rect(6,y,width-14,caption),part.text,face,ReaderSize(13),text);
@@ -129,7 +111,7 @@ namespace AreYouSure
                     continue;
                 }
                 float block=Height(part.text,width-34,face,ReaderSize(16))+11;
-                ReadFragment(new Rect(2,y,width-4,block),story,i,face,text,wash,source);
+                Text(new Rect(7,y+3,width-35,block-4),part.text,face,ReaderSize(16),text);
                 y+=block+9;
                 Fill(new Rect(6,y-5,width-12,1),rule);
             }
@@ -138,10 +120,9 @@ namespace AreYouSure
 
         static int VisualPart(Story story)=>story==null?-1:Array.FindIndex(story.fragments,f=>f.Visual);
 
-        void Photo(Rect art,Story story,int index,Color ink,Source source)
+        void Photo(Rect art,Story story,int index,Source source)
         {
             GUI.DrawTexture(art,game.quarry,ScaleMode.ScaleAndCrop);
-            if(game.Round.Contains(source,story,index))CropMarks(art,new Color(.99f,.87f,.52f));
             if(Hit(art))
             {
                 if(source==Source.Phone)
@@ -179,11 +160,7 @@ namespace AreYouSure
             }
             var photo=new Rect(area.x+18,area.y+47,area.width-36,area.height-154);
             GUI.DrawTexture(photo,game.quarry,ScaleMode.ScaleToFit);
-            bool saved=game.Round.Contains(source,story,index);
-            if(saved)CropMarks(photo,Brass);
             Text(new Rect(photo.x,photo.yMax+8,photo.width,54),story.fragments[index].text,Face.Sans,ReaderSize(15),Pale);
-            if(QuietButton(new Rect(photo.x,area.yMax-46,218,35),saved?"Usuń zapisany kadr":"Zapisz kadr",saved?Icon.Check:Icon.Save,Cream,Petrol))
-                game.SaveFragment(index,source,story);
         }
 
         static void CropMarks(Rect r,Color color)

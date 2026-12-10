@@ -36,10 +36,6 @@ namespace AreYouSure
         public string story;
         [NonSerialized] public Story content;
     }
-    [Serializable] public sealed class EvidenceRecord
-    {
-        public string id, scenarioId, sourceId, materialId, fragment, type, factId, asset;
-    }
     [Serializable] public sealed class ArticleReadingSummary
     {
         public string title, summary;
@@ -52,7 +48,6 @@ namespace AreYouSure
         public readonly int seed;
         public readonly Source openingSource;
         public readonly List<StorySlot> slots = new();
-        public readonly List<EvidenceRecord> evidence = new();
         public readonly HashSet<Source> visited = new();
         public readonly HashSet<string> opened = new();
         readonly System.Random random;
@@ -113,22 +108,6 @@ namespace AreYouSure
         {
             visited.Add(source);
             opened.Add(source + "/" + s.id);
-        }
-        public string EvidenceId(Source source,Story story,int part) => $"{source}:{story.id}:{part}";
-        public bool Contains(Source source,Story story,int part) => evidence.Any(e=>e.id==EvidenceId(source,story,part));
-        public void Toggle(Source source,Story story,int part)
-        {
-            if (part<0 || part>=story.fragments.Length || !slots.Any(s=>s.source==source && s.content==story)) return;
-            string id=EvidenceId(source,story,part);
-            int previous=evidence.FindIndex(x=>x.id==id);
-            if(previous>=0){ evidence.RemoveAt(previous); return; }
-            var f=story.fragments[part];
-            evidence.Add(new EvidenceRecord { id=id, scenarioId=data.id, sourceId=source.ToString(), materialId=story.id,
-                fragment=f.text, type=f.Visual?"kadr":"tekst", factId=f.fact, asset=f.asset });
-        }
-        public void Remove(string id)
-        {
-            evidence.RemoveAll(x=>x.id==id);
         }
     }
 }

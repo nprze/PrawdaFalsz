@@ -27,20 +27,21 @@ namespace AreYouSure
         ScenarioData database;
         int[] lastChannel;
         AYSHud hud;
-        AYSStation phone;
-        public bool PhoneOpen { get; private set; }
-        internal int PhoneChannel => lastChannel[(int)Source.Phone];
-        internal Story PhoneStory => Round.Get(Source.Phone,PhoneChannel);
-        public string LastEvidenceAction { get; private set; }
-        public bool LastEvidenceStored { get; private set; }
-        public bool LastEvidencePhoto { get; private set; }
-        public float LastEvidenceAt { get; private set; }
+        AYSStation phone,behindPhone;
+        public AYSTelevision television { get; private set; }
+        int behindChannel;
 
         void Awake()
         {
             hud=FindFirstObjectByType<AYSHud>();
             phone=Array.Find(stations,s=>s && s.source==Source.Phone);
             HidePhoneModel();
+            var tv=Array.Find(stations,s=>s && s.source==Source.TV);
+            if(tv)
+            {
+                television=gameObject.AddComponent<AYSTelevision>();
+                television.Init(this,tv);
+            }
             database=JsonUtility.FromJson<ScenarioData>(scenario.text);
             int seed=ReadNumber("--ays-seed",configuredSeed);
             ResetRound(seed==0?Environment.TickCount:seed);
@@ -55,7 +56,7 @@ namespace AreYouSure
 
         public void ResetRound(int seed)
         {
-            Station=null; PhoneOpen=false; Paused=false; Channel=0; LastEvidenceAction=null;
+            Station=null; behindPhone=null; Paused=false; Channel=0;
             lastChannel=new int[6];
             Round=new ScenarioRound(database,seed);
             if(hud)
@@ -87,13 +88,7 @@ namespace AreYouSure
                 {
                     if(!hud || !hud.CloseAccess())SetPause(false);
                 }
-                else if(Station && Station.source==Source.Computer && hud && hud.PcBrowserVisible)
-                    SetPause(true);
-                else if(PhoneOpen)
-                {
-                    if(!hud || !hud.PhoneBack())ClosePhone();
-                }
-                else if(Station)
+                else if(Station && (Station.source!=Source.Computer || !hud || !hud.PcBrowserVisible))
                 {
                     if(!hud || !hud.DeviceBack())ExitStation();
                 }
@@ -101,24 +96,23 @@ namespace AreYouSure
             }
             if(k.qKey.wasPressedThisFrame && !Paused && !player.Busy)
             {
-                if(PhoneOpen)ClosePhone();
+                if(PhoneOpen)ExitStation();
                 else OpenPhone();
             }
-            if(k.eKey.wasPressedThisFrame && !Paused && !player.Busy && GUIUtility.keyboardControl==0)
+            // E puts down the device in use; it does nothing while the phone is up or text is being typed.
+            if(k.eKey.wasPressedThisFrame && !Paused && Station && !PhoneOpen && !player.Busy &&
+               GUIUtility.keyboardControl==0)ExitStation();
+            else if(k.eKey.wasPressedThisFrame && !Paused && !Station && !player.Busy)
             {
-                if(Station)ExitStation();
-                else if(PhoneOpen)TryStation(player.StationInView());
-                else if(player.HoveredDoor)player.HoveredDoor.Toggle();
+                if(player.HoveredDoor)player.HoveredDoor.Toggle();
                 else TryStation(player.Hovered);
             }
-            if(Station && !Paused && Station.source==Source.Radio && Mouse.current!=null &&
-               (!PhoneOpen || !hud || !hud.PhoneCoversPointer()))
+            if(Station && !Paused && Station.source==Source.Radio && Mouse.current!=null)
             {
                 float scroll=Mouse.current.scroll.ReadValue().y;
                 if(Mathf.Abs(scroll)>.1f)SetFrequency(Frequency+Mathf.Sign(scroll)*.2f);
             }
-            if(Station && !Paused && !player.Busy && (!PhoneOpen || !hud || !hud.PhoneCoversPointer()) &&
-               GUIUtility.keyboardControl==0)
+            if(Station && !Paused && !player.Busy)
             {
                 if(k.leftArrowKey.wasPressedThisFrame)ChangeStationBy(-1);
                 if(k.rightArrowKey.wasPressedThisFrame)ChangeStationBy(1);
@@ -137,13 +131,22 @@ namespace AreYouSure
             if(!Station)return;
             if(Station.source==Source.Radio)SetFrequency(Frequency+delta*.2f);
             else if(Station.source==Source.Newspaper)SelectChannel(Mathf.Clamp(Channel+delta,0,2));
-            else SelectChannel((Channel+3+delta)%3);
+            else
+            {
+                int count=ChannelCount(Station.source);
+                SelectChannel((Channel+count+delta)%count);
+            }
         }
+
+        // The TV has one channel per film; every other device has three.
+        public int ChannelCount(Source source) =>
+            source==Source.TV && television && television.ChannelCount>0 ? television.ChannelCount : 3;
+        public int LastChannel(Source source) => lastChannel[(int)source];
 
         void UpdateInputMode()
         {
             if(!player)return;
-            var walking=!Station && !PhoneOpen && !Paused && !Reviewing;
+            var walking=!Station && !Paused && !Reviewing;
             player.controls=walking;
             Cursor.lockState=walking?CursorLockMode.Locked:CursorLockMode.None;
             Cursor.visible=!walking;
@@ -156,34 +159,35 @@ namespace AreYouSure
             Paused=value;
             UpdateInputMode();
         }
+        public bool PhoneOpen => Station && Station==phone;
+        // The device the player was using when the phone was raised; it is resumed when the phone is put away.
+        public AYSStation BehindPhone => PhoneOpen ? behindPhone : null;
+
+        // Runs draw as if the device behind the phone were the one in use, then puts the phone back.
+        internal void AsBehindPhone(Action draw)
+        {
+            if(!BehindPhone)return;
+            var station=Station;
+            int channel=Channel;
+            Station=behindPhone;Channel=behindChannel;
+            try { draw(); }
+            finally { Station=station;Channel=channel; }
+        }
+
+        // The phone is carried by the player: Q raises it without moving the camera.
+        // It takes priority over a device in use, which is only paused, not left.
         public bool OpenPhone()
         {
             if(!phone || PhoneOpen || Paused)return false;
             if(hud)hud.StopMediaExposure();
             GUIUtility.hotControl=0;
             GUIUtility.keyboardControl=0;
-            PhoneOpen=true;
-            audioRig?.UI(Source.Phone);
+            behindPhone=Station;
+            behindChannel=Channel;
+            Station=phone;
+            SelectChannel(lastChannel[(int)Source.Phone]);
             UpdateInputMode();
             return true;
-        }
-
-        public void ClosePhone()
-        {
-            if(!PhoneOpen)return;
-            if(hud)hud.StopMediaExposure();
-            GUIUtility.hotControl=0;
-            PhoneOpen=false;
-            if(hud)hud.ReturnPhoneToLock();
-            audioRig?.UiTick(.56f);
-            UpdateInputMode();
-        }
-
-        internal void SelectPhoneChannel(int channel)
-        {
-            lastChannel[(int)Source.Phone]=channel;
-            Round.Note(Source.Phone,PhoneStory);
-            audioRig?.UI(Source.Phone);
         }
 
         // The phone no longer lies in the room, so its model and interaction trigger are switched off.
@@ -213,6 +217,15 @@ namespace AreYouSure
             audioRig.UiTick(.56f);
             GUIUtility.hotControl=0;
             GUIUtility.keyboardControl=0;
+            if(PhoneOpen)
+            {
+                Station=behindPhone;
+                behindPhone=null;
+                if(Station)Channel=behindChannel;
+                if(hud)hud.ReturnPhoneToLock();
+                UpdateInputMode();
+                return;
+            }
             audioRig.Tune(0);
             Station=null;
             player.Return();
@@ -223,7 +236,7 @@ namespace AreYouSure
         public void SelectChannel(int channel)
         {
             if(!Station)return;
-            Channel=Mathf.Clamp(channel,0,2);
+            Channel=Mathf.Clamp(channel,0,ChannelCount(Station.source)-1);
             lastChannel[(int)Station.source]=Channel;
             if(Station.source==Source.Radio)
             {
@@ -244,35 +257,6 @@ namespace AreYouSure
             Station.Tune(Frequency);
             audioRig.Tune(Tuned?0:.65f);
             if(Tuned) Round.Note(Station.source,Round.Get(Station.source,Channel));
-        }
-        public void SaveFragment(int fragment)
-        {
-            if(Station)SaveFragment(fragment,Station.source,Current);
-        }
-
-        internal void SaveFragment(int fragment,Source source,Story story)
-        {
-            if(story==null || fragment<0 || fragment>=story.fragments.Length)return;
-            bool had=Round.Contains(source,story,fragment);
-            Round.Toggle(source,story,fragment);
-            bool stored=Round.Contains(source,story,fragment);
-            if(had!=stored)AnnounceEvidence(stored,story.fragments[fragment].Visual);
-        }
-
-        public void RemoveEvidence(string id)
-        {
-            int before=Round.evidence.Count;
-            Round.Remove(id);
-            if(Round.evidence.Count!=before)AnnounceEvidence(false,false);
-        }
-
-        void AnnounceEvidence(bool stored,bool photo)
-        {
-            LastEvidenceAt=Time.unscaledTime;
-            LastEvidenceStored=stored;
-            LastEvidencePhoto=photo;
-            LastEvidenceAction=stored?(photo?"Zapisano kadr":"Zapisano fragment"):"Usunięto z materiałów";
-            audioRig.Evidence(stored,photo);
         }
     }
 }

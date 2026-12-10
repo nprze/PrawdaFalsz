@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 
 namespace AreYouSure
@@ -7,20 +8,16 @@ namespace AreYouSure
     public sealed partial class AYSHud
     {
         static readonly UnityEngine.Color DesktopBlue=new(.13f,.26f,.30f), DesktopInk=new(.048f,.126f,.156f), DesktopGlass=new(.78f,.82f,.79f);
-        static readonly UnityEngine.Color SotialSeparator = new (.2f, .2f, .2f);
         static readonly UnityEngine.Color WebInk=new(.13f,.165f,.16f);
         static readonly UnityEngine.Color GazetteInk=new(.15f,.145f,.117f), GazetteRule=new(.27f,.25f,.19f,.43f);
         static readonly UnityEngine.Color NewsRed=new(.43f,.19f,.165f);
-        bool pcBrowserMinimized,pcSocialOpen;
-        PcPage PcVisiblePage=>pcSocialOpen?PcPage.Social:pcBrowserMinimized?PcPage.Desktop:pcPage;
+        bool pcBrowserMinimized;
+        PcPage PcVisiblePage=>pcBrowserMinimized?PcPage.Desktop:pcPage;
         bool PcDesktopVisible=>PcVisiblePage==PcPage.Desktop;
-        internal bool PcBrowserVisible=>PcVisiblePage is not (PcPage.Desktop or PcPage.Social);
+        internal bool PcBrowserVisible=>PcVisiblePage is not (PcPage.Desktop);
         AYSBrowserContent browserContent;
         AYSBrowserContent BrowserContent => browserContent ? browserContent :
             browserContent=Resources.Load<AYSBrowserContent>("Przegladarka/Przeglądarka");
-        Vector2 SocialScroll;
-        Vector2 UserScroll;
-        AccountSO CurrentlySelectedUser;
 
         void SetPcBrowserMinimized(bool minimized)
         {
@@ -30,27 +27,10 @@ namespace AreYouSure
 
         void OpenPcBrowser()
         {
-            pcSocialOpen=false;
             if(pcBrowserMinimized)SetPcBrowserMinimized(false);
             else GoPc(PcPage.Search,game.Channel);
         }
 
-        void SetPcSocialOpen(bool open)
-        {
-            pcSocialOpen=open;
-            if(open&&ActivePcTab!=null)pcBrowserMinimized=true;
-            ChangedView(resetReaderScroll:false);
-            CurrentlySelectedUser = null;
-
-            // hide all comments by default
-            AYSGame GameDefinition = FindFirstObjectByType<AYSGame>();
-            if (GameDefinition == null) return;
-            foreach (PostSO Post in GameDefinition.CurrentFeed.Posts)
-            {
-                Post.SetDisplayComments(false);
-            }
-            SocialScroll = Vector2.zero;
-        }
 
         void Computer(float w,float h)
         {
@@ -66,8 +46,7 @@ namespace AreYouSure
             Rule(bar.x,bar.y,bar.width,Cream);
             if(QuietButton(new Rect(r.x+9,r.yMax-32,106,26),content.desktopButton,Icon.Home,DesktopInk,new UnityEngine.Color(.59f,.69f,.67f),true,PcDesktopVisible)&&!PcDesktopVisible)
             {
-                if(pcSocialOpen)SetPcSocialOpen(false);
-                else SetPcBrowserMinimized(true);
+                SetPcBrowserMinimized(true);
             }
             if(pcPage!=PcPage.Desktop&&QuietButton(new Rect(r.x+126,r.yMax-32,153,26),content.browserButton,Icon.Globe,DesktopInk,new UnityEngine.Color(.62f,.72f,.68f),true,!pcBrowserMinimized))
                 OpenPcBrowser();
@@ -77,9 +56,6 @@ namespace AreYouSure
             {
                 case PcPage.Desktop:
                     PcDesktop(r);
-                    break;
-                case PcPage.Social:
-                    PcSocial(r);
                     break;
                 default:
                     Browser(r);
@@ -93,7 +69,6 @@ namespace AreYouSure
             var content=BrowserContent;
             float x=r.x+26,y=r.y+23;
             if(PcDesktopShortcut(new Rect(x,y,119,76),content.browserButton,Icon.Globe,14))OpenPcBrowser();
-            if(PcDesktopShortcut(new Rect(x,y+89,119,76),content.socialButton,Icon.Comments,13))SetPcSocialOpen(true);
             var mark=new Rect(r.x+r.width*.42f,r.y+117,r.width*.50f,241);
             Shape(new Rect(mark.x+12,mark.y+4,90,90),WithAlpha(Cream,.16f),45);
             Shape(new Rect(mark.x+56,mark.y+19,67,67),new  UnityEngine.Color(.27f,.49f,.49f),34);
@@ -260,7 +235,7 @@ namespace AreYouSure
             Text(new Rect(bx,by,bw,32),(author.Length>0?author+"  ·  ":"")+story.date,Face.Sans,13,Pale);
             by+=33;
             Rule(bx,by,bw,WithAlpha(Cream,.28f));by+=8;
-            Reader(new Rect(bx-5,by,bw+10,Mathf.Max(80,body.yMax-by-46)),story,Face.Serif,Cream,WithAlpha(Brass,.39f),WithAlpha(Cream,.16f),Source.Newspaper);
+            Reader(new Rect(bx-5,by,bw+10,Mathf.Max(80,body.yMax-by-46)),story,Face.Serif,Cream,WithAlpha(Cream,.16f),Source.Newspaper);
             var strip=new Rect(bx,body.yMax-35,bw,28);
             var middle=new Rect(strip.x,strip.y,158,28);
             if(QuietButton(new Rect(middle.x,middle.y,27,27),"",Icon.Back,Cream,Petrol,game.Channel>0))NewspaperPage(game.Channel-1);
@@ -300,279 +275,5 @@ namespace AreYouSure
             ChangedView();
         }
 
-        void PcSocial(Rect r)
-        {
-            DrawFeed(r);
-        }
-
-        class PostRect
-        {
-            public Rect UserRect;
-            public Rect ContentRect;
-            public Rect SeparatorRect;
-        }
-        class UserProfileRect
-        {
-            public Rect NameRect;
-            public Rect DescriptionRect;
-            public Rect FollowersRect;
-        }
-
-        float CalcAllPostsHeight(PostSO[] Posts, Vector2 StartingPosition, float Width, out List<PostRect> PostsRects)
-        {
-            float OutAllPostsHeight = 0;
-            const float IntervalBetweenPosts = 24;
-            const float IntervalBetweenContentAndCreator = 12;
-            const float PostPadding = 16;
-            PostsRects = new List<PostRect>();
-
-            GUIStyle CreatorStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 15,
-                fontStyle = FontStyle.Bold,
-                wordWrap = true
-            };
-
-            GUIStyle ContentStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 14,
-                wordWrap = true,
-                richText = true
-            };
-
-            for (int i = 0; i < Posts.Length; i++)
-            {
-                PostSO Post = Posts[i];
-                PostRect CurrentPostRect = new PostRect();
-
-                float CardHeight = PostPadding * 2;
-
-                float CreatorHeight = CreatorStyle.CalcHeight(new GUIContent(Post.Account.fullName), Width - (PostPadding * 2));
-                float ContentHeight = ContentStyle.CalcHeight(new GUIContent(Post.text), Width - (PostPadding * 2));
-
-                CurrentPostRect.UserRect = new Rect(StartingPosition.x + PostPadding + 10.0f, StartingPosition.y + OutAllPostsHeight + PostPadding, Width - (PostPadding * 2), CreatorHeight);
-                CardHeight += CreatorHeight + IntervalBetweenContentAndCreator + ContentHeight;
-
-                CurrentPostRect.ContentRect = new Rect(StartingPosition.x + PostPadding, CurrentPostRect.UserRect.y + CreatorHeight + IntervalBetweenContentAndCreator, Width - (PostPadding * 2), ContentHeight);
-
-                CurrentPostRect.SeparatorRect = new Rect(StartingPosition.x, StartingPosition.y + OutAllPostsHeight + CardHeight + (IntervalBetweenPosts * 0.5f), Width, 1);
-
-                OutAllPostsHeight += CardHeight + IntervalBetweenPosts;
-
-                PostsRects.Add(CurrentPostRect);
-            }
-
-            return OutAllPostsHeight;
-        }
-        float CalcUserProfileHeight(AccountSO User, Vector2 StartingPosition, float Width, out UserProfileRect ProfileRects)
-        {
-            float OutProfileHeight = 0;
-            const float Padding = 20.0f;
-            ProfileRects = new UserProfileRect();
-
-            GUIStyle NameStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 24
-            };
-
-            GUIStyle DescriptionStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 14,
-                wordWrap = true
-            };
-
-            GUIStyle FollowersStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 16,
-                fontStyle = FontStyle.Bold
-            };
-
-            float NameHeight = NameStyle.CalcHeight(new GUIContent(User.fullName), Width - (Padding * 2));
-            float DescriptionHeight = DescriptionStyle.CalcHeight(new GUIContent(User.description), Width - (Padding * 2));
-            float FollowersHeight = FollowersStyle.CalcHeight(new GUIContent(User.followers.ToString("N0") + " Followers"), Width - (Padding * 2));
-
-            float CurrentY = StartingPosition.y + Padding;
-
-            ProfileRects.NameRect = new Rect(StartingPosition.x + Padding, CurrentY, Width - (Padding * 2), NameHeight);
-            CurrentY += NameHeight + 20.0f;
-
-            ProfileRects.DescriptionRect = new Rect(StartingPosition.x + Padding, CurrentY, Width - (Padding * 2), DescriptionHeight);
-            CurrentY += DescriptionHeight + 30.0f;
-
-            ProfileRects.FollowersRect = new Rect(StartingPosition.x + Padding, CurrentY, Width - (Padding * 2), FollowersHeight);
-            CurrentY += FollowersHeight + Padding;
-
-            OutProfileHeight = CurrentY - StartingPosition.y;
-
-            return OutProfileHeight;
-        }
-
-        void DrawPosts(PostSO[] Posts, List<PostRect> PostRects, float ContentWidth)
-        {
-            GUIStyle CreatorStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 15,
-                fontStyle = FontStyle.Bold,
-                normal = { textColor = WebInk }
-            };
-
-            GUIStyle ContentStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 14,
-                wordWrap = true,
-                richText = true,
-                normal = { textColor = WebInk }
-            };
-
-            for (int i = 0; i < Posts.Length; i++)
-            {
-                PostSO Post = Posts[i];
-
-                Rect CardRect = new Rect(
-                    0,
-                    PostRects[i].UserRect.y - 16,
-                    ContentWidth,
-                    PostRects[i].ContentRect.yMax - PostRects[i].UserRect.y + 32
-                );
-
-                Fill(CardRect, new UnityEngine.Color(0.12f, 0.14f, 0.19f, 0.35f));
-
-                Rect AvatarRect = new Rect(
-                    PostRects[i].UserRect.x - 10.0f,
-                    PostRects[i].UserRect.y + 1,
-                    5,
-                    18
-                );
-
-                Fill(AvatarRect, SotialSeparator);
-
-                GUI.Label(PostRects[i].UserRect, Post.Account.fullName, CreatorStyle);
-
-                if (Hit(PostRects[i].UserRect))
-                {
-                    CurrentlySelectedUser = Post.Account;
-                }
-
-                GUI.Label(PostRects[i].ContentRect, Post.text, ContentStyle);
-
-                if (i < Posts.Length - 1)
-                {
-                    Fill(PostRects[i].SeparatorRect, SotialSeparator);
-                }
-            }
-        }
-
-        void DrawFeed(Rect r)
-        {
-            Fill(r, DesktopGlass);
-
-            AYSGame GameDefinition = FindFirstObjectByType<AYSGame>();
-            if (GameDefinition == null) return;
-
-            float ContentWidth = r.size.x * 0.3f;
-            float HeightInitialOffset = 150.0f;
-
-            bool DrawUserPanel = CurrentlySelectedUser != null;
-
-            Rect ContentScrollBox = new Rect(
-                (r.size.x * 0.5f) - (ContentWidth * 0.5f),
-                HeightInitialOffset,
-                ContentWidth + 50.0f,
-                r.size.y - HeightInitialOffset
-            );
-
-            if (!DrawUserPanel)
-            {
-                List<PostRect> PostRects = new List<PostRect>();
-
-                float AllPostsHeight = CalcAllPostsHeight(GameDefinition.CurrentFeed.Posts, new Vector2(0, 0), ContentWidth, out PostRects);
-
-                SocialScroll = GUI.BeginScrollView(
-                    ContentScrollBox,
-                    SocialScroll,
-                    new Rect(0, 0, ContentWidth, AllPostsHeight),
-                    GUIStyle.none,
-                    GUIStyle.none
-                );
-                DrawPosts(GameDefinition.CurrentFeed.Posts, PostRects, ContentWidth);
-
-                GUI.EndScrollView();
-            }
-            else
-            {
-                Rect BackButtonRect = new Rect(ContentScrollBox.x, ContentScrollBox.y - 40, ContentWidth, 30);
-
-                GUIStyle BackSytle = new GUIStyle(GUI.skin.label)
-                {
-                    fontSize = 24,
-                    normal = { textColor = WebInk }
-                };
-
-                GUI.Label(BackButtonRect, "<- Back to feed", BackSytle);
-                if (Hit(BackButtonRect))
-                {
-                    CurrentlySelectedUser = null;
-                    UserScroll = Vector2.zero;
-                    return;
-                }
-
-                List<PostSO> UserPosts = new List<PostSO>();
-
-                foreach (PostSO Post in GameDefinition.CurrentFeed.Posts)
-                {
-                    if (Post.Account == CurrentlySelectedUser)
-                    {
-                        UserPosts.Add(Post);
-                    }
-                }
-
-                UserProfileRect ProfileRects;
-                float ProfileHeight = CalcUserProfileHeight(CurrentlySelectedUser, Vector2.zero, ContentWidth, out ProfileRects);
-
-                List<PostRect> PostRects = new List<PostRect>();
-                float PostsHeight = CalcAllPostsHeight(UserPosts.ToArray(), new Vector2(0, ProfileHeight), ContentWidth, out PostRects);
-
-                float TotalHeight = ProfileHeight + PostsHeight;
-
-                UserScroll = GUI.BeginScrollView(
-                    ContentScrollBox,
-                    UserScroll,
-                    new Rect(0, 0, ContentWidth, TotalHeight),
-                    GUIStyle.none,
-                    GUIStyle.none
-                );
-
-                DrawUserProfile(CurrentlySelectedUser, ProfileRects);
-                DrawPosts(UserPosts.ToArray(), PostRects, ContentWidth);
-
-                GUI.EndScrollView();
-            }
-        }
-        void DrawUserProfile(AccountSO User, UserProfileRect ProfileRects)
-        {
-            GUIStyle NameStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 24,
-                normal = { textColor = WebInk }
-            };
-
-            GUIStyle DescriptionStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 14,
-                wordWrap = true,
-                normal = { textColor = WebInk }
-            };
-
-            GUIStyle FollowersStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 16,
-                fontStyle = FontStyle.Bold,
-                normal = { textColor = WebInk }
-            };
-
-            GUI.Label(ProfileRects.NameRect, User.fullName, NameStyle);
-            GUI.Label(ProfileRects.DescriptionRect, User.description, DescriptionStyle);
-            GUI.Label(ProfileRects.FollowersRect, User.followers.ToString("N0") + " Followers", FollowersStyle);
-        }
     }
 }
