@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 
 namespace AreYouSure
@@ -26,6 +27,12 @@ namespace AreYouSure
         float phoneRaise;
         int phoneRaiseFrame=-1;
         const float PhonePeek=112;
+
+        // logo        
+        float LogoFrameTime;
+        int LogoFrameCounter;
+        Texture2D[] LogoFrames;
+        Texture2D CurrentLogoImage;
 
         internal void ResetPhoneView()
         {
@@ -56,6 +63,30 @@ namespace AreYouSure
             }
             GoPhone(phonePage==PhonePage.Home?PhonePage.Lock:PhonePage.Home);
             return true;
+        }
+        Texture2D[] LoadGif(string path)
+        {
+            var frames = new List<Texture2D>();
+            var delays = new List<float>();
+
+            using (var decoder = new MG.GIF.Decoder(System.IO.File.ReadAllBytes(path)))
+            {
+                var img = decoder.NextImage();
+
+                while (img != null)
+                {
+                    frames.Add(img.CreateTexture());
+                    delays.Add(img.Delay / 1000f);
+                    img = decoder.NextImage();
+                }
+            }
+
+            return frames.ToArray();
+        }
+
+        private void Awake()
+        {
+            LogoFrames = LoadGif("Assets/AreYouSure/Resources/Phone/logo.gif");
         }
 
         void GoPhone(PhonePage page)
@@ -324,6 +355,7 @@ namespace AreYouSure
 
         void PhoneSocial(Rect r)
         {
+            UpdateAnimations();
             DrawFeed(new Rect(r.x+5,r.y+32,r.width-10,r.height-75));
         }
 
@@ -331,6 +363,22 @@ namespace AreYouSure
         {
             CurrentlySelectedUser=null;
             UserScroll=Vector2.zero;
+        }
+
+        void UpdateAnimations()
+        {
+            if (LogoFrames == null || LogoFrames.Length == 0) return;
+
+            LogoFrameTime += Time.deltaTime;
+
+            if (LogoFrameTime >= 0.08f)
+            {
+                LogoFrameTime = 0f;
+                LogoFrameCounter = (LogoFrameCounter + 1) % LogoFrames.Length;
+
+            }
+
+            CurrentLogoImage = LogoFrames[LogoFrameCounter];
         }
 
         class PostRect
@@ -342,6 +390,7 @@ namespace AreYouSure
             public List<Rect> CommentAuthorRects;
             public List<Rect> CommentRects;
         }
+
         class UserProfileRect
         {
             public Rect NameRect;
@@ -359,6 +408,7 @@ namespace AreYouSure
             float OutAllPostsHeight = 0;
             const float IntervalBetweenPosts = 24;
             const float IntervalBetweenContentAndCreator = 12;
+            const float IntervalBetweenCommentsAndContent = 12;
             const float PostPadding = 16;
             const float LeftCommentPadding = 16;
             PostsRects = new List<PostRect>();
@@ -399,7 +449,7 @@ namespace AreYouSure
                 {
                     CurrentPostRect.CommentAuthorRects = new List<Rect>();
                     CurrentPostRect.CommentRects = new List<Rect>();
-                    float YCursor = CurrentPostRect.UserRect.y + CreatorHeight + IntervalBetweenContentAndCreator + 50.0f;
+                    float YCursor = CurrentPostRect.UserRect.y + CreatorHeight + IntervalBetweenContentAndCreator + ContentHeight + IntervalBetweenCommentsAndContent;
                     for (int j = 0; j < Post.Comments.Length; j++)
                     {
                         float commentAuthorHeight = ContentStyle.CalcHeight(new GUIContent(Post.Comments[j].Account.fullName), Width - (PostPadding * 2) - LeftCommentPadding);
@@ -408,7 +458,7 @@ namespace AreYouSure
                         YCursor += commentAuthorHeight;
 
                         float commentHeight = ContentStyle.CalcHeight(new GUIContent(Post.Comments[j].text), Width - (PostPadding * 2) - LeftCommentPadding);
-                        CurrentPostRect.CommentRects.Add(new Rect(StartingPosition.x + PostPadding + LeftCommentPadding, YCursor, Width - (PostPadding * 2), commentHeight));
+                        CurrentPostRect.CommentRects.Add(new Rect(StartingPosition.x + PostPadding + LeftCommentPadding, YCursor, Width - (PostPadding * 2) - LeftCommentPadding, commentHeight));
                         CardHeight += commentHeight;
                         YCursor += commentHeight;
                     }
@@ -433,6 +483,7 @@ namespace AreYouSure
 
             return OutAllPostsHeight;
         }
+
         float CalcUserProfileHeight(AccountSO User, Vector2 StartingPosition, float Width, out UserProfileRect ProfileRects)
         {
             float OutProfileHeight = 0;
@@ -506,7 +557,7 @@ namespace AreYouSure
                     Text(label, "Nowe posty", Face.System, 12, Cream, true, TextAnchor.MiddleCenter);
                 }
 
-                Fill(PostRects[i].FullPostRect, new UnityEngine.Color(0.12f, 0.14f, 0.19f, 0.35f));
+                // Fill(PostRects[i].FullPostRect, new UnityEngine.Color(0.12f, 0.14f, 0.19f, 0.35f));
 
                 Rect AvatarRect = new Rect(
                     PostRects[i].UserRect.x - 10.0f,
@@ -540,6 +591,12 @@ namespace AreYouSure
                                 CurrentlySelectedUser = Post.Comments[j].Account;
                             }
                             GUI.Label(PostRects[i].CommentRects[j], Post.Comments[j].text, ContentStyle);
+
+                            if (Hit(PostRects[i].CommentAuthorRects[j]))
+                            {
+                                CurrentlySelectedUser = Post.Comments[j].Account;
+                            }
+
                         }
                     }
                 }
@@ -566,7 +623,12 @@ namespace AreYouSure
 
         void DrawFeed(Rect r)
         {
-            Fill(r, DesktopGlass);
+            const float LogoHeight = 40;
+
+            GUI.DrawTexture(new Rect(r.x, r.y, r.width, LogoHeight), CurrentLogoImage);
+
+            r.y += LogoHeight;
+            r.height -= LogoHeight;
 
             var feed=game.CurrentFeed;
             if(!feed || feed.Posts==null)return;
@@ -650,6 +712,7 @@ namespace AreYouSure
                 GUI.EndScrollView();
             }
         }
+
         void DrawUserProfile(AccountSO User, UserProfileRect ProfileRects)
         {
             GUIStyle NameStyle = new GUIStyle(GUI.skin.label)

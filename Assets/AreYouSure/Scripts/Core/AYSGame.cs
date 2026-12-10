@@ -47,12 +47,6 @@ namespace AreYouSure
             hud=FindFirstObjectByType<AYSHud>();
             phone=Array.Find(stations,s=>s && s.source==Source.Phone);
             HidePhoneModel();
-            var tv=Array.Find(stations,s=>s && s.source==Source.TV);
-            if(tv)
-            {
-                television=gameObject.AddComponent<AYSTelevision>();
-                television.Init(this,tv);
-            }
             database=JsonUtility.FromJson<ScenarioData>(scenario.text);
             int seed=ReadNumber("--ays-seed",configuredSeed);
             ResetRound(seed==0?Environment.TickCount:seed);
