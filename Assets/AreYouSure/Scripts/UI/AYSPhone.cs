@@ -1148,7 +1148,7 @@ namespace AreYouSure
 
 
                 ContentStyle.normal.textColor = !Post.GetVisited()
-                    ? (.5f + .5f * Mathf.Sin(Time.time * 4f)) * PhoneBlue
+                    ? Color.Lerp(Color.black, Color.blue, .5f + .5f * Mathf.Sin(Time.time * 4f))
                     : PhoneInk;
                 ContentStyle.hover.textColor = PhoneBlue;
 
