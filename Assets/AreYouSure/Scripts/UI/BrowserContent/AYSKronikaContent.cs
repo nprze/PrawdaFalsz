@@ -77,6 +77,12 @@ namespace AreYouSure
         public Texture2D illustration;
         [Tooltip("Opcjonalny podpis pod ilustracją.")]
         public string illustrationCaption;
+
+        [Header("Mapy temperatur")]
+        [Tooltip("Mapa na stronie Pogoda (prognoza na dziś, 5 grudnia). Puste pole pokazuje szary prostokąt zamiast mapy.")]
+        public AYSTemperatureMap weatherMap;
+        [Tooltip("Mapa na stronie Archiwum → 2005 → Czerwiec. Puste pole pokazuje szary prostokąt zamiast mapy.")]
+        public AYSTemperatureMap archiveMap;
     }
 
     [Serializable]

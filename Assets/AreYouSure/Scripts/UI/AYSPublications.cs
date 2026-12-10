@@ -155,6 +155,11 @@ namespace AreYouSure
                 PcNewsIndex(paper);
                 return;
             }
+            if(pcPage is PcPage.NewsArchive or PcPage.NewsArchiveEntry or PcPage.NewsWeather)
+            {
+                PcOnatArchive(paper);
+                return;
+            }
             if(pcPage is PcPage.AtlasIndex or PcPage.AtlasArticle)
             {
                 PcAtlas(paper);
@@ -178,6 +183,9 @@ namespace AreYouSure
             PcPage.WeatherReport=>ActivePcTab.article?.address??content.research.fallbackReport?.address,
             PcPage.WikiArticle=>content.wiki.address,
             PcPage.NewsIndex=>content.news?.address,
+            PcPage.NewsArchive=>OnatArchiveAddress(content.news),
+            PcPage.NewsArchiveEntry=>OnatArchiveEntryAddress(content.news),
+            PcPage.NewsWeather=>OnatWeatherAddress(content.news),
             PcPage.NewsArticle=>ActivePcTab.article?.address??content.news?.fallbackArticle?.address,
             PcPage.AtlasIndex=>content.atlas?.address,
             PcPage.AtlasArticle=>ActivePcTab.article?.address,
