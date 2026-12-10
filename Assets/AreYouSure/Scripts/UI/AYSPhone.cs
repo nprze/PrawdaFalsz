@@ -18,6 +18,9 @@ namespace AreYouSure
         const string BrotherName="Brat", BrotherTime="18:53";
         const string BrotherText="Ej! Ogarniasz, że media podkręcają na maxa kolory temperatury, żeby nami manipulować?!? WTF";
         const float BrotherDelay=1.6f;
+        // The brother's last message, which ends the game when the timer runs out (see AYSGame.EndGame).
+        const string BrotherEndText="To jak z tymi mapami? To jest jakaś masakra, co?";
+        bool ending, endingRead;
         IntroStep introStep;
         float introMessageAt;
         // The phone stays in the middle of the screen from the start of the game until it is put away for the first time.
@@ -26,7 +29,7 @@ namespace AreYouSure
         // How far the phone is brought towards the camera during the intro (0 = normal size, 1 = close up).
         float phoneZoom;
         // Part of the phone, from its top, that fills the screen height in the close up.
-        const float PhoneZoomShown=.62f;
+        const float PhoneZoomShown=.62f, EndingZoomShown=.8f;
         bool BrotherArrived=>introStep>=IntroStep.Arrived;
         bool BrotherRead=>introStep==IntroStep.Done;
         PhonePage phonePage;
@@ -69,6 +72,33 @@ namespace AreYouSure
             ReturnToPhoneFeed();
             SocialScroll=Vector2.zero;
             ReleasePhoneGame();
+            ending=false;
+            endingRead=false;
+        }
+
+        // The time is up: the phone comes back to the middle of the screen, close up, with the brother's new message.
+        internal void BeginEnding()
+        {
+            ending=true;
+            endingRead=false;
+            introPhone=true;
+            phonePage=PhonePage.Lock;
+            phonePageChange=Time.unscaledTime;
+            phonePhotoStory=null;
+            phoneScroll=Vector2.zero;
+            CurrentlySelectedUser=null;
+            ReleasePhoneGame();
+            game.audioRig?.Sms();
+        }
+
+        // Time left in the round as m:ss, shown on the resting phone instead of the clock.
+        string TimerText
+        {
+            get
+            {
+                int seconds=Mathf.CeilToInt(game.TimeLeft);
+                return $"{seconds/60}:{seconds%60:00}";
+            }
         }
 
         internal bool PhoneBack()
@@ -264,8 +294,10 @@ namespace AreYouSure
         {
             float t=Mathf.SmoothStep(0,1,phoneZoom);
             if(t<.001f)return Matrix4x4.identity;
-            float scale=Mathf.Lerp(1,Mathf.Max(1,h/(shell.height*PhoneZoomShown)),t);
-            var pivot=new Vector2(shell.center.x,shell.y+shell.height*PhoneZoomShown*.5f);
+            // At the end of the game a little more of the phone is shown, so the restart button under the messages fits.
+            float shown=ending?EndingZoomShown:PhoneZoomShown;
+            float scale=Mathf.Lerp(1,Mathf.Max(1,h/(shell.height*shown)),t);
+            var pivot=new Vector2(shell.center.x,shell.y+shell.height*shown*.5f);
             var target=Vector2.Lerp(pivot,new Vector2(w*.5f,h*.5f),t);
             return Matrix4x4.Translate(target)*Matrix4x4.Scale(new Vector3(scale,scale,1))*Matrix4x4.Translate(-pivot);
         }
@@ -317,7 +349,7 @@ namespace AreYouSure
         {
             var display=new Rect(shell.x+7,shell.y+7,shell.width-14,shell.height-14);
             PhoneFrame(shell,display,true);
-            Text(new Rect(display.x,display.y+34,display.width,40),"18:53",Face.System,30,Cream,true,TextAnchor.MiddleCenter);
+            Text(new Rect(display.x,display.y+34,display.width,40),TimerText,Face.System,30,Cream,true,TextAnchor.MiddleCenter);
             PostFlash(display);
             if(showHints&&phoneRaise<.01f)Key(new Rect(shell.x-66,shell.y+12,57,22),"Spacja",Cream);
         }
@@ -327,7 +359,12 @@ namespace AreYouSure
             Text(new Rect(r.x+15,r.y+62,r.width-30,39),"5 grudnia",Face.System,22,Cream,false,TextAnchor.MiddleCenter);
             Text(new Rect(r.x+10,r.y+93,r.width-20,99),"18:53",Face.System,69,Cream,true,TextAnchor.MiddleCenter);
             var panel=new Rect(r.x+18,r.y+213,r.width-36,65);
-            switch(introStep)
+            if(ending)
+            {
+                LockWidget(panel,Icon.Mail,BrotherName,BrotherEndText,!endingRead);
+                if(Hit(panel))OpenBrotherChat();
+            }
+            else switch(introStep)
             {
                 // The widget that normally holds notifications starts the game; it is the only thing that can be pressed.
                 case IntroStep.Start:
@@ -449,7 +486,7 @@ namespace AreYouSure
         void PhoneChat(Rect r)
         {
             PhoneHeader(r,"Wiadomości",BrotherName,Icon.Person);
-            if(!BrotherArrived)
+            if(!BrotherArrived && !ending)
             {
                 Text(new Rect(r.x+22,r.y+140,r.width-44,30),"Brak wiadomości",Face.System,15,PhoneMuted,false,TextAnchor.MiddleCenter);
                 return;
@@ -475,7 +512,45 @@ namespace AreYouSure
                 Text(new Rect(bubble.x,bubble.yMax+8,bubble.width,20),"Kliknij wiadomość, aby ją przeczytać",Face.System,12,PhoneMuted);
                 if(Hit(bubble))ReadBrotherMessage();
             }
+            else if(!ending)Text(new Rect(bubble.x,bubble.yMax+6,bubble.width,20),"Przeczytano",Face.System,12,PhoneMuted);
+            if(ending)EndingBubble(r,bubble.yMax+16,localWidth);
+        }
+
+        // The brother's last message, under the first one. Like in the intro it is read with a click; the game stays over.
+        void EndingBubble(Rect r,float y,float localWidth)
+        {
+            float height=Height(BrotherEndText,localWidth-59,Face.System,ReaderSize(15))+25;
+            var bubble=new Rect(r.x+19,y,localWidth-29,height);
+            var fill=new Color(.90f,.93f,.945f);
+            if(!endingRead)
+            {
+                float pulse=.5f+.5f*Mathf.Sin(Time.unscaledTime*3.2f);
+                Shape(new Rect(bubble.x-3,bubble.y-3,bubble.width+6,bubble.height+6),WithAlpha(PhoneBlue,.25f+.35f*pulse),12);
+                if(bubble.Contains(Event.current.mousePosition))fill=Color.Lerp(fill,PhoneBlue,.12f);
+            }
+            Shape(bubble,fill,10);
+            Text(new Rect(bubble.x+12,bubble.y+9,bubble.width-33,bubble.height-12),BrotherEndText,Face.System,ReaderSize(15),PhoneInk);
+            if(!endingRead)
+            {
+                Text(new Rect(bubble.x,bubble.yMax+8,bubble.width,20),"Kliknij wiadomość, aby ją przeczytać",Face.System,12,PhoneMuted);
+                if(Hit(bubble))
+                {
+                    endingRead=true;
+                    game.audioRig?.UiTick();
+                }
+            }
             else Text(new Rect(bubble.x,bubble.yMax+6,bubble.width,20),"Przeczytano",Face.System,12,PhoneMuted);
+
+            // The game is over; the only way on is to start it again.
+            var restart=new Rect(r.center.x-90,bubble.yMax+34,180,40);
+            bool over=restart.Contains(Event.current.mousePosition);
+            Shape(restart,over?Color.Lerp(PhoneBlue,Cream,.15f):PhoneBlue,10);
+            Text(restart,"Zagraj od nowa",Face.System,15,Cream,true,TextAnchor.MiddleCenter);
+            if(Hit(restart))
+            {
+                game.audioRig?.UiTick();
+                game.RequestRestart();
+            }
         }
 
         void PhoneSocial(Rect r)
