@@ -15,6 +15,15 @@ namespace AreYouSure
         public Transform spawn;
         public int configuredSeed;
         public AYSSocialFeed CurrentFeed;
+        // Feed posts published so far, oldest first. Two are there from the start, then one more every 5-9 seconds.
+        public PostSO[] VisiblePosts { get; private set; } = new PostSO[0];
+        // How many of the published posts the player has already seen in the feed; the rest are new.
+        public int ReadPosts { get; private set; }
+        public void MarkFeedRead(int count) => ReadPosts=Mathf.Clamp(Mathf.Max(ReadPosts,count),0,publishedPosts);
+        const int StartingPosts=2;
+        const float PostGapMin=5,PostGapMax=9;
+        int publishedPosts;
+        float nextPostIn;
         public ScenarioRound Round { get; private set; }
         public AYSStation Station { get; private set; }
         public bool Paused { get; private set; }
@@ -65,6 +74,7 @@ namespace AreYouSure
                 hud.ResetMediaExposure();
                 hud.ResetPhoneView();
             }
+            ResetFeed();
             if(spawn && player)player.PlaceForReview(spawn.position,spawn.forward);
             UpdateInputMode();
         }
@@ -73,6 +83,7 @@ namespace AreYouSure
         {
             if(Round==null) return;
             SwitchFx=Mathf.MoveTowards(SwitchFx,0,Time.unscaledDeltaTime);
+            if(!Paused)TickFeed(Time.unscaledDeltaTime);
             if(Reviewing) return;
             var k=Keyboard.current;
             if(k==null) return;
@@ -150,6 +161,34 @@ namespace AreYouSure
             player.controls=walking;
             Cursor.lockState=walking?CursorLockMode.Locked:CursorLockMode.None;
             Cursor.visible=!walking;
+        }
+
+        void ResetFeed()
+        {
+            var posts=CurrentFeed?CurrentFeed.Posts:null;
+            if(posts!=null)foreach(var post in posts)if(post)post.SetDisplayComments(false);
+            publishedPosts=Mathf.Min(StartingPosts,posts?.Length??0);
+            ReadPosts=0;
+            nextPostIn=UnityEngine.Random.Range(PostGapMin,PostGapMax);
+            PublishPosts();
+        }
+
+        void TickFeed(float dt)
+        {
+            if(!CurrentFeed||CurrentFeed.Posts==null||publishedPosts>=CurrentFeed.Posts.Length)return;
+            nextPostIn-=dt;
+            if(nextPostIn>0)return;
+            publishedPosts++;
+            nextPostIn+=UnityEngine.Random.Range(PostGapMin,PostGapMax);
+            PublishPosts();
+        }
+
+        // A post is published whole, with all of its comments at once.
+        void PublishPosts()
+        {
+            var posts=CurrentFeed?CurrentFeed.Posts:null;
+            VisiblePosts=new PostSO[publishedPosts];
+            for(int i=0;i<publishedPosts;i++)VisiblePosts[i]=posts[i];
         }
 
         public void SetPause(bool value)

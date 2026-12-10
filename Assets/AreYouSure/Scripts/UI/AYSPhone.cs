@@ -325,7 +325,12 @@ namespace AreYouSure
             public Rect FollowersRect;
         }
 
-        float CalcAllPostsHeight(PostSO[] Posts, Vector2 StartingPosition, float Width, out List<PostRect> PostsRects)
+        // Divider above the first post the player has not seen yet (newFrom); the feed is oldest first.
+        const float NewPostsDividerHeight = 34;
+        Rect newPostsDivider;
+        int feedSeenFrame = -1, feedSeenCount;
+
+        float CalcAllPostsHeight(PostSO[] Posts, Vector2 StartingPosition, float Width, out List<PostRect> PostsRects, int newFrom = -1)
         {
             float OutAllPostsHeight = 0;
             const float IntervalBetweenPosts = 24;
@@ -352,6 +357,11 @@ namespace AreYouSure
             {
                 PostSO Post = Posts[i];
                 PostRect CurrentPostRect = new PostRect();
+                if (i == newFrom && newFrom > 0)
+                {
+                    newPostsDivider = new Rect(StartingPosition.x, StartingPosition.y + OutAllPostsHeight - IntervalBetweenPosts * 0.5f, Width, NewPostsDividerHeight);
+                    OutAllPostsHeight += NewPostsDividerHeight;
+                }
 
                 float CardHeight = PostPadding * 2;
 
@@ -442,7 +452,7 @@ namespace AreYouSure
             return OutProfileHeight;
         }
 
-        void DrawPosts(PostSO[] Posts, List<PostRect> PostRects, float ContentWidth)
+        void DrawPosts(PostSO[] Posts, List<PostRect> PostRects, float ContentWidth, int newFrom = -1)
         {
             GUIStyle CreatorStyle = new GUIStyle(GUI.skin.label)
             {
@@ -462,6 +472,15 @@ namespace AreYouSure
             for (int i = 0; i < Posts.Length; i++)
             {
                 PostSO Post = Posts[i];
+
+                if (i == newFrom && newFrom > 0)
+                {
+                    var line = new Rect(newPostsDivider.x + 12, newPostsDivider.center.y, newPostsDivider.width - 24, 2);
+                    Fill(line, PhoneBlue);
+                    var label = new Rect(newPostsDivider.center.x - 58, newPostsDivider.center.y - 11, 116, 22);
+                    Shape(label, PhoneBlue, 11);
+                    Text(label, "Nowe posty", Face.System, 12, Cream, true, TextAnchor.MiddleCenter);
+                }
 
                 Fill(PostRects[i].FullPostRect, new UnityEngine.Color(0.12f, 0.14f, 0.19f, 0.35f));
 
@@ -492,6 +511,10 @@ namespace AreYouSure
                         for (int j = 0; j < Post.Comments.Length; j++)
                         {
                             GUI.Label(PostRects[i].CommentAuthorRects[j], Post.Comments[j].Account.fullName, CreatorStyle);
+                            if (Hit(PostRects[i].CommentAuthorRects[j]))
+                            {
+                                CurrentlySelectedUser = Post.Comments[j].Account;
+                            }
                             GUI.Label(PostRects[i].CommentRects[j], Post.Comments[j].text, ContentStyle);
                         }
                     }
@@ -509,6 +532,14 @@ namespace AreYouSure
             }
         }
 
+        // Called every GUI pass: when the feed was on screen and no longer is, its posts become read.
+        void FeedSeen()
+        {
+            if (feedSeenFrame < 0 || Time.frameCount - feedSeenFrame <= 1) return;
+            game.MarkFeedRead(feedSeenCount);
+            feedSeenFrame = -1;
+        }
+
         void DrawFeed(Rect r)
         {
             Fill(r, DesktopGlass);
@@ -524,7 +555,12 @@ namespace AreYouSure
             {
                 List<PostRect> PostRects = new List<PostRect>();
 
-                float AllPostsHeight = CalcAllPostsHeight(feed.Posts, new Vector2(0, 0), ContentWidth, out PostRects);
+                // Everything on screen counts as read once the player leaves the feed (see FeedSeen).
+                var posts = game.VisiblePosts;
+                int newFrom = game.ReadPosts;
+                feedSeenFrame = Time.frameCount;
+                feedSeenCount = posts.Length;
+                float AllPostsHeight = CalcAllPostsHeight(posts, new Vector2(0, 0), ContentWidth, out PostRects, newFrom);
 
                 SocialScroll = GUI.BeginScrollView(
                     ContentScrollBox,
@@ -533,8 +569,8 @@ namespace AreYouSure
                     GUIStyle.none,
                     GUIStyle.none
                 );
-                DrawPosts(feed.Posts, PostRects, ContentWidth);
-                ObservePhoneSocial(feed.Posts,PostRects,ContentScrollBox,SocialScroll,null);
+                DrawPosts(posts, PostRects, ContentWidth, newFrom);
+                ObservePhoneSocial(posts,PostRects,ContentScrollBox,SocialScroll,null);
 
                 GUI.EndScrollView();
             }
@@ -558,7 +594,7 @@ namespace AreYouSure
                 ContentScrollBox.yMin=BackButtonRect.yMax;
                 List<PostSO> UserPosts = new List<PostSO>();
 
-                foreach (PostSO Post in feed.Posts)
+                foreach (PostSO Post in game.VisiblePosts)
                 {
                     if (Post.Account == CurrentlySelectedUser)
                     {

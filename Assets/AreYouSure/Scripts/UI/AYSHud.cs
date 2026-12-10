@@ -84,6 +84,7 @@ namespace AreYouSure
             if(!game.Station)deviceOpen=null;
             BeginMediaObservation();
             var phone=PhoneShell(w,h);
+            FeedSeen();
             bool paused=game.Paused, wasEnabled=GUI.enabled;
             var input=Event.current;
             var eventType=input.type;
