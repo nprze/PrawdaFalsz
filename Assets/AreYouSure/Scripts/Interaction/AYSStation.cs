@@ -21,7 +21,7 @@ namespace AreYouSure
         public string[] Channels => source switch {
             Source.Phone=>new[]{"SMS","Społeczność","Połączenia"},
             Source.Computer=>new[]{"Serwis lokalny","Archiwum","Komunikaty"},
-            Source.TV=>new[]{"Kanał informacyjny","Kanał lokalny","Kanał rozrywkowy"},
+            Source.TV=>new[]{"Kanał 1","Kanał 2"},
             Source.Radio=>new[]{"88,4 FM","94,2 FM","103,6 FM"},
             Source.Newspaper=>new[]{"Pierwsza strona","Strona 2","Strona 3"},
             _=>new[]{"Pierwsza wypowiedź","Druga wypowiedź","Dalsza rozmowa"}
@@ -60,6 +60,16 @@ namespace AreYouSure
             }
             display.GetPropertyBlock(displayBlock);
             displayBlock.SetTexture("_BaseMap",visual?photo:bulletin);
+            displayBlock.SetColor("_BaseColor",Color.white);
+            displayBlock.SetFloat("_ScreenStrength",.83f);
+            display.SetPropertyBlock(displayBlock);
+        }
+        // Puts a live picture (the TV film) on the device screen in the room.
+        public void ShowPicture(Texture picture)
+        {
+            if(!display||!picture)return;
+            display.GetPropertyBlock(displayBlock);
+            displayBlock.SetTexture("_BaseMap",picture);
             displayBlock.SetColor("_BaseColor",Color.white);
             displayBlock.SetFloat("_ScreenStrength",.83f);
             display.SetPropertyBlock(displayBlock);
