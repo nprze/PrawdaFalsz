@@ -37,7 +37,7 @@ namespace AreYouSure
 
         sealed class PlayReport
         {
-            public string profile, profileDescription, text;
+            public string profile, profileDescription, text, towerResult;
             public readonly List<Finding> findings=new();
             // Infographic data (see AYSPlayInfographic).
             public float round;
@@ -269,6 +269,13 @@ namespace AreYouSure
             text.AppendLine($"Czas rundy: {roundSeconds:F0} s");
             text.AppendLine($"Profil gracza: {report.profile} – {report.profileDescription}");
             text.AppendLine($"Odpowiedź bratu: {(answer>=0&&answer<EndingAnswers.Length?EndingAnswers[answer]:"brak")}");
+            if(TowerRoundBest is int best)
+            {
+                int level=AYSTowerStack.LevelForScore(best);
+                report.towerResult=$"Tower Stack · rekord rundy {best} pkt · poziom {level}/{AYSTowerStack.MaxLevel} · " +
+                    $"tempo {AYSTowerStack.SpeedMultiplier(level):P0} · szerokość platformy {AYSTowerStack.WidthMultiplier(level):P0} wartości początkowej";
+                text.AppendLine(report.towerResult);
+            }
             text.AppendLine();
             text.AppendLine("WNIOSKI");
             if(report.findings.Count==0)text.AppendLine("Za mało danych, by wyciągnąć wnioski.");
@@ -371,6 +378,7 @@ namespace AreYouSure
             html.Append($"<div class=\"kicker\">PODSUMOWANIE RUNDY · {Clock(r.round)}</div>\n");
             html.Append($"<h1>{Esc(r.profile)}</h1>\n<p class=\"lead\">{Esc(r.profileDescription)}</p>\n");
             html.Append($"<div class=\"answer\">Odpowiedź bratu: „{Esc(r.answer)}”</div>\n");
+            if(r.towerResult!=null)html.Append($"<p>{Esc(r.towerResult)}</p>\n");
 
             html.Append("<h2>Wnioski</h2>\n<ul class=\"findings\">\n");
             if(r.findings.Count==0)html.Append("<li>Za mało danych, by wyciągnąć wnioski.</li>\n");

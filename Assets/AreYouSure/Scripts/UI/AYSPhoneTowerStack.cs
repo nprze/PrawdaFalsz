@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace AreYouSure
@@ -13,27 +14,42 @@ namespace AreYouSure
             Color32From(184,115,123),Color32From(150,175,124)
         };
         const int TowerTiltStep=2,TowerTileSize=96,TowerTilePadding=4;
-        readonly Texture2D[] towerTiltTextures=new Texture2D[360/TowerTiltStep];
+        readonly Dictionary<(int tilt,float width),Texture2D> towerTiltTextures=new();
         AYSTowerStack tower;
+        int? towerBestFromClosedGame;
+        float towerRewardTime;
+        bool towerLeveledUp;
+        int? TowerRoundBest=>tower!=null?Mathf.Max(tower.Best,towerBestFromClosedGame.GetValueOrDefault()):towerBestFromClosedGame;
+        float TowerRewardDuration=>towerLeveledUp?.95f:.55f;
 
         void StartPhoneGame() => tower??=new AYSTowerStack();
 
         internal void UpdatePhoneGame()
         {
-            if(tower!=null&&isActiveAndEnabled&&game.PhoneOpen&&phonePage==PhonePage.TowerStack&&
-                Application.isFocused&&!game.Paused&&!game.HideGui&&!game.Reviewing)
-                tower.Advance(Time.unscaledDeltaTime);
+            if(tower==null || !isActiveAndEnabled || !game.PhoneOpen || phonePage!=PhonePage.TowerStack ||
+                !Application.isFocused || game.Paused || game.HideGui || game.Reviewing)return;
+            AdvanceTower(Time.unscaledDeltaTime);
+        }
+
+        void AdvanceTower(float elapsed)
+        {
+            towerRewardTime=Mathf.Max(0,towerRewardTime-elapsed);
+            int previousScore=tower.Score, previousLevel=tower.Level;
+            tower.Advance(elapsed);
+            if(tower.Score==previousScore)return;
+            towerLeveledUp=tower.Level!=previousLevel;
+            towerRewardTime=TowerRewardDuration;
+            game.audioRig?.TowerPoint(towerLeveledUp);
         }
 
         void ReleasePhoneGame()
         {
+            towerBestFromClosedGame=TowerRoundBest;
             tower?.Dispose();
             tower=null;
-            for(int i=0;i<towerTiltTextures.Length;i++)
-            {
-                if(towerTiltTextures[i])Destroy(towerTiltTextures[i]);
-                towerTiltTextures[i]=null;
-            }
+            towerRewardTime=0;
+            foreach(var texture in towerTiltTextures.Values)Destroy(texture);
+            towerTiltTextures.Clear();
         }
 
         void PhoneTowerStack(Rect display)
@@ -42,9 +58,12 @@ namespace AreYouSure
 
             var board=new Rect(display.x+13,display.y+104,display.width-26,display.height-213);
             Text(new Rect(board.x,display.y+39,board.width,29),"Tower Stack",Face.System,25,TowerText,true);
-            Text(new Rect(board.x,display.y+74,board.width*.5f,21),$"Wynik: {tower.Score}",Face.System,15,TowerText,true);
-            Text(new Rect(board.center.x,display.y+74,board.width*.5f,21),$"Rekord: {tower.Best}",
-                Face.System,15,TowerMuted,false,TextAnchor.UpperRight);
+            float statWidth=board.width/3;
+            Text(new Rect(board.x,display.y+74,statWidth,21),$"{tower.Score} pkt",Face.System,15,TowerText,true);
+            Text(new Rect(board.x+statWidth,display.y+74,statWidth,21),$"Poziom {tower.Level}/{AYSTowerStack.MaxLevel}",
+                Face.System,14,TowerText,false,TextAnchor.UpperCenter);
+            Text(new Rect(board.xMax-statWidth,display.y+74,statWidth,21),$"Rekord {TowerRoundBest}",
+                Face.System,14,TowerMuted,false,TextAnchor.UpperRight);
 
             Shape(board,TowerBoard,12);
             var playfield=new Rect(board.x+2,board.y+2,board.width-4,board.height-4);
@@ -54,14 +73,16 @@ namespace AreYouSure
             float originX=width*.5f, originY=height+tower.ViewBottom*unit;
 
             TowerBlock(new Rect(originX-AYSTowerStack.BaseWidth*unit*.5f,originY-AYSTowerStack.BaseHeight*unit*.5f,
-                AYSTowerStack.BaseWidth*unit,AYSTowerStack.BaseHeight*unit),0,Color32From(135,153,167));
+                AYSTowerStack.BaseWidth*unit,AYSTowerStack.BaseHeight*unit),0,AYSTowerStack.BaseWidth,Color32From(135,153,167));
             for(int i=0;i<tower.BlockCount;i++)
             {
-                var (position,rotation)=tower.GetBlockPose(i);
-                DrawTowerPiece(position,rotation,TowerColors[i%TowerColors.Length]);
+                var (position,rotation,pieceWidth)=tower.GetBlockPose(i);
+                DrawTowerPiece(position,rotation,pieceWidth,TowerColors[i%TowerColors.Length]);
             }
             if(tower.CanDrop)
-                DrawTowerPiece(tower.NextPosition,0,TowerColors[tower.Score%TowerColors.Length]);
+                DrawTowerPiece(tower.NextPosition,0,tower.NextWidth,TowerColors[tower.Score%TowerColors.Length]);
+            if(towerRewardTime>0 && !tower.Lost)
+                DrawTowerReward(width,unit,originX,originY);
             GUI.EndGroup();
 
             var control=new Rect(board.x,board.yMax+9,board.width,41);
@@ -69,10 +90,14 @@ namespace AreYouSure
             {
                 var banner=new Rect(board.x+11,board.y+15,board.width-22,53);
                 Shape(banner,TowerInactive,8);
-                Text(banner,"Klocek poza planszą",Face.System,17,TowerText,true,TextAnchor.MiddleCenter);
+                Text(new Rect(banner.x,banner.y+5,banner.width,23),"Koniec próby",Face.System,17,TowerText,true,TextAnchor.MiddleCenter);
+                Text(new Rect(banner.x,banner.y+29,banner.width,19),$"{tower.Score} pkt",Face.System,14,TowerMuted,false,TextAnchor.MiddleCenter);
                 Shape(control,TowerButton,8);
                 if(Link(control,"Zagraj ponownie",Face.System,16,TowerText,TowerButtonHover,center:true))
+                {
+                    towerRewardTime=0;
                     tower.Restart();
+                }
             }
             else
             {
@@ -85,18 +110,41 @@ namespace AreYouSure
                 else Text(control,"Klocek spada…",Face.System,16,TowerMuted,false,TextAnchor.MiddleCenter);
             }
 
-            void DrawTowerPiece(Vector2 position,float angle,Color color)
+            void DrawTowerPiece(Vector2 position,float angle,float pieceWidth,Color color)
             {
                 float x=originX+position.x*unit,y=originY-position.y*unit;
-                float blockWidth=AYSTowerStack.BlockWidth*unit,blockHeight=AYSTowerStack.BlockHeight*unit;
-                TowerBlock(new Rect(x-blockWidth*.5f,y-blockHeight*.5f,blockWidth,blockHeight),angle,color);
+                float blockWidth=pieceWidth*unit,blockHeight=AYSTowerStack.BlockHeight*unit;
+                TowerBlock(new Rect(x-blockWidth*.5f,y-blockHeight*.5f,blockWidth,blockHeight),angle,pieceWidth,color);
             }
         }
 
-        void TowerBlock(Rect block,float angle,Color color)
+        void DrawTowerReward(float boardWidth,float unit,float originX,float originY)
+        {
+            Color color=towerLeveledUp?TowerColors[0]:TowerText;
+            float labelWidth=towerLeveledUp?116:38;
+            var label=new Rect(boardWidth-labelWidth-8,8,labelWidth,25);
+            Shape(label,TowerInactive,5);
+            Text(label,towerLeveledUp?$"Poziom {tower.Level}  +1":"+1",Face.System,15,color,true,TextAnchor.MiddleCenter);
+            if(AYSAccessibility.Current.reduceMotion)return;
+
+            var (position,_,pieceWidth)=tower.GetBlockPose(tower.Score-1);
+            float x=originX+position.x*unit,y=originY-position.y*unit;
+            float progress=1-towerRewardTime/TowerRewardDuration;
+            var spark=WithAlpha(color,.85f*(1-progress));
+            for(int i=0;i<3;i++)
+            {
+                float spread=pieceWidth*unit*.32f+progress*(9+i*6);
+                float lift=3+progress*(6+i*7);
+                float size=3+(2-i)*(1-progress);
+                Shape(new Rect(x-spread,y-lift,size,size),spark,1);
+                Shape(new Rect(x+spread,y-lift,size,size),spark,1);
+            }
+        }
+
+        void TowerBlock(Rect block,float angle,float pieceWidth,Color color)
         {
             if(Event.current.type!=EventType.Repaint)return;
-            int tilt=Mathf.RoundToInt(Mathf.Repeat(angle,360)/TowerTiltStep)%towerTiltTextures.Length;
+            int tilt=Mathf.RoundToInt(Mathf.Repeat(angle,360)/TowerTiltStep)%(360/TowerTiltStep);
             if(tilt==0)
             {
                 Shape(block,color,3);
@@ -105,8 +153,9 @@ namespace AreYouSure
             }
 
             // Keep the draw rectangle axis-aligned so the playfield clip remains fixed.
-            var texture=towerTiltTextures[tilt];
-            if(!texture)texture=towerTiltTextures[tilt]=CreateTowerTiltTexture(tilt*TowerTiltStep);
+            var key=(tilt,pieceWidth);
+            if(!towerTiltTextures.TryGetValue(key,out var texture))
+                towerTiltTextures[key]=texture=CreateTowerTiltTexture(tilt*TowerTiltStep,pieceWidth);
             float side=block.size.magnitude*TowerTileSize/(TowerTileSize-TowerTilePadding);
             var draw=new Rect(block.center-Vector2.one*(side*.5f),Vector2.one*side);
             var tint=GUI.color;
@@ -117,11 +166,11 @@ namespace AreYouSure
             GUI.color=tint;
         }
 
-        static Texture2D CreateTowerTiltTexture(float angle)
+        static Texture2D CreateTowerTiltTexture(float angle,float pieceWidth)
         {
             const int size=TowerTileSize,stride=size*2;
             var pixels=new Color32[stride*size];
-            Vector2 half=new Vector2(AYSTowerStack.BlockWidth,AYSTowerStack.BlockHeight).normalized*
+            Vector2 half=new Vector2(pieceWidth,AYSTowerStack.BlockHeight).normalized*
                 ((size-TowerTilePadding)*.5f);
             float radius=half.y*.28f;
             float sin=Mathf.Sin(angle*Mathf.Deg2Rad),cos=Mathf.Cos(angle*Mathf.Deg2Rad);

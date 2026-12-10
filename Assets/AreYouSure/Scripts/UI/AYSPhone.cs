@@ -114,6 +114,7 @@ namespace AreYouSure
             ReturnToPhoneFeed();
             SocialScroll=Vector2.zero;
             ReleasePhoneGame();
+            towerBestFromClosedGame=null;
             ending=false;
             endingRead=false;
             endingAnswer=-1;
