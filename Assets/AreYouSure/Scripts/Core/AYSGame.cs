@@ -16,6 +16,8 @@ namespace AreYouSure
         public int configuredSeed;
         public AYSSocialFeed CurrentFeed;
         // Feed posts published so far, oldest first. Two are there from the start, then one more every 5-9 seconds.
+        // New posts wait for the intro: the first one comes FeedStartDelay seconds after the phone is first put away,
+        // the following ones every 5-9 seconds.
         public PostSO[] VisiblePosts { get; private set; } = new PostSO[0];
         // How many of the published posts the player has already seen in the feed; the rest are new.
         public int ReadPosts { get; private set; }
@@ -26,6 +28,10 @@ namespace AreYouSure
         // Unscaled time of the last post published during play; the phone buzzes when it changes.
         public float LastPostAt { get; private set; } = -100;
         float nextPostIn;
+        const float FeedStartDelay=8;
+        // Seconds until the feed clock starts; negative while it is still waiting for the phone to be put away.
+        float feedStartIn;
+        bool feedRunning;
         public ScenarioRound Round { get; private set; }
         public AYSStation Station { get; private set; }
         public bool Paused { get; private set; }
@@ -83,6 +89,7 @@ namespace AreYouSure
             if(spawn && player)player.PlaceForReview(spawn.position,spawn.forward);
             IntroActive=phone;
             if(IntroActive)OpenPhone();
+            else feedStartIn=FeedStartDelay;
             UpdateInputMode();
         }
 
@@ -191,6 +198,8 @@ namespace AreYouSure
             if(posts!=null)foreach(var post in posts)if(post)post.SetDisplayComments(false);
             publishedPosts=Mathf.Min(StartingPosts,posts?.Length??0);
             ReadPosts=0;
+            feedRunning=false;
+            feedStartIn=-1;
             nextPostIn=UnityEngine.Random.Range(PostGapMin,PostGapMax);
             PublishPosts();
         }
@@ -198,6 +207,14 @@ namespace AreYouSure
         void TickFeed(float dt)
         {
             if(!CurrentFeed||CurrentFeed.Posts==null||publishedPosts>=CurrentFeed.Posts.Length)return;
+            if(!feedRunning)
+            {
+                if(feedStartIn<0)return;
+                feedStartIn-=dt;
+                if(feedStartIn>0)return;
+                feedRunning=true;
+                nextPostIn=0;   // the first post comes right away, the gaps apply from the next one
+            }
             nextPostIn-=dt;
             if(nextPostIn>0)return;
             publishedPosts++;
@@ -285,6 +302,8 @@ namespace AreYouSure
                 behindPhone=null;
                 if(Station)Channel=behindChannel;
                 if(hud)hud.ReturnPhoneToLock();
+                // The first time the phone is put away after the intro, the feed clock is set going.
+                if(!feedRunning && feedStartIn<0)feedStartIn=FeedStartDelay;
                 UpdateInputMode();
                 return;
             }
